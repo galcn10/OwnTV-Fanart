@@ -6,3 +6,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 📺 Deportes: «Dónde verlo» en Retransmisiones y en la cabecera del partido, según el país de la tele (España, México, Sudamérica, Centroamérica y Estados Unidos)
 - 🔤 Deportes: estadísticas del partido en español
 - 🧪 Inicio a prueba (solo beta): «Ahora y luego» (tus canales en filas: ahora, a continuación y más tarde, con los partidos de hoy arriba) y «Para ti» (mosaico: seguir viendo, directo, partido, novedades y esta noche). Ajustes › Diseño del Inicio
+- 🧪 Barra viva (solo beta): con «Abrir secciones con OK» y la barra arriba, al pararte en una sección aparece debajo un adelanto (canales, películas, series, partidos)

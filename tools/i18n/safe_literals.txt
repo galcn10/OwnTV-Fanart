@@ -1599,6 +1599,7 @@
 1	technical	app/src/main/java/tv/own/owntv/glcn/MemoryWatch.kt	←
 1	preference-key	app/src/main/java/tv/own/owntv/glcn/MenuOkPref.kt	glcn_menu_ok
 1	preference-key	app/src/main/java/tv/own/owntv/glcn/MenuOkPref.kt	on
+1	technical	app/src/main/java/tv/own/owntv/glcn/MenuPeek.kt	–
 1	technical	app/src/main/java/tv/own/owntv/glcn/NavStyleCache.kt	glcn_nav_style
 1	technical	app/src/main/java/tv/own/owntv/glcn/NavStyleCache.kt	style
 1	technical	app/src/main/java/tv/own/owntv/glcn/PacePref.kt	brisk

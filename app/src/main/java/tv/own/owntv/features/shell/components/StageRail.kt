@@ -819,6 +819,8 @@ fun StageTopBar(
                         val active = section == selected
                         val focusMod = (if (section == focusSection) Modifier.focusRequester(selectedItemFocusRequester) else Modifier)
                             .selectOnRest(section.opensOnRest() && !active) { onSelect(section) }
+                            // glcn (beta): the live top bar — a glimpse of the section the cursor rests on (MenuPeek).
+                            .onFocusChanged { tv.own.owntv.glcn.MenuPeek.track(section, it.hasFocus, active) }
                         TopFold(!fold || active || section == focusSection) {
                             TopEntry(shape, stringResource(section.labelRes), section.stageIcon, active, compact, k, lit, { onSelect(section) }, focusMod)
                         }

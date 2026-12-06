@@ -2158,6 +2158,10 @@ fun OwnTVShell(
                 onPlaylistPillBounds = { playlistPillBounds = it },
                 modifier = Modifier.align(Alignment.TopEnd).onFocusChanged { clusterFocused = it.hasFocus }.focusGroup(),
             )
+            // glcn (beta): the live top bar's glimpse of the section under the cursor, below the bar.
+            if (navStyle == tv.own.owntv.core.settings.SettingsRepository.NavStyle.TOP && tv.own.owntv.glcn.MenuPeek.enabled) tv.own.owntv.glcn.MenuPeekPanel(
+                homeVm, selectedSection, Modifier.align(Alignment.TopStart).padding(start = 40.mpx, end = 40.mpx, top = 118.mpx).fillMaxWidth().zIndex(4f),
+            )
             if (navStyle == tv.own.owntv.core.settings.SettingsRepository.NavStyle.TOP) tv.own.owntv.features.shell.components.StageTopBar(
                 selected = selectedSection,
                 visibleSections = navSections,
