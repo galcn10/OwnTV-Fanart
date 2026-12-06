@@ -1548,13 +1548,28 @@ internal fun androidx.compose.foundation.layout.ColumnScope.DeckPlaylistsPanel(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.mpx),
         ) {
+            // glcn: the logo chosen for the playlist (Playlists › Logo), else the service's own when the name says it
+            // (Emby, Jellyfin, Plex), else its initial. Every tile is a little wide, so a wordmark reads and the names stay in line; and
+            // on a light ground or a lit row the service's version for light backgrounds.
+            val logoVersion by tv.own.owntv.core.repository.SourceGlcnPrefs.version.collectAsState()
+            val chosenLogo = if (id > 0L) remember(id, logoVersion) { tv.own.owntv.core.repository.SourceGlcnPrefs.logo(id) } else null
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val lightGround = focused || tv.own.owntv.ui.theme.LocalStagePalette.current.isLight
+            val serviceLogo = if (id > 0L && chosenLogo == null) remember(name, lightGround) { tv.own.owntv.ui.stage.sourceLogoRes(context, name, light = lightGround) } else 0
             Box(
-                Modifier.size(52.mpx).clip(RoundedCornerShape(14.mpx))
+                Modifier.size(width = 84.mpx, height = 52.mpx).clip(RoundedCornerShape(14.mpx))
                     .background(if (focused) litInk().copy(alpha = 0.18f) else color.copy(alpha = 0.18f)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (id > 0L) Text(name.trim().take(1).uppercase(), style = stageText(24, 800), color = if (focused) litInk() else color)
-                else OwnTVIcon(OwnTVIcon.LIVE_TV, if (focused) litInk() else color, Modifier.size(26.mpx))
+                when {
+                    chosenLogo != null -> tv.own.owntv.glcn.PlaylistLogoImage(chosenLogo, Modifier.padding(8.mpx).fillMaxSize())
+                    serviceLogo != 0 -> androidx.compose.foundation.Image(
+                        androidx.compose.ui.res.painterResource(serviceLogo), contentDescription = null,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.padding(8.mpx).fillMaxSize(),
+                    )
+                    id > 0L -> Text(name.trim().take(1).uppercase(), style = stageText(24, 800), color = if (focused) litInk() else color)
+                    else -> OwnTVIcon(OwnTVIcon.LIVE_TV, if (focused) litInk() else color, Modifier.size(26.mpx))
+                }
             }
             Column(Modifier.weight(1f)) {
                 Text(name, style = stageText(20, if (on) 800 else 700), color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)

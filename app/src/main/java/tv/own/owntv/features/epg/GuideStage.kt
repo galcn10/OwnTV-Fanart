@@ -1,5 +1,6 @@
 package tv.own.owntv.features.epg
 
+import tv.own.owntv.glcn.anchoredMenu
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -129,7 +130,9 @@ internal fun GuideVideo(
             .background(Color.Black),
         contentAlignment = Alignment.Center,
     ) {
-        if (playing) tv.own.owntv.player.ExoPreviewSurface(engine = previewEngine, modifier = Modifier.fillMaxSize())
+        // glcn: a TextureView — drawn with the page, so it follows the section's entrance; a SurfaceView's hole stayed
+        // where the entrance left it, a black band behind the page until the preview was rebuilt.
+        if (playing) tv.own.owntv.player.ExoPreviewSurface(engine = previewEngine, modifier = Modifier.fillMaxSize(), useTextureView = true)
         if (channel != null && (!playing || loading)) {
             // glcn: the channel's logo large and soft toward the right while nothing plays — and while the new channel
             // is still loading, instead of a black square with a spinner.
@@ -316,11 +319,15 @@ internal fun Modifier.guideNowLine(accent: Color): Modifier = drawBehind {
 @Composable
 internal fun GuideMenuHost(x: Float, top: Dp, width: Dp, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     BackHandler { onDismiss() }
+    val anchor = tv.own.owntv.glcn.rememberMenuAnchor()
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
         BoxWithConstraints(Modifier.fillMaxSize().background(StageColors.Scrim).longPressMenuGuard()) {
+            val density = androidx.compose.ui.platform.LocalDensity.current
             StageMenu(
-                Modifier
-                    .padding(start = (maxWidth * (x / 1920f)).coerceAtMost(maxWidth - width), top = top, bottom = 24.mpx)
+                // glcn (new windows): beside the item it acts on, at its height (MenuAnchor).
+                (if (anchor != null) with(density) {
+                    Modifier.anchoredMenu(anchor, 24.mpx.toPx(), 24.mpx.toPx(), (maxWidth * (x / 1920f)).coerceAtMost(maxWidth - width).toPx())
+                } else Modifier.padding(start = (maxWidth * (x / 1920f)).coerceAtMost(maxWidth - width), top = top, bottom = 24.mpx))
                     .width(width)
                     .verticalScroll(rememberScrollState())
                     .trapAllFocusExit()

@@ -519,13 +519,13 @@ internal fun MatchCard(
     /** glcn: a channel already found for it (its page was opened before), named at the card's foot. */
     channel: String? = null,
 ) {
-    val r = 20.mpx
+    val r = tv.own.owntv.glcn.WindowLook.card(20.mpx)  // glcn (new windows): the common card corner
     val locale = LocalConfiguration.current.locales[0]
     // glcn: each side's colour, as a bar beside it (see sideColors); tennis tells its surface at the foot.
     val lightCard = tv.own.owntv.ui.theme.LocalStagePalette.current.isLight
     val surface = if (m.sport == tv.own.owntv.core.sports.model.Sport.TENNIS) tv.own.owntv.glcn.TennisSurface.of(m.leagueName) else null
     val (homeBar, awayBar) = sideColors(m)
-    val plain = StageColors.Ink.copy(alpha = 0.045f)
+    val plain = tv.own.owntv.glcn.WindowLook.cardFill(0.045f)
     StageSurface(
         onClick = onClick,
         onLongClick = onHold,
@@ -645,12 +645,13 @@ private fun FeaturedScore(m: Match, spoiler: Boolean, homeBar: Color? = null, aw
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(13.mpx), verticalAlignment = Alignment.CenterVertically) {
             SideBar(homeBar, 52)
             Crest(home.team, 60)
-            Text(teamLabel(home.team), style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(teamLabel(home.team), style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         }
         val score = if (spoiler) "– : –" else "${scoreText(m.sport, home.score)} – ${scoreText(m.sport, away.score)}"
         Text(score, style = stageText(51, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 18.mpx))
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(13.mpx, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-            Text(teamLabel(away.team), style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // glcn: the name gives way to the crest (a long name pushed the away crest off the card).
+            Text(teamLabel(away.team), style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             Crest(away.team, 60)
             SideBar(awayBar, 52)
         }

@@ -141,6 +141,7 @@ open class MainActivity : ComponentActivity() {
      * before the relock check is done: what it found sealed must not come back first.
      */
     private val onVisibility: (Boolean) -> Unit = { visible ->
+        tv.own.owntv.core.util.CrashRecorder.foreground = visible
         if (visible) shellViewModel.afterSealCheck { engines.onAppForegrounded() }
         else { shellViewModel.relockCategories(); engines.onAppBackgrounded() }
     }
@@ -244,6 +245,7 @@ open class MainActivity : ComponentActivity() {
     // glcn: menu sounds hear every key first; they never consume one.
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         tv.own.owntv.glcn.UiSounds.onKey(event)
+        if (event.action == android.view.KeyEvent.ACTION_DOWN) tv.own.owntv.core.util.Calm.onKey() // glcn: background work waits for calm moments
         tv.own.owntv.player.KeyLog.onKey(event) // glcn: the last presses, for the playback report
         if (event.action == android.view.KeyEvent.ACTION_DOWN) tv.own.owntv.features.home.CinemaTrailer.lastKeyAt = android.os.SystemClock.uptimeMillis() // glcn: trailers wait for a calm moment
         tv.own.owntv.ui.stage.FocusMotion.onKey(event) // glcn: which way the focus went, for the card's lean
@@ -442,7 +444,11 @@ open class MainActivity : ComponentActivity() {
             val glassConfig by viewModel.glassConfig.collectAsStateWithLifecycle()
             tv.own.owntv.glcn.GlassFocus.on = glassConfig.enabled // glcn: the focus drawn as tinted glass
             // glcn: a style with a second accent (Brasa) — outlined focus and a gradient on buttons.
-            tv.own.owntv.glcn.EmberFocus.second = tv.own.owntv.glcn.EmberFocus.secondFor(glcnStyle)
+            // glcn: ...or the second colour the person chose, or none (Accent color › Gradient).
+            tv.own.owntv.glcn.GradientChoice.init(this@MainActivity)
+            val themeSecond = tv.own.owntv.glcn.EmberFocus.secondFor(glcnStyle)
+            tv.own.owntv.glcn.EmberFocus.ownSecond = tv.own.owntv.glcn.GradientChoice.mode == tv.own.owntv.glcn.GradientChoice.CUSTOM
+            tv.own.owntv.glcn.EmberFocus.second = tv.own.owntv.glcn.GradientChoice.second(themeSecond)
             val background by viewModel.backgroundConfig.collectAsStateWithLifecycle()
             val avatarId by viewModel.avatarId.collectAsStateWithLifecycle()
             val avatarPath by viewModel.avatarPath.collectAsStateWithLifecycle()
@@ -629,6 +635,12 @@ open class MainActivity : ComponentActivity() {
                         }
 
                         Box(modifier = Modifier.fillMaxSize()) {
+                        // glcn: finer start-up timeline — when this pass reaches the shell's place, and the next frame.
+                        @Suppress("RememberReturnType")
+                        remember(destinationReady && shellReady) { if (destinationReady && shellReady) Perf.stamp("pre-shell"); Unit }
+                        LaunchedEffect(destinationReady && shellReady) {
+                            if (destinationReady && shellReady) { androidx.compose.runtime.withFrameNanos { }; Perf.stamp("frame-after-ready") }
+                        }
                         tv.own.owntv.glcn.LowRamPrompt()
                         val profile = activeProfileId
                         when {

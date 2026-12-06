@@ -5,7 +5,7 @@
 🇪🇸 **[Leer en español](README.es.md)**
 
 **An unofficial, modified version of [OwnTV](https://github.com/ahXN00/OwnTV) by [ahXN00](https://github.com/ahXN00)**,
-maintained by [Carlos (carlosglcn)](https://github.com/carlosglcn). It keeps everything OwnTV does and puts the
+maintained by [Carlos (galcn10)](https://github.com/galcn10). It keeps everything OwnTV does and puts the
 pictures first: the guide's fanart across Home, Live TV and the guide, and a few extras on top.
 
 > Please report problems with this version **here**, not to the original author.
@@ -50,7 +50,7 @@ OwnTV Fanart is free and made in spare time. If it makes your TV nicer, you can 
 - **TMDB ratings, years and synopses** beside films and series on live TV.
 - **Sports** — football, basketball (ACB, EuroLeague), handball, tennis (with the Davis Cup), cycling, snooker, Formula 1, MotoGP, the Dakar and WRC with calendars, live scores and classifications.
 - **Zap panel and TV profile** — ◀ in the player opens groups and channels with what is on; a TV profile starts on its last channel, with a Home where the focused channel plays behind.
-- **Title pages and a cinema player** — a page before watching with trailer, versions and extras, and a player with real quality badges; each file opens on the player that suits it.
+- **Title pages and a cinema player** — a page before watching with trailer, versions and extras, and a player with real quality badges; each file opens on the player that suits it, chosen from its technical sheet (Dolby Vision, HDR, 4K, Atmos).
 - **Network folders** — films and series straight from your NAS over SMB, WebDAV or NFS.
 - **Teletext subtitles** (page 888) on Spanish channels.
 - **Smooth, calm motion** — rows that glide to the focus, floating cards and a light sweep, or a *Subtle* style; a *Light mode* for older devices.
@@ -67,6 +67,8 @@ OwnTV Fanart is free and made in spare time. If it makes your TV nicer, you can 
 - **Themes** — eight themes with a night and a day side (Ría, Brasa, Lumen, Aurora…), a gradient accent and an outlined focus, a top bar in five shapes and a side menu in four; the focus stays put while rows pass under it.
 - **Skip intro and credits** — TheIntroDB's times first, then the file's own chapters and the jump learned for each series; the next episode is offered at the start of the credits.
 - **Favourites that outlive a playlist** — replace a playlist and the app offers, once, to mark the same channels as favourites again.
+- **Sharper SD channels** — noise clean-up, RAVU-Lite upscaling and 4K drawing on 4K TVs, matched to what each box can handle, with a button to compare against the original.
+- **Your own playlist logos** — pick a logo for each playlist from its channels or any image.
 
 ## 📄 Licence and credits
 

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live
 
+import tv.own.owntv.glcn.anchoredMenu
 import tv.own.owntv.glcn.edgeGive
 import tv.own.owntv.ui.stage.drawStageFocus
 import androidx.compose.ui.graphics.drawscope.inset
@@ -2016,6 +2017,7 @@ private fun ChannelContextMenu(
     onAir: tv.own.owntv.core.database.entity.EpgProgrammeEntity? = null,
 ) {
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val menuAnchor = tv.own.owntv.glcn.rememberMenuAnchor()
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     androidx.activity.compose.BackHandler { onDismiss() }
     val catchupValue = channel.catchupDays.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.settings_epg_guide_days_value, it, it) }
@@ -2040,8 +2042,8 @@ private fun ChannelContextMenu(
         add(MenuAction("play_external", stringResource(R.string.content_play_external_short), OwnTVIcon.EXTERNAL, group = watch, onClick = onPlayExternal))
         add(MenuAction("favourite", if (isFavorite) stringResource(R.string.content_remove_favourite) else stringResource(R.string.content_add_favourite), OwnTVIcon.FAVORITE, group = chan, onClick = onToggleFavorite))
         add(MenuAction("rename", stringResource(R.string.content_rename), OwnTVIcon.PENCIL, group = chan, onClick = onRename))
-        add(MenuAction("hide", stringResource(R.string.content_hide_channel), OwnTVIcon.EYE_OFF, group = chan, onClick = onHide))
-        if (isHistory) add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, group = chan, onClick = onRemoveFromHistory))
+        add(MenuAction("hide", stringResource(R.string.content_hide_channel), OwnTVIcon.EYE_OFF, destructive = true, group = chan, onClick = onHide))
+        if (isHistory) add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, destructive = true, group = chan, onClick = onRemoveFromHistory))
         add(MenuAction("match_epg", stringResource(R.string.content_match_epg), OwnTVIcon.EPG, group = guide, onClick = onMatchEpg))
         add(MenuAction("epg_offset", stringResource(R.string.content_epg_time_offset), OwnTVIcon.CLOCK, group = guide, onClick = onEpgOffset))
         if (canMove) {
@@ -2053,7 +2055,7 @@ private fun ChannelContextMenu(
         }
         onMoveToGroup?.let { add(MenuAction("move_to_group", stringResource(R.string.glcn_favgroup_move), OwnTVIcon.FOLDER, group = organise, onClick = it)) }
         if (onRemoveFromCategory != null) {
-            add(MenuAction("remove_from_category", stringResource(R.string.content_remove_from_category), OwnTVIcon.CLOSE, group = organise, onClick = onRemoveFromCategory))
+            add(MenuAction("remove_from_category", stringResource(R.string.content_remove_from_category), OwnTVIcon.CLOSE, destructive = true, group = organise, onClick = onRemoveFromCategory))
         }
     }
     val values = mapOf("catchup" to catchupValue, "match_epg" to matchValue, "epg_offset" to offsetValue)
@@ -2071,13 +2073,14 @@ private fun ChannelContextMenu(
             var previousGroup: Int? = null
             val menu = arranged(ContentMenu.LIVE, actions)
             menu.actions.forEachIndexed { index, action ->
-                if (menu.headings && action.group != previousGroup) tv.own.owntv.ui.stage.StageGroupLabel(groupLabels[action.group])
+                if (action.group != previousGroup) tv.own.owntv.ui.components.MenuGroupBreak(action.group, menu.headings) { groupLabels[it] }
                 previousGroup = action.group
                 tv.own.owntv.ui.stage.StageMenuItem(
                     text = action.label,
                     icon = action.icon,
                     iconFilled = action.icon == OwnTVIcon.REC,
                     value = values[action.key],
+                    danger = action.destructive,
                     onClick = action.onClick,
                     modifier = if (index == 0) Modifier.focusRequester(focus) else Modifier,
                 )
@@ -2090,9 +2093,12 @@ private fun ChannelContextMenu(
             Modifier.fillMaxSize().background(tv.own.owntv.ui.theme.StageColors.Scrim).longPressMenuGuard(),
         ) {
             val w = maxWidth
+            val density = androidx.compose.ui.platform.LocalDensity.current
             tv.own.owntv.ui.stage.StageMenu(
-                Modifier
-                    .padding(start = w * (930f / 1920f), top = 118.mpx, bottom = 24.mpx)
+                // glcn (new windows): beside the channel it acts on, at its height (MenuAnchor).
+                (if (menuAnchor != null) with(density) {
+                    Modifier.anchoredMenu(menuAnchor, 24.mpx.toPx(), 24.mpx.toPx(), (w * (930f / 1920f)).toPx())
+                } else Modifier.padding(start = w * (930f / 1920f), top = 118.mpx, bottom = 24.mpx))
                     .width(540.mpx)
                     .verticalScroll(rememberScrollState())
                     .trapAllFocusExit()
@@ -2108,13 +2114,14 @@ private fun ChannelContextMenu(
                 val menu = arranged(ContentMenu.LIVE, actions)
                 var previousGroup: Int? = null
                 menu.actions.forEachIndexed { index, action ->
-                    if (menu.headings && action.group != previousGroup) tv.own.owntv.ui.stage.StageGroupLabel(groupLabels[action.group])
+                    if (action.group != previousGroup) tv.own.owntv.ui.components.MenuGroupBreak(action.group, menu.headings) { groupLabels[it] }
                     previousGroup = action.group
                     tv.own.owntv.ui.stage.StageMenuItem(
                         text = action.label,
                         icon = action.icon,
                         iconFilled = action.icon == OwnTVIcon.REC,
                         value = values[action.key],
+                        danger = action.destructive,
                         onClick = action.onClick,
                         modifier = if (index == 0) Modifier.focusRequester(focus) else Modifier,
                     )

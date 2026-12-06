@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
+import tv.own.owntv.glcn.reportFocusBounds
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
@@ -163,8 +164,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageFocusInner
         return
     }
     // glcn: a style with a second accent (Brasa) — see EmberFocus.
-    tv.own.owntv.glcn.EmberFocus.second?.let { second ->
-        val sweep = Brush.horizontalGradient(tv.own.owntv.glcn.EmberFocus.sweepOf(a.accent, second))
+    // An accent that brings its own second (a theme not applied yet) is drawn with that pair as it is.
+    (if (a.ownSecond) a.second else tv.own.owntv.glcn.EmberFocus.second)?.let { second ->
+        val sweep = Brush.horizontalGradient(
+            if (a.ownSecond) tv.own.owntv.glcn.EmberFocus.stops(a.accent, second) else tv.own.owntv.glcn.EmberFocus.sweepOf(a.accent, second),
+        )
         when (style) {
             StageFocus.FX -> {
                 drawBoxShadow(a.accent.copy(alpha = 0.18f), 30 * px, r, dy = 6 * px)
@@ -287,7 +291,9 @@ fun StageSurface(
             .stageLift(focused && !(slide != null && focusStyle == StageFocus.POSTER), focusStyle)
             .then(if (slide != null) Modifier.slideFocusReport(slide, focusStyle, radius, accent) else Modifier)
             .then(if (focused && focusDecor && !sliding) Modifier.stageFocusDecor(focusStyle, radius, accent, palette) else if (focused) Modifier else idle)
-            .stageClickable(interaction, enabled, onClick, onLongClick),
+            .stageClickable(interaction, enabled, onClick, onLongClick)
+            // glcn: where the focused item is, so a long-press menu can open beside it (MenuAnchor).
+            .then(if (tv.own.owntv.glcn.WindowLook.isNew) Modifier.reportFocusBounds(real) else Modifier),
         contentAlignment = contentAlignment,
     ) {
         // glcn: a logo inside the focused item knows the text colour on its fill (ChannelLogoTile).
@@ -306,6 +312,8 @@ fun StageSurface(
 @Composable
 private fun Modifier.stageLift(focused: Boolean, style: StageFocus, episode: Boolean = false): Modifier {
     val lift = when {
+        // glcn: lite mode — the ring alone, no growing picture to redraw on every focus move.
+        tv.own.owntv.glcn.LowRam.on -> 1f
         episode -> 1.06f
         style == StageFocus.PRIMARY -> 1.04f
         style == StageFocus.POSTER -> 1.08f
@@ -389,9 +397,11 @@ fun StageButton(
     tinted: Boolean = false,
     /** A glyph after the label: the ▾ of "● Record ▾". */
     trailingIcon: OwnTVIcon? = null,
+    /** glcn: fully round ends — the redesigned windows' buttons. */
+    pill: Boolean = false,
 ) {
     val a = stageAccent
-    val r = StageRadii.Button
+    val r = if (pill || tv.own.owntv.glcn.WindowLook.isNew) height / 2 else StageRadii.Button
     StageSurface(
         onClick = onClick,
         radius = r,
@@ -439,7 +449,7 @@ fun StagePill(
     onLongClick: (() -> Unit)? = null,
 ) {
     val a = stageAccent
-    val r = StageRadii.Pill
+    val r = if (tv.own.owntv.glcn.WindowLook.isNew) 25.mpx else StageRadii.Pill
     StageSurface(
         onClick = onClick,
         onLongClick = onLongClick,
@@ -643,6 +653,11 @@ fun StagePlaylistMark(
     // glcn: a playlist named after its service (Emby, Jellyfin, Plex, Movistar) shows the service's own logo, when
     // that artwork is in the app (res/drawable/glcn_source_<service>, from the service's brand kit); else its name.
     // On a light ground (the light theme, a focused row) its version for light backgrounds (…_light) if there is one.
+    // glcn: a logo the user chose for the playlist (Playlists › Logo) comes first.
+    mark.logoUrl?.let { url ->
+        tv.own.owntv.glcn.PlaylistLogoImage(url, Modifier.height(22.mpx).widthIn(max = 84.mpx))
+        return
+    }
     val context = androidx.compose.ui.platform.LocalContext.current
     val light = onLight || LocalStagePalette.current.isLight
     val logoRes = androidx.compose.runtime.remember(mark.text, light) { sourceLogoRes(context, mark.text, light) }
@@ -671,7 +686,7 @@ fun StagePlaylistMark(
 
 /** glcn: the drawable of the service a playlist is named after, or 0. */
 @android.annotation.SuppressLint("DiscouragedApi")
-private fun sourceLogoRes(context: android.content.Context, name: String, light: Boolean = false): Int {
+internal fun sourceLogoRes(context: android.content.Context, name: String, light: Boolean = false): Int {
     val n = name.lowercase(java.util.Locale.ROOT)
     val key = SOURCE_LOGO_KEYS.firstOrNull { it in n } ?: return 0
     val res = context.resources
@@ -790,12 +805,15 @@ fun StageMenuItem(
     enabled: Boolean = true,
     /** Drawn where the icon goes, for rows that lead with something else (a playlist mark). */
     leading: (@Composable () -> Unit)? = null,
+    /** glcn (new windows): what removes or deletes — its icon and words in the danger colour while idle. */
+    danger: Boolean = false,
 ) {
     val a = stageAccent
+    val look = tv.own.owntv.glcn.WindowLook.isNew
     StageSurface(
         onClick = onClick,
         radius = StageRadii.MenuItem,
-        modifier = modifier.fillMaxWidth().height(50.mpx).alpha(if (enabled) 1f else 0.45f),
+        modifier = modifier.fillMaxWidth().height(if (look) 54.mpx else 50.mpx).alpha(if (enabled) 1f else 0.45f),
         enabled = enabled,
     ) { focused ->
         Row(
@@ -803,7 +821,7 @@ fun StageMenuItem(
             horizontalArrangement = Arrangement.spacedBy(14.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val on = if (focused) a.onAccent else null
+            val on = if (focused) a.onAccent else if (danger && look) StageColors.Danger else null
             if (icon != null) StageIcon(icon, on ?: StageColors.Muted, 21.mpx, iconFilled)
             leading?.invoke()
             Text(text, style = stageText(19, 600), color = on ?: StageColors.MenuItemText, maxLines = 1,
@@ -940,7 +958,7 @@ fun StageTile(
     content: @Composable ColumnScope.(focused: Boolean) -> Unit,
 ) {
     val r = 26.mpx
-    val idle = Modifier.background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(r))
+    val idle = Modifier.background(tv.own.owntv.glcn.WindowLook.cardFill(0.05f), RoundedCornerShape(r))
     if (onClick == null) {
         Column(
             modifier.then(if (focusedLook) Modifier.stageFocusLook(StageFocus.FX, r) else idle).padding(padding),

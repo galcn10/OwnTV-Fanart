@@ -24,6 +24,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -121,7 +122,14 @@ internal fun TopBar(
         }
         Column(Modifier.weight(1f)) {
             val chipRow: @Composable () -> Unit = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // One line: a chip that does not fit is left out whole. In a Row the last one was
+                // squeezed instead and broke mid-word ("STERE" / "O") when a long channel's chips
+                // outgrew the left half.
+                FlowRow(
+                    maxLines = 1,
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     if (ultraHdBadge) res?.let { UltraHdBadge(it) }
                     val durMin = (duration / 60000)
                     val parts = buildList {
@@ -131,8 +139,11 @@ internal fun TopBar(
                         addAll(if (ultraHdBadge) chips.filterNot { it == res } else chips)
                     }
                     parts.forEachIndexed { i, label ->
-                        if (i > 0) Box(Modifier.size(3.dp).clip(CircleShape).background(hudInk.copy(alpha = 0.3f)))
-                        Text(label, style = tv.own.owntv.ui.theme.stageText(22, 700), color = hudInk.copy(alpha = 0.5f))
+                        // The dot travels with the chip after it, so a dropped chip never leaves one behind.
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (i > 0) Box(Modifier.size(3.dp).clip(CircleShape).background(hudInk.copy(alpha = 0.3f)))
+                            Text(label, style = tv.own.owntv.ui.theme.stageText(22, 700), color = hudInk.copy(alpha = 0.5f), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                     // The LIVE badge has left the top bar: live status belongs beside the timeline that
                     // describes it, so it is now the stateful badge at the right end of the dock's band A.
@@ -517,7 +528,7 @@ internal fun BottomBar(
         if (!toolsUp) ToolLabelLine(toolFocus, compact = isLive && side != null)
         androidx.compose.runtime.CompositionLocalProvider(LocalToolFocus provides toolFocus) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().onGloballyPositioned { toolFocus.origin = it.positionInWindow() }) {
-        val toolsMaxWidth = maxWidth * 0.62f
+        val toolsMaxWidth = maxWidth * 0.66f
         ToolFocusBox(toolFocus, Modifier.matchParentSize())
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -650,6 +661,19 @@ internal fun BottomBar(
                             // owns playback).
                             if (onToggleVodEngine != null) {
                                 EngineToggle(label = stringResource(if (vodOnExo == true) R.string.player_engine_exo else R.string.player_engine_mpv), active = vodOnExo == true, toolLabel = stringResource(R.string.player_tool_engine)) { onToggleVodEngine() }
+                            }
+                            // glcn: an SD channel on mpv's enhanced chain — switch the enhancement off and on again on
+                            // the same picture, to compare (accent while it is on).
+                            val sdOn by player.sdState.collectAsStateWithLifecycle()
+                            sdOn?.let { on ->
+                                // An icon like the other tools (a word pill pushed the last ones off the bar); its name and
+                                // state are written above the row while it has focus.
+                                CtrlButton(
+                                    OwnTVIcon.SPARKLE,
+                                    active = on,
+                                    label = stringResource(R.string.glcn_sd_toggle_tool),
+                                    value = stringResource(if (on) R.string.glcn_sd_toggle_on else R.string.glcn_sd_toggle_off),
+                                ) { player.toggleSdCompare() }
                             }
                         }
                         // Aspect/zoom works in every mode now — direct mode resizes the surface view
@@ -833,60 +857,6 @@ private fun VodTimeline(player: PlaybackEngine, position: () -> Long, duration: 
         TimeCap(stringResource(R.string.player_time_remaining, formatTime((duration - pos).coerceAtLeast(0))), Alignment.End)
     }
 }
-
-/** Next-episode countdown card: "Next episode in Ns" + title, with Play now / Cancel. Play now advances
- *  immediately; Cancel suppresses the automatic advance for the current item. [seconds] is read inside,
- *  so the countdown redraws this card rather than the whole HUD. */
-@Composable
-internal fun NextEpisodeCard(
-    seconds: () -> Int,
-    title: String,
-    playFocus: FocusRequester,
-    onPlayNow: () -> Unit,
-    onCancel: () -> Unit,
-    modifier: Modifier = Modifier,
-    /** At the start of the end credits, staying means watching them: "Watch credits" instead of Cancel. */
-    atCredits: Boolean = false,
-) {
-    Column(
-        modifier = modifier
-            .widthIn(max = 360.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(hudShade(0.82f))
-            .padding(horizontal = 18.dp, vertical = 14.dp),
-    ) {
-        Text(
-            stringResource(R.string.player_next_episode, seconds()),
-            style = tv.own.owntv.ui.theme.stageText(25, 600),
-            color = hudAccent,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            title,
-            style = tv.own.owntv.ui.theme.stageText(25, 500),
-            color = hudInk,
-            maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            tv.own.owntv.ui.stage.StageButton(
-                stringResource(R.string.player_play_now),
-                onClick = onPlayNow,
-                modifier = Modifier.focusRequester(playFocus),
-                icon = OwnTVIcon.PLAY,
-                tinted = true,
-            )
-            tv.own.owntv.ui.stage.StageButton(
-                stringResource(if (atCredits) R.string.player_watch_credits else R.string.common_cancel),
-                onClick = onCancel,
-                icon = OwnTVIcon.CLOSE,
-            )
-        }
-    }
-}
-
 
 /** glcn: the share of the bar the programme card (and, under it, the live badge and the tools) takes, beside the channel. */
 private const val SIDE_CARD_FRACTION = 0.55f

@@ -644,7 +644,28 @@ class MovieViewModel(
         }
     }
     fun setSearchQuery(query: String) { _search.value = query }
-    fun onMovieFocused(movie: MovieEntity) { _selectedMovie.value = movie }
+    fun onMovieFocused(movie: MovieEntity) {
+        _selectedMovie.value = movie
+        probeAhead(movie)
+    }
+
+    /**
+     * glcn: a film that stays on screen has its header read ahead (tracks, HDR, sound formats — see MediaProbe), so
+     * its sheet is there when it plays. Not for Stalker (its URL is minted per play), protected films or an external
+     * player; the read itself waits for the focus to settle and stops the moment anything plays.
+     */
+    private fun probeAhead(movie: MovieEntity) {
+        if (movie.drmConfig != null) return
+        viewModelScope.launch {
+            val source = sourceDao.getById(movie.sourceId) ?: return@launch
+            if (streamUrlResolver.needsResolve(source) || settings.externalPlayerMovies.first()) return@launch
+            val key = tv.own.owntv.core.player.enginePinKey(movie.sourceId, "MOVIE", movie.remoteId) ?: return@launch
+            player.probeAhead(
+                key,
+                movie.streamUrl, movie.name, source.userAgent, SourceOverrides.headersWithReferer(movie.httpHeaders, source),
+            )
+        }
+    }
 
     /**
      * glcn: the TMDB details already in the local cache for [movies] (the titles around the focused one), kept so
@@ -740,7 +761,9 @@ class MovieViewModel(
 
     /** Saved resume position for [movie] (0 when none) — used by the screen to decide the prompt. */
     suspend fun savedPositionMs(movie: MovieEntity): Long =
-        currentProfileId()?.let { progressDao.get(it, MediaType.MOVIE, movie.id)?.positionMs ?: 0 } ?: 0
+        // glcn: a finished one (≥95 %, the credits saved as the end) starts again from the beginning — resuming at its
+        // last second left the player on the end with no picture, and the hand-over to ExoPlayer then "ended" it at once.
+        currentProfileId()?.let { p -> progressDao.get(p, MediaType.MOVIE, movie.id)?.takeUnless { it.durationMs > 0 && it.positionMs >= (it.durationMs * 0.95f).toLong() }?.positionMs ?: 0 } ?: 0
 
     /** Global "External player" toggle — screens must NOT open the fullscreen in-app player when on
      *  (mounting it spins up an mpv instance even though play() branched to the external app). */
@@ -771,9 +794,12 @@ class MovieViewModel(
      *  to the end counts as watched. Before, nothing came back: no progress bar, never watched. */
     private fun saveExternalMovie(pid: Long, movie: MovieEntity, outcome: tv.own.owntv.core.player.ExternalPlayerLauncher.Outcome) {
         viewModelScope.launch {
-            val dur = outcome.durationMs
-            if (dur <= 0) return@launch
-            val pos = if (outcome.finished) dur else outcome.positionMs
+            // glcn: VLC, after playing to the end on its own, answers with no position or length: the film's own
+            // length stands in, and open that long counts as watched.
+            val known = (movie.durationSecs ?: 0) * 1000L
+            val ended = outcome.finishedWithin(known)
+            val dur = if (outcome.durationMs > 0) outcome.durationMs else if (ended) known else return@launch
+            val pos = if (ended || outcome.finished) dur else outcome.positionMs
             if (pos <= 0) return@launch
             Log.d(TAG, "saveExternalMovie movieId=${movie.id} positionMs=$pos durationMs=$dur finished=${outcome.finished}")
             runCatching {
@@ -802,7 +828,7 @@ class MovieViewModel(
                 startPositionMs = savedPositionMs(movie),
                 onResult = { outcome -> if (pid != null) saveExternalMovie(pid, movie, outcome) },
             )
-            if (pid != null) {
+            if (pid != null && settings.savesHistory(pid, MediaType.MOVIE)) {
                 runCatching {
                     historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
                 }.onFailure { t -> Log.w(TAG, "external play history record failed movieId=${movie.id} profile=$pid", t) }
@@ -833,7 +859,7 @@ class MovieViewModel(
                     startPositionMs = startPositionMs, // the screen's Resume / Start over answer
                     onResult = { outcome -> if (pid != null) saveExternalMovie(pid, movie, outcome) },
                 )
-                if (pid != null) {
+                if (pid != null && settings.savesHistory(pid, MediaType.MOVIE)) {
                     runCatching {
                         historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
                     }.onFailure { t -> Log.w(TAG, "external play history record failed movieId=${movie.id} profile=$pid", t) }
@@ -885,7 +911,7 @@ class MovieViewModel(
             if (pid != null) {
                 subtitleController.setMovie(pid, movie, details?.tmdbId?.toLong())
             }
-            if (pid != null) {
+            if (pid != null && settings.savesHistory(pid, MediaType.MOVIE)) {
                 runCatching {
                     historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
                 }.onFailure { t ->

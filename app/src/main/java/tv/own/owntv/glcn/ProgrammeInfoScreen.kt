@@ -30,6 +30,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.graphicsLayer
@@ -160,6 +163,9 @@ fun ProgrammeInfoScreen(
             channel = next
             page = first ?: InfoPage(next.id, emptyList(), loading = true)
             swap.snapTo(step.toFloat())
+            // glcn: the new page is built and laid out while it is still unseen — before, that heavy frame was the
+            // first frame of its entrance, and the entrance started with a catch.
+            repeat(SWAP_BUILD_FRAMES) { androidx.compose.runtime.withFrameNanos { } }
             swap.animateTo(0f, androidx.compose.animation.core.tween(if (quick) 140 else SWAP_IN_MS, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)))
             if (first?.complete != true) {
                 val b = first ?: base?.await()
@@ -171,9 +177,12 @@ fun ProgrammeInfoScreen(
             if (FrameWatch.screen == "info·swap") FrameWatch.screen = "info"
         }
     }
+    // glcn: a short fade-and-glide — the old page goes out of sight entirely (it used to stay at 10 %, so the swap was
+    // seen), and the fade tints each thing as it draws instead of copying the whole page aside on every frame.
     val slide = Modifier.graphicsLayer {
         translationX = swap.value * SWAP_SHIFT.toPx()
-        alpha = 1f - kotlin.math.abs(swap.value) * 0.9f
+        alpha = (1f - kotlin.math.abs(swap.value)).coerceIn(0f, 1f)
+        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
     }
     // glcn: the film player's side-panel motion — the words glide in as one piece from their side (the left),
     // the window's things from the right, together with the picture settling into its window.
@@ -329,6 +338,16 @@ fun ProgrammeInfoScreen(
         }
     }
     var showTech by remember { mutableStateOf(false) }
+    // glcn: the live window is a third of the screen's width, whatever the screen — big enough to follow the channel,
+    // and the left column takes what is left (it used to be a fixed 420 × 236 box, small on a large TV).
+    val pageSize = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+    val pageWidth = with(androidx.compose.ui.platform.LocalDensity.current) { pageSize.width.toDp() }.takeIf { it > 0.dp } ?: 1920.mpx
+    val pageHeight = with(androidx.compose.ui.platform.LocalDensity.current) { pageSize.height.toDp() }.takeIf { it > 0.dp } ?: 1080.mpx
+    val windowW = pageWidth * WINDOW_SHARE
+    val windowH = windowW * 9f / 16f
+    val leftW = (pageWidth - windowW - (96 * 2 + 48).mpx).coerceAtLeast(SYNOPSIS_W)
+    // glcn: the panels under the window end where the buttons do; one that would not fit whole is left out.
+    val columnRoom = (pageHeight - WINDOW_TOP - windowH - 16.mpx - INFO_ACTIONS_BOTTOM).coerceAtLeast(0.dp)
     // glcn: the channel goes on in a small window up on the right (the shell moves the picture there).
     androidx.compose.runtime.DisposableEffect(Unit) {
         InfoStage.liveWindow = true
@@ -423,7 +442,7 @@ fun ProgrammeInfoScreen(
         }
         // A fine frame round the window, and the word "Live" on it.
         Box(
-            Modifier.align(Alignment.TopEnd).padding(end = 96.mpx, top = WINDOW_TOP).width(WINDOW_W).height(WINDOW_H)
+            Modifier.align(Alignment.TopEnd).padding(end = 96.mpx, top = WINDOW_TOP).width(windowW).height(windowH)
                 // glcn: where the frame really is on screen (before its slide), so the picture and the hole follow it
                 // whatever the UI zoom or the safe area — they were worked out for 1920 × 1080 and drifted otherwise.
                 .onGloballyPositioned { InfoStage.frame = it.boundsInWindow() }
@@ -442,10 +461,10 @@ fun ProgrammeInfoScreen(
             }
         }
 
-        Column(Modifier.padding(start = 96.mpx, top = 80.mpx, end = 96.mpx).width(1240.mpx).then(slide)) {
+        Column(Modifier.padding(start = 96.mpx, top = 80.mpx, end = 96.mpx).width(leftW).then(slide)) {
             Row(Modifier.then(slideInLeft), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
                 val logo = channel.displayLogoUrl?.takeIf { it.isNotBlank() }
-                if (logo != null) ChannelLogoTile(logoUrl = logo, modifier = Modifier.size(132.mpx, 80.mpx), fill = Color.Transparent, surfaceLuminance = if (light) 0.95f else 0.02f) { }
+                if (logo != null) ChannelLogoTile(logoUrl = logo, modifier = Modifier.size(132.mpx, 80.mpx), fill = Color.Transparent, surfaceLuminance = if (light) 0.95f else 0.02f, asDrawn = true) { }
                 Column {
                     Text(stringResource(R.string.glcn_pi_on_air).uppercase(), style = stageText(15, 800), color = accentInk, maxLines = 1)
                     Text(
@@ -533,7 +552,8 @@ fun ProgrammeInfoScreen(
                     }
                     DriftingSynopsis(
                         it,
-                        modifier = Modifier.then(slideInLeft).padding(top = 18.mpx).width(SYNOPSIS_W)
+                        modifier = Modifier.then(slideInLeft).padding(top = 18.mpx).width(SYNOPSIS_W.coerceAtMost(leftW))
+                            .graphicsLayer { alpha = if (showTech) 0f else 1f }
                             .onGloballyPositioned { c -> if (synTop < 0f) synTop = c.positionInRoot().y },
                         style = synStyle, color = Soft, sourceId = cur.sourceId,
                         lines = if (next.isNotEmpty() && NEXT_CARDS > 0) SYNOPSIS_LINES_WITH_CARDS else fitLines, fade = true,
@@ -545,9 +565,10 @@ fun ProgrammeInfoScreen(
         }
 
         // Right: when it airs again this week, and under it a film's cast.
-        if (cur != null) Column(
-            Modifier.align(Alignment.TopEnd).padding(end = 96.mpx, top = WINDOW_TOP + WINDOW_H + 16.mpx).width(WINDOW_W).then(slide),
-            verticalArrangement = Arrangement.spacedBy(16.mpx),
+        if (cur != null) FitColumn(
+            Modifier.align(Alignment.TopEnd).padding(end = 96.mpx, top = WINDOW_TOP + windowH + 16.mpx).width(windowW)
+                .heightIn(max = columnRoom).then(slide),
+            gap = 16.mpx,
         ) {
         // glcn: only when it does air again — "no repeats this week" was a panel saying nothing.
         if (again.isNotEmpty()) Column(
@@ -616,7 +637,12 @@ fun ProgrammeInfoScreen(
             style = stageText(15, 600), color = Dim, maxLines = 1,
             modifier = Modifier.align(Alignment.BottomStart).padding(start = 96.mpx, bottom = 20.mpx),
         )
-        if (showTech) StreamInfoOverlay(player, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 96.mpx, bottom = 56.mpx))
+        // glcn: on the left, over the synopsis and above the buttons — the live window on the right is too big now to share its corner.
+        if (showTech) StreamInfoOverlay(
+            player,
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 96.mpx, bottom = INFO_ACTIONS_BOTTOM + INFO_BUTTON_H + 20.mpx)
+                .widthIn(max = leftW),
+        )
     }
 }
 
@@ -708,9 +734,11 @@ private val NEXT_CARD_FIRST_W = 330.mpx
 private val NEXT_CARD_W = 250.mpx
 
 /** glcn: walking the channels — the old page leaving, the new one coming in, how far they slide, a held key's pace. */
-private const val SWAP_OUT_MS = 140
-private const val SWAP_IN_MS = 300
-private val SWAP_SHIFT = 90.mpx
+private const val SWAP_OUT_MS = 120
+private const val SWAP_IN_MS = 260
+private val SWAP_SHIFT = 48.mpx
+/** glcn: frames the new page gets, unseen, to be built and laid out before it comes in. */
+private const val SWAP_BUILD_FRAMES = 2
 private const val QUICK_SWAP_MS = 350L
 /** glcn: how long a page change waits for the next page's picture and details before sliding in anyway. */
 private const val SWAP_READY_MS = 350L
@@ -750,9 +778,34 @@ private val SYNOPSIS_W = 860.mpx
 /** glcn: the cast panel on the right: four a row, two rows unless the repeats above take more than this many lines. */
 private const val CAST_PER_ROW = 4
 /** glcn: the live window up on the right (the shell places the picture in the same box, see [InfoStage]). */
-private val WINDOW_TOP = 150.mpx
-private val WINDOW_W = 420.mpx
-private val WINDOW_H = 236.mpx
+private val WINDOW_TOP = 80.mpx // glcn: level with the channel logo, so the panels under the window have room
+/**
+ * glcn: a column that stacks its children from the top and leaves out, whole, any that would run past its height —
+ * the info screen's right-hand panels end above the page's edge on any screen instead of spilling over it.
+ */
+@Composable
+private fun FitColumn(modifier: Modifier, gap: androidx.compose.ui.unit.Dp, content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
+        val loose = constraints.copy(minHeight = 0)
+        val gapPx = gap.roundToPx()
+        val placeables = mutableListOf<androidx.compose.ui.layout.Placeable>()
+        var used = 0
+        for (m in measurables) {
+            val p = m.measure(loose)
+            val next = if (placeables.isEmpty()) p.height else used + gapPx + p.height
+            if (next > constraints.maxHeight) break
+            placeables += p
+            used = next
+        }
+        layout(constraints.maxWidth, used) {
+            var y = 0
+            placeables.forEach { it.place(0, y); y += it.height + gapPx }
+        }
+    }
+}
+
+/** glcn: the live window's share of the screen's width (16:9 high). */
+private const val WINDOW_SHARE = 1f / 3f
 /** glcn: repeats listed under the window, so the column never reaches "Up next". */
 private const val REPEATS_SHOWN = 3
 
@@ -790,11 +843,10 @@ object InfoStage {
         // glcn: the zap deck's squeeze-back takes the same road for the picture, to its own place.
         if (!liveWindow && ZapStage.liveWindow) return ZapStage.rect(origin) ?: androidx.compose.ui.geometry.Rect(0f, 0f, w, h)
         frame?.let { return it.translate(-origin.x, -origin.y) }
-        val sx = w / 1920f
-        val sy = h / 1080f
-        val left = (1920f - 96f - 420f) * sx
-        val top = 150f * sy
-        return androidx.compose.ui.geometry.Rect(left, top, left + 420f * sx, top + 236f * sy)
+        val ww = w * WINDOW_SHARE
+        val left = w - 96f * w / 1920f - ww
+        val top = 80f * h / 1080f
+        return androidx.compose.ui.geometry.Rect(left, top, left + ww, top + ww * 9f / 16f)
     }
 }
 

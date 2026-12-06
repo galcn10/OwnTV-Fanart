@@ -1,5 +1,7 @@
 package tv.own.owntv.features.live
 
+import tv.own.owntv.ui.stage.FocusArtFx
+import tv.own.owntv.ui.stage.specularEdge
 import tv.own.owntv.core.live.ProviderTags
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.background
@@ -39,9 +41,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -92,8 +91,6 @@ private const val WINDOW_HOURS = 6L
 /** glcn: with the menu on top, how much lower the rows sit (the room goes to the words above). */
 private const val HERO_SPARE = 56
 private const val HERO_FOOT = 10
-/** glcn: the width over which the words' wash fades out towards the preview box (the gap between them). */
-private const val WASH_FADE = 44
 private const val SYNOPSIS_LINES = 4
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -360,10 +357,11 @@ private fun SimilarCard(
 ) {
     val formatTime = rememberSystemTimeFormatter()
     val p = entry.programme
-    val shape = RoundedCornerShape(12.mpx)
+    val cardR = tv.own.owntv.glcn.WindowLook.card(12.mpx)  // glcn (new windows): the common card corner
+    val shape = RoundedCornerShape(cardR)
     StageSurface(
         onClick = onClick,
-        radius = 12.mpx,
+        radius = cardR,
         focusStyle = StageFocus.POSTER,
         modifier = modifier.size(SIM_W.mpx, SIM_H.mpx),
         contentAlignment = Alignment.TopStart,
@@ -425,48 +423,13 @@ private fun LiveCinematicHero(
             )
         }
         val now = nowNext?.now
-        // glcn: a soft wash of the page colour behind the words, strongest where they start and gone past their end,
-        // so title and synopsis read over a bright picture (the picture itself fades in only further right).
-        val wash = StageColors.Wash
+        // glcn: no wash behind the words, in either theme: the picture fades into the page by itself further right,
+        // and a glow or shade around the text (oval or sweep) only looked like a stain over it.
         // glcn: how many lines the title took — a two-line title leaves the synopsis one line less, so the words never
         // reach the tools below them.
         var titleLines by remember { androidx.compose.runtime.mutableIntStateOf(1) }
         Column(
             Modifier.width(if (showVideo) 1000.mpx else 1100.mpx).heightIn(max = room).padding(top = 6.mpx)
-                .drawBehind {
-                    // glcn: a soft oval of the page colour, no edges anywhere: strongest behind the words, fading out
-                    // well past them on every side (a radial glow stretched to the text's shape).
-                    val cx = size.width * 0.42f
-                    val cy = size.height * 0.5f
-                    val rx = size.width * 0.92f
-                    val ry = size.height * 1.05f
-                    // glcn: never over the preview box to the left of the words (it lay on its black as a pale glow) — and
-                    // with no edge either: the wash fades out across the gap between the box and the words. A plain
-                    // clip there left a line down the page.
-                    val fade = WASH_FADE.mpx.toPx()
-                    val bounds = androidx.compose.ui.geometry.Rect(-fade, -size.height, size.width * 2f, size.height * 2f)
-                    drawIntoCanvas { canvas ->
-                        canvas.saveLayer(bounds, androidx.compose.ui.graphics.Paint())
-                        clipRect(left = bounds.left, top = bounds.top, right = bounds.right, bottom = bounds.bottom) {
-                            scale(scaleX = rx / ry, scaleY = 1f, pivot = androidx.compose.ui.geometry.Offset(cx, cy)) {
-                                drawCircle(
-                                    Brush.radialGradient(
-                                        0f to wash.copy(alpha = 0.92f), 0.6f to wash.copy(alpha = 0.78f), 1f to wash.copy(alpha = 0f),
-                                        center = androidx.compose.ui.geometry.Offset(cx, cy), radius = ry,
-                                    ),
-                                    radius = ry, center = androidx.compose.ui.geometry.Offset(cx, cy),
-                                )
-                            }
-                            drawRect(
-                                Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black, startX = -fade, endX = 0f),
-                                topLeft = androidx.compose.ui.geometry.Offset(-fade, bounds.top),
-                                size = androidx.compose.ui.geometry.Size(fade, bounds.height),
-                                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
-                            )
-                        }
-                        canvas.restore()
-                    }
-                },
         ) {
             if (channel != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.mpx)) {
@@ -528,7 +491,9 @@ private fun LiveCinematicVideo(
         modifier.clip(RoundedCornerShape(24.mpx)).background(Color.Black),
         contentAlignment = Alignment.Center,
     ) {
-        if (playing) tv.own.owntv.player.ExoPreviewSurface(engine = previewEngine, modifier = Modifier.fillMaxSize())
+        // glcn: a TextureView — drawn with the page, so it follows the section's entrance; a SurfaceView's hole stayed
+        // where the entrance left it, a black band behind the page until the preview was rebuilt.
+        if (playing) tv.own.owntv.player.ExoPreviewSurface(engine = previewEngine, modifier = Modifier.fillMaxSize(), useTextureView = true)
         // glcn: the picture shows until the video plays and while a new channel loads, not a black square.
         if (!playing || loading) {
             if (!art.isNullOrBlank()) {
@@ -565,19 +530,22 @@ internal fun LiveChannelCard(
     modifier: Modifier = Modifier,
 ) {
     val formatTime = rememberSystemTimeFormatter()
-    val shape = RoundedCornerShape(18.mpx)
+    val cardR = tv.own.owntv.glcn.WindowLook.card(18.mpx)  // glcn (new windows): the common card corner
+    val shape = RoundedCornerShape(cardR)
     StageSurface(
         onClick = onClick,
         onLongClick = onLongClick,
-        radius = 18.mpx,
+        radius = cardR,
         focusStyle = StageFocus.POSTER,
         modifier = modifier.size(CARD_W.mpx, CARD_H.mpx),
         contentAlignment = Alignment.TopStart,
     ) { focused ->
-        Box(Modifier.fillMaxSize().clip(shape).background(Color(0xFF15191C))) {
+        // glcn: the same life as Home's cards when focused — the picture drifts closer, a band of light crosses it and
+        // a catch of light runs along its edge (it had none of it, so the two pages felt different).
+        Box(Modifier.fillMaxSize().clip(shape).background(Color(0xFF15191C)).specularEdge(focused, cardR)) {
             val art = tv.own.owntv.ui.components.programmeArtOrTmdb(programme)
             if (!art.isNullOrBlank()) {
-                tv.own.owntv.ui.components.ProgrammeArt(url = art, modifier = Modifier.fillMaxSize())
+                FocusArtFx(focused) { tv.own.owntv.ui.components.ProgrammeArt(url = art, modifier = Modifier.fillMaxSize()) }
             } else {
                 ChannelLogoTile(
                     logoUrl = channel.displayLogoUrl,

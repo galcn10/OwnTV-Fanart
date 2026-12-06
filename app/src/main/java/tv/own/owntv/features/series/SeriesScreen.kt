@@ -736,11 +736,16 @@ private fun SeriesGrid(
         if (idx >= 0) runwayAt = idx
     }
     val openMenu: (tv.own.owntv.core.database.entity.SeriesEntity, Int) -> Unit = { show, index -> if (index >= 0) stripMenu = null; contextSeries = show; contextSeriesId = show.id; contextSeriesIndex = index }
+    val restorePending by androidx.compose.runtime.rememberUpdatedState(restoreShowId != null)
     val onShowFocus: (tv.own.owntv.core.database.entity.SeriesEntity) -> Unit = { show ->
         vm.onSeriesFocused(show)
         gridTitleIds[selectedKey] = show.id
-        stripOpenAt = -1
-        memory.stripId = null
+        // glcn: back from a show opened in Keep watching, a poster can take the focus for a moment before the strip is
+        // back; that must not forget where the show was opened from, or the focus ends on its poster below.
+        if (!restorePending) {
+            stripOpenAt = -1
+            memory.stripId = null
+        }
         if (rememberSeries) perCategorySeriesIds[selectedKey] = show.id
     }
     val stripCards = stripShows.map { st ->
@@ -777,7 +782,7 @@ private fun SeriesGrid(
         tv.own.owntv.glcn.ContinueStrip(
             stripCards, start, end,
             onFocus = { i ->
-                stripShows.getOrNull(i)?.let { memory.stripId = it.series.id; vm.onSeriesFocused(it.series) }
+                stripShows.getOrNull(i)?.let { memory.stripId = it.series.id; vm.onSeriesFocused(it.series); vm.onStripFocused(it) }
                 // glcn: above the shelves the strip is scrolled away: it comes back into view with the focus.
                 if (shelves.isNotEmpty()) scope.launch { runCatching { if (tv.own.owntv.glcn.SmoothScroll.still) effectiveGridState.scrollToItem(0) else effectiveGridState.animateScrollToItem(0) } }
             },
@@ -937,7 +942,7 @@ private fun SeriesGrid(
                                 count = series.itemCount,
                                 focusedAt = runwayAt.coerceIn(0, (series.itemCount - 1).coerceAtLeast(0)),
                                 narrow = 196.mpx, wide = 520.mpx, gap = 26.mpx,
-                                modifier = Modifier.padding(start = fx(84), end = fx(64)).fillMaxWidth().padding(vertical = 18.mpx),
+                                modifier = Modifier.padding(start = fx(84), end = fx(64)).fillMaxWidth().padding(top = 18.mpx, bottom = 48.mpx), // glcn: the open poster grows and its title sits under it — room above the screen edge
                                 onWindow = { runwayWindow = it },
                             ) { index, wideness ->
                                 val show = series[index]
@@ -1303,7 +1308,7 @@ private fun SeriesGrid(
                 add(MenuAction("strip_watched", stringResource(R.string.glcn_mark_series_watched), OwnTVIcon.CHECK, group = VodGroupWatch) {
                     vm.markShowWatched(s); contextSeries = null
                 })
-                add(MenuAction("strip_remove", stringResource(R.string.glcn_remove_from_continue), OwnTVIcon.EYE_OFF, group = VodGroupWatch) {
+                add(MenuAction("strip_remove", stringResource(R.string.glcn_remove_from_continue), OwnTVIcon.EYE_OFF, destructive = true, group = VodGroupWatch) {
                     vm.dismissFromStrip(context, fromStrip); contextSeries = null
                 })
             }
@@ -1331,7 +1336,7 @@ private fun SeriesGrid(
                     vm.markShowWatched(s, !showSeen); contextSeries = null
                 })
             }
-            add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, group = VodGroupLibrary) {
+            add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, destructive = true, group = VodGroupLibrary) {
                 vm.removeFromHistory(s.id); contextSeries = null
             })
             if (canMove) {
@@ -1351,7 +1356,7 @@ private fun SeriesGrid(
                     contextSeries = null
                 })
             }
-            add(MenuAction("hide", stringResource(R.string.common_hide), OwnTVIcon.EYE_OFF, group = VodGroupOrganise) { vm.hideSeries(s); contextSeries = null })
+            add(MenuAction("hide", stringResource(R.string.common_hide), OwnTVIcon.EYE_OFF, destructive = true, group = VodGroupOrganise) { vm.hideSeries(s); contextSeries = null })
             add(MenuAction("tmdb_details", stringResource(R.string.content_series_details), OwnTVIcon.INFO, group = VodGroupDetails) {
                 if (cacheForS != null) { contextSeries = null; detailsSeries = s }
             })
@@ -1589,6 +1594,7 @@ private fun buildSeriesDetails(
         genres = jsonStringList(meta?.genresJson),
         plot = plot,
         cast = tv.own.owntv.core.metadata.MetadataCast.parse(meta?.castJson),
+        crew = tv.own.owntv.core.metadata.MetadataCast.crew(meta?.castJson),
     )
 }
 
@@ -2202,7 +2208,7 @@ private fun EpisodeView(
             add(MenuAction(tv.own.owntv.core.menu.CHECK_THEINTRODB_ACTION, stringResource(R.string.content_check_theintrodb), OwnTVIcon.SKIP_NEXT, group = VodGroupDetails) {
                 contextEpisode = null; tv.own.owntv.features.settings.TheIntroDbCheckRequests.series(series, ep)
             })
-            add(MenuAction("delete_subtitles", stringResource(R.string.content_delete_subtitles), OwnTVIcon.SUBTITLE, group = VodGroupDetails) {
+            add(MenuAction("delete_subtitles", stringResource(R.string.content_delete_subtitles), OwnTVIcon.SUBTITLE, destructive = true, group = VodGroupDetails) {
                 if (contextEpisodeSubs.isNotEmpty()) showEpisodeDeleteSubs = true
             })
         }
@@ -2264,7 +2270,7 @@ private fun EpisodeView(
             add(MenuAction("download", stringResource(R.string.content_download_all_episodes), OwnTVIcon.DOWNLOADS, group = VodGroupLibrary) {
                 vm.askBulkDownload(series, null); close()
             })
-            add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, group = VodGroupLibrary) {
+            add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, destructive = true, group = VodGroupLibrary) {
                 vm.removeFromHistory(series.id); close()
             })
             add(MenuAction("tmdb_details", stringResource(R.string.content_series_details), OwnTVIcon.INFO, group = VodGroupDetails) {
@@ -2418,6 +2424,7 @@ internal fun seriesTitleInfo(
         tags = tv.own.owntv.core.catalog.ProviderCatalogMetadataParser.badges(series.name).ifEmpty { cinematicQualityBadges(series.qualityRank, series.advertisedCapabilities) },
         plot = if (tmdbWins) meta?.overview ?: providerPlot else providerPlot ?: meta?.overview,
         cast = tv.own.owntv.core.metadata.MetadataCast.parse(meta?.castJson),
+        crew = tv.own.owntv.core.metadata.MetadataCast.crew(meta?.castJson),
         tmdbId = meta?.tmdbId, isTv = true,
     )
 }

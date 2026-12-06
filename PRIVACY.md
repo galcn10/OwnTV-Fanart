@@ -2,7 +2,7 @@
 
 *Last updated: 11 November 2026* · [Español más abajo](#política-de-privacidad--owntv-fanart)
 
-OwnTV Fanart is a free, open-source media player for Android TV and phones, maintained by Carlos ([carlosglcn](https://github.com/carlosglcn)) and based on [OwnTV](https://github.com/ahXN00/OwnTV) by ahXN00.
+OwnTV Fanart is a free, open-source media player for Android TV and phones, maintained by Carlos ([galcn10](https://github.com/galcn10)) and based on [OwnTV](https://github.com/ahXN00/OwnTV) by ahXN00.
 
 ## What the app collects
 
@@ -38,7 +38,7 @@ If the app crashes it can build a report on the device. It is only sent if you c
 
 *Última actualización: 11 de noviembre de 2026*
 
-OwnTV Fanart es un reproductor gratuito y de código abierto para Android TV y móviles, mantenido por Carlos ([carlosglcn](https://github.com/carlosglcn)) y basado en [OwnTV](https://github.com/ahXN00/OwnTV) de ahXN00.
+OwnTV Fanart es un reproductor gratuito y de código abierto para Android TV y móviles, mantenido por Carlos ([galcn10](https://github.com/galcn10)) y basado en [OwnTV](https://github.com/ahXN00/OwnTV) de ahXN00.
 
 ## Qué datos recoge la app
 

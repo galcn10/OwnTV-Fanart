@@ -295,6 +295,13 @@ internal fun MovieTitlePage(
                         .padding(horizontal = 14.mpx, vertical = 10.mpx),
                     verticalArrangement = Arrangement.spacedBy(22.mpx),
                 ) {
+                    // glcn: who directed the film or created the series, above its cast.
+                    tv.own.owntv.features.shell.components.crewLines(info.crew).forEach { (label, names) ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
+                            Text(label, style = stageText(20, 700), color = if (lowerFocused) stageAccent.ink else StageColors.Text)
+                            Text(names, style = stageText(20, 500), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                     if (info.cast.isNotEmpty()) {
                         Text(stringResource(R.string.content_media_cast), style = stageText(20, 700), color = if (lowerFocused) stageAccent.ink else StageColors.Text)
                         tv.own.owntv.features.shell.components.VodCast(info.cast, 10)
@@ -310,14 +317,14 @@ internal fun MovieTitlePage(
                         extras.forEach { x ->
                             Column(Modifier.width(300.mpx)) {
                                 tv.own.owntv.ui.stage.StageSurface(
-                                    onClick = { fullTrailer = x.key }, radius = 12.mpx, focusStyle = tv.own.owntv.ui.stage.StageFocus.POSTER,
+                                    onClick = { fullTrailer = x.key }, radius = tv.own.owntv.glcn.WindowLook.card(12.mpx), focusStyle = tv.own.owntv.ui.stage.StageFocus.POSTER,
                                     modifier = Modifier.width(300.mpx).height(169.mpx),
                                 ) { _ ->
                                     Box(Modifier.fillMaxSize()) {
                                         coil3.compose.AsyncImage(
                                             model = "https://img.youtube.com/vi/" + x.key + "/mqdefault.jpg", contentDescription = null,
                                             contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.mpx)).background(Color.White.copy(alpha = 0.06f)),
+                                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(tv.own.owntv.glcn.WindowLook.card(12.mpx))).background(Color.White.copy(alpha = 0.06f)),
                                         )
                                         tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.PLAY, Color.White, Modifier.align(Alignment.Center).size(36.mpx))
                                     }
@@ -337,12 +344,12 @@ internal fun MovieTitlePage(
                         related.take(10).forEach { r ->
                             Column(Modifier.width(150.mpx)) {
                                 tv.own.owntv.ui.stage.StageSurface(
-                                    onClick = { onOpenRelated(r) }, radius = 12.mpx, focusStyle = tv.own.owntv.ui.stage.StageFocus.POSTER,
+                                    onClick = { onOpenRelated(r) }, radius = tv.own.owntv.glcn.WindowLook.card(12.mpx), focusStyle = tv.own.owntv.ui.stage.StageFocus.POSTER,
                                     modifier = Modifier.width(150.mpx).height(225.mpx),
                                 ) { _ ->
                                     coil3.compose.AsyncImage(
                                         model = r.posterUrl, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.mpx)).background(Color.White.copy(alpha = 0.06f)),
+                                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(tv.own.owntv.glcn.WindowLook.card(12.mpx))).background(Color.White.copy(alpha = 0.06f)),
                                     )
                                 }
                                 Text(r.name, style = stageText(14, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.mpx))

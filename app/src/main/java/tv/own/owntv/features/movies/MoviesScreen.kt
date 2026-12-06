@@ -894,7 +894,7 @@ fun MoviesScreen(
                                 count = movies.itemCount,
                                 focusedAt = runwayAt.coerceIn(0, (movies.itemCount - 1).coerceAtLeast(0)),
                                 narrow = 196.mpx, wide = 520.mpx, gap = 26.mpx,
-                                modifier = Modifier.padding(start = fx(84), end = fx(64)).fillMaxWidth().padding(vertical = 18.mpx),
+                                modifier = Modifier.padding(start = fx(84), end = fx(64)).fillMaxWidth().padding(top = 18.mpx, bottom = 48.mpx), // glcn: the open poster grows and its title sits under it — room above the screen edge
                                 onWindow = { runwayWindow = it },
                             ) { index, wideness ->
                                 val movie = movies[index]
@@ -1281,7 +1281,7 @@ fun MoviesScreen(
         val fromStrip = stripMenuId == m.id
         val actions = buildList {
             // glcn: from a card of Keep watching — out of the strip for good ("seen" is further down, as on any film).
-            if (fromStrip) add(MenuAction("strip_remove", stringResource(R.string.glcn_remove_from_continue), OwnTVIcon.EYE_OFF, group = VodGroupWatch) {
+            if (fromStrip) add(MenuAction("strip_remove", stringResource(R.string.glcn_remove_from_continue), OwnTVIcon.EYE_OFF, destructive = true, group = VodGroupWatch) {
                 vm.dismissFromStrip(context, m); contextMovie = null
             })
             // glcn: the trailer playing behind the page — its sound, for remotes without Play/Pause.
@@ -1310,7 +1310,7 @@ fun MoviesScreen(
                 // Idempotent: don't re-queue an existing download — nudge to the Downloads menu.
                 if (alreadyDownloaded) toast.show(alreadyDownloadedMessage) else vm.download(m)
             })
-            add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, group = VodGroupLibrary) {
+            add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, destructive = true, group = VodGroupLibrary) {
                 vm.removeFromHistory(m.id); contextMovie = null
             })
             if (canMove) {
@@ -1330,7 +1330,7 @@ fun MoviesScreen(
                     contextMovie = null
                 })
             }
-            add(MenuAction("hide", stringResource(R.string.common_hide), OwnTVIcon.EYE_OFF, group = VodGroupOrganise) { vm.hideMovie(m); contextMovie = null })
+            add(MenuAction("hide", stringResource(R.string.common_hide), OwnTVIcon.EYE_OFF, destructive = true, group = VodGroupOrganise) { vm.hideMovie(m); contextMovie = null })
             add(MenuAction("tmdb_details", stringResource(R.string.content_movie_details), OwnTVIcon.INFO, group = VodGroupDetails) {
                 if (cacheForM != null) { contextMovie = null; detailsMovie = m }
             })
@@ -1348,7 +1348,7 @@ fun MoviesScreen(
             add(MenuAction(tv.own.owntv.core.menu.CHECK_THEINTRODB_ACTION, stringResource(R.string.content_check_theintrodb), OwnTVIcon.SKIP_NEXT, group = VodGroupDetails) {
                 contextMovie = null; tv.own.owntv.features.settings.TheIntroDbCheckRequests.movie(m)
             })
-            add(MenuAction("delete_subtitles", stringResource(R.string.content_delete_subtitles), OwnTVIcon.SUBTITLE, group = VodGroupDetails) {
+            add(MenuAction("delete_subtitles", stringResource(R.string.content_delete_subtitles), OwnTVIcon.SUBTITLE, destructive = true, group = VodGroupDetails) {
                 if (contextMovieSubs.isNotEmpty()) showDeleteSubs = true
             })
         }
@@ -1603,6 +1603,7 @@ private fun buildMovieDetails(
         genres = jsonList(meta?.genresJson),
         plot = plot,
         cast = tv.own.owntv.core.metadata.MetadataCast.parse(meta?.castJson),
+        crew = tv.own.owntv.core.metadata.MetadataCast.crew(meta?.castJson),
     )
 }
 
@@ -1646,6 +1647,7 @@ internal fun movieTitleInfo(
         tags = tv.own.owntv.core.catalog.ProviderCatalogMetadataParser.badges(movie.name).ifEmpty { cinematicQualityBadges(movie.qualityRank, movie.advertisedCapabilities) },
         plot = if (tmdbWins) meta?.overview ?: providerPlot else providerPlot ?: meta?.overview,
         cast = tv.own.owntv.core.metadata.MetadataCast.parse(meta?.castJson),
+        crew = tv.own.owntv.core.metadata.MetadataCast.crew(meta?.castJson),
         tmdbId = meta?.tmdbId,
     )
 }

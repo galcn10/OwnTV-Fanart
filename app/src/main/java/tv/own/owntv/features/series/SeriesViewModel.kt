@@ -1030,7 +1030,45 @@ class SeriesViewModel(
     // --- Episode enrichment: the focused episode's TMDB still/plot/rating for the right detail pane ---
     private val _selectedEpisode = MutableStateFlow<EpisodeEntity?>(null)
     val selectedEpisode: StateFlow<EpisodeEntity?> = _selectedEpisode.asStateFlow()
-    fun onEpisodeFocused(ep: EpisodeEntity) { _selectedEpisode.value = ep }
+    fun onEpisodeFocused(ep: EpisodeEntity) {
+        _selectedEpisode.value = ep
+        probeAhead(ep)
+    }
+
+    /**
+     * glcn: the episode on screen (the one Play would start, or the one focused) has its header read ahead — tracks,
+     * HDR, sound formats (see MediaProbe). Not for Stalker (its URL is minted per play), protected episodes or an
+     * external player; the read waits for the focus to settle and stops the moment anything plays.
+     */
+    private fun probeAhead(ep: EpisodeEntity) {
+        if (ep.drmConfig != null) return
+        viewModelScope.launch {
+            val show = seriesDao.getSeriesById(ep.seriesId) ?: return@launch
+            val source = sourceDao.getById(show.sourceId) ?: return@launch
+            if (streamUrlResolver.needsResolve(source) || settings.externalPlayerSeries.first()) return@launch
+            val key = tv.own.owntv.core.player.enginePinKey(show.sourceId, "EPISODE", ep.remoteId) ?: return@launch
+            player.probeAhead(
+                key,
+                ep.streamUrl, "${show.name} · S${ep.seasonNumber} E${ep.episodeNumber}", source.userAgent,
+                tv.own.owntv.core.settings.SourceOverrides.headersWithReferer(ep.httpHeaders, source),
+            )
+        }
+    }
+
+    /** glcn: a Keep watching card in focus — the episode it stands at has its header read ahead. */
+    fun onStripFocused(show: StripShow) {
+        if (show.episodeId <= 0) return
+        viewModelScope.launch { seriesDao.getEpisodeById(show.episodeId)?.let { probeAhead(it) } }
+    }
+
+    init {
+        // glcn: a show's page opens on the episode Play would start: its header is read ahead.
+        viewModelScope.launch {
+            combine(episodes, nextUpEpisodeId) { eps, id -> eps.firstOrNull { it.id == id } }
+                .distinctUntilChanged { a, b -> a?.id == b?.id }
+                .collect { ep -> if (ep != null) probeAhead(ep) }
+        }
+    }
 
     /**
      * Manual "Refetch TMDB details": clear this episode's cache AND its show's match (so an
@@ -1185,7 +1223,9 @@ class SeriesViewModel(
 
     /** Saved resume position for [episode] (0 when none) — used by the screen to decide the prompt. */
     suspend fun savedPositionMs(episode: EpisodeEntity): Long =
-        currentProfileId()?.let { progressDao.get(it, MediaType.EPISODE, episode.id)?.positionMs ?: 0 } ?: 0
+        // glcn: a finished one (≥95 %, the credits saved as the end) starts again from the beginning — resuming at its
+        // last second left the player on the end with no picture, and the hand-over to ExoPlayer then "ended" it at once.
+        currentProfileId()?.let { p -> progressDao.get(p, MediaType.EPISODE, episode.id)?.takeUnless { it.durationMs > 0 && it.positionMs >= (it.durationMs * 0.95f).toLong() }?.positionMs ?: 0 } ?: 0
 
     /** Global "External player" toggle — screens must NOT open the fullscreen in-app player when on
      *  (mounting it spins up an mpv instance even though playback branched to the external app). */
@@ -1211,9 +1251,12 @@ class SeriesViewModel(
      *  the end credits or the end count as watched. Before, nothing came back: no progress bar, never watched. */
     private fun saveExternalEpisode(pid: Long, episode: EpisodeEntity, outcome: tv.own.owntv.core.player.ExternalPlayerLauncher.Outcome) {
         viewModelScope.launch {
-            val dur = outcome.durationMs
-            if (dur <= 0) return@launch
-            val pos = if (outcome.finished || inCredits(outcome.positionMs, dur)) dur else outcome.positionMs
+            // glcn: VLC, after playing to the end on its own, answers with no position or length: the episode's own
+            // length stands in, and open that long counts as watched.
+            val known = (episode.durationSecs ?: 0) * 1000L
+            val ended = outcome.finishedWithin(known)
+            val dur = if (outcome.durationMs > 0) outcome.durationMs else if (ended) known else return@launch
+            val pos = if (ended || outcome.finished || inCredits(outcome.positionMs, dur)) dur else outcome.positionMs
             if (pos <= 0) return@launch
             Log.d(TAG, "saveExternalEpisode episodeId=${episode.id} positionMs=$pos durationMs=$dur finished=${outcome.finished}")
             runCatching {
@@ -1244,7 +1287,7 @@ class SeriesViewModel(
                 startPositionMs = savedPositionMs(episode),
                 onResult = { outcome -> if (pid != null) saveExternalEpisode(pid, episode, outcome) },
             )
-            if (pid != null) {
+            if (pid != null && settings.savesHistory(pid, MediaType.EPISODE)) {
                 runCatching {
                     historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.EPISODE, itemId = episode.id))
                 }.onFailure { t -> Log.w(TAG, "external play episode history record failed episodeId=${episode.id} profile=$pid", t) }
@@ -1289,7 +1332,7 @@ class SeriesViewModel(
                     startPositionMs = startPositionMs, // the screen's Resume / Start over answer
                     onResult = { outcome -> if (pid != null) saveExternalEpisode(pid, episode, outcome) },
                 )
-                if (pid != null) {
+                if (pid != null && settings.savesHistory(pid, MediaType.EPISODE)) {
                     runCatching {
                         historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.EPISODE, itemId = episode.id))
                     }.onFailure { t -> Log.w(TAG, "external play episode history record failed episodeId=${episode.id} profile=$pid", t) }
@@ -1358,7 +1401,7 @@ class SeriesViewModel(
                 // Remember the queue so player-driven advances re-point the context.
                 playingQueue = PlayingQueue(show, queue, pid, parentTmdbId)
             }
-            if (pid != null) {
+            if (pid != null && settings.savesHistory(pid, MediaType.EPISODE)) {
                 runCatching {
                     historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.EPISODE, itemId = episode.id))
                 }.onFailure { t ->

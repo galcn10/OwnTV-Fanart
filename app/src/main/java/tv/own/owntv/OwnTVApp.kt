@@ -95,6 +95,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         if (tv.own.owntv.glcn.CrashScreen.isCrashProcess(this)) { super.onCreate(); return }
         // glcn: the app's Trakt keys (from the build; blank in a build without them, and then no Trakt row shows).
         tv.own.owntv.core.trakt.Trakt.configure(this, BuildConfig.TRAKT_CLIENT_ID, BuildConfig.TRAKT_CLIENT_SECRET)
+        tv.own.owntv.glcn.WindowLook.load(this) // glcn: new or previous windows (the beta can switch)
         // glcn: the report also tells how the live groups are filled (GroupsReport).
         tv.own.owntv.player.PlaybackErrorLog.extraSection = {
             listOfNotNull(tv.own.owntv.core.util.Perf.report(), tv.own.owntv.glcn.GroupsReport.build()).joinToString("\n\n")
@@ -177,6 +178,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         // user can export from Settings, instead of being lost with the process.
         tv.own.owntv.core.util.CrashRecorder.diagnostics = { tv.own.owntv.player.LiveDiagnosticsLog.snapshot() }
         tv.own.owntv.core.util.CrashRecorder.install(this)
+        tv.own.owntv.core.util.CrashRecorder.screen = { tv.own.owntv.glcn.FrameWatch.screen } // glcn: for Android 10's exit record
         // Core learns a panel's session limit while syncing; the engine is what acts on it. Registered
         // before Koin so the very first source flow already reaches the player (see LiveSessionLimit).
         tv.own.owntv.core.player.LiveSessionLimit.report = tv.own.owntv.player.LiveStreamQuirks::rememberSessionLimit
@@ -191,6 +193,10 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             modules(coreModule, appModule, databaseModule, dataModule, playerModule)
         }
         Perf.stamp("koin-started")
+        tv.own.owntv.core.util.Calm.startedAt = android.os.SystemClock.uptimeMillis()
+        // glcn: Home's rows start reading now, alongside the activity's start (HomePrefetch), and warm the settings
+        // store and the database the profile check reads next.
+        runCatching { tv.own.owntv.glcn.HomePrefetch.start(appScope, GlobalContext.get().get(), GlobalContext.get().get()) }
         // A chosen icon colour ("Later", the first-run pick, a restore) reaches the launcher when the app
         // is next in the background, never while it is on screen.
         tv.own.owntv.core.brand.AppIconSwitcher.start(this, GlobalContext.get().get())
@@ -225,6 +231,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         // or older than the chosen hours). It reads one small file and touches no database.
         appScope.launch {
             kotlinx.coroutines.delay(SPORTS_START_DELAY_MS)
+            tv.own.owntv.core.util.Calm.quiet(quietMs = 3_000, maxWaitMs = 60_000) // glcn: a calm moment
             runCatching { GlobalContext.get().get<tv.own.owntv.core.sports.SportsRepository>().appStarted() }
         }
         // Local auto-sync: the paired-only listener and the moments a pass is tried (OwnTV to the
@@ -291,6 +298,9 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             // gradients; the cache is capped in bytes, so full colour only means fewer pictures kept. Boxes Android
             // calls low-RAM, and Light mode, keep the saving.
             .allowRgb565(lowRam || tv.own.owntv.glcn.LowRam.on)
+            // glcn: at most two pictures decode at once. A row of fanart decoding on every core at the start is what
+            // took the processor from the menus (the box has four modest cores, and the screen needs one of them).
+            .decoderCoroutineContext(kotlinx.coroutines.Dispatchers.Default.limitedParallelism(2))
             // glcn: fade in only what comes from the network (NetworkFade); a picture read again from the disk just appears.
             .let { b -> (if (tv.own.owntv.glcn.LowRam.on || lowRam) 0 else if (tv.own.owntv.glcn.DeviceClass.modest) 120 else 220).let { ms -> if (ms > 0) b.transitionFactory(tv.own.owntv.glcn.NetworkFade(ms)) else b.crossfade(0) } }
             .build()

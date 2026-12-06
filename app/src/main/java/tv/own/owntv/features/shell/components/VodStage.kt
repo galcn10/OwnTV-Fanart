@@ -65,6 +65,9 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
+import coil3.request.allowHardware
+import coil3.request.allowRgb565
+import coil3.request.transformations
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.withFrameNanos
@@ -129,6 +132,8 @@ internal data class VodTitleInfo(
     val tags: List<String>,
     val plot: String?,
     val cast: List<CastMember>,
+    /** glcn: the film's directors or the series' creators. */
+    val crew: List<CastMember> = emptyList(),
     /** glcn: the TMDB id and kind, for the platform badge beside the details. */
     val tmdbId: Int? = null,
     val isTv: Boolean = false,
@@ -257,6 +262,37 @@ internal fun vodCount(series: Boolean, count: Int): String =
 private const val BACKDROP_SETTLE_MS = 260L
 
 /**
+ * glcn: a backdrop picture. Full colour always (the light mode's 16-bit pictures showed bands in the soft fades); a
+ * small picture — a guide's thumbnail of a few hundred pixels — is laid over with a softened copy once its size is
+ * known, so stretched across the screen it reads as a soft picture, not as blocks.
+ */
+@Composable
+private fun BackdropPicture(url: String, focus: androidx.compose.ui.Alignment) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var small by remember(url) { mutableStateOf(false) }
+    val sharp = remember(url) { coil3.request.ImageRequest.Builder(ctx).data(url).allowRgb565(false).build() }
+    AsyncImage(
+        model = sharp, contentDescription = null, contentScale = ContentScale.Crop, alignment = focus, modifier = Modifier.fillMaxSize(),
+        onSuccess = { s -> if (s.result.image.width in 1 until SMALL_BACKDROP_PX) small = true },
+    )
+    if (small) {
+        val soft = remember(url) {
+            coil3.request.ImageRequest.Builder(ctx).data(url).size(SOFT_BACKDROP_W, SOFT_BACKDROP_H)
+                .precision(coil3.size.Precision.EXACT).memoryCacheKey("$url#softBackdrop")
+                .allowHardware(false).allowRgb565(false).transformations(tv.own.owntv.glcn.SoftBlur(radius = 2, passes = 2)).build()
+        }
+        AsyncImage(
+            model = soft, contentDescription = null, contentScale = ContentScale.Crop, alignment = focus,
+            filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
+private const val SMALL_BACKDROP_PX = 720
+private const val SOFT_BACKDROP_W = 480
+private const val SOFT_BACKDROP_H = 270
+
+/**
  * `.fadeimg` behind the Cinematic hero: 1400 of the 1920 width at 1400×720, top right, dissolving into
  * the page on its left (34%) and bottom (38%), under the left and bottom washes so the hero always reads.
  */
@@ -339,9 +375,7 @@ internal fun VodCinematicBackdrop(
                 .graphicsLayer { alpha = hold * (1f - hole) },
         ) {
             Crossfade(targetState = settled, animationSpec = ownTvTween(420), label = "vodBackdrop") { u ->
-                if (!u.isNullOrBlank()) {
-                    AsyncImage(model = u, contentDescription = null, contentScale = ContentScale.Crop, alignment = focus, modifier = Modifier.fillMaxSize())
-                }
+                if (!u.isNullOrBlank()) BackdropPicture(u, focus)
             }
         }
         Box(Modifier.fillMaxSize().dissolveEdges(start = edgeStart, bottom = edgeBottom)) {
@@ -786,11 +820,11 @@ internal fun VodOptionsMenu(
         )
         var previousGroup: Int? = null
         ordered.forEach { action ->
-            if (arrangedMenu.headings && action.group != previousGroup) StageGroupLabel(labels[action.group])
+            if (action.group != previousGroup) tv.own.owntv.ui.components.MenuGroupBreak(action.group, arrangedMenu.headings) { labels[it] }
             previousGroup = action.group
             StageMenuItem(
                 text = action.label, icon = action.icon, value = values[action.key],
-                enabled = action.key !in disabled, onClick = action.onClick,
+                enabled = action.key !in disabled, onClick = action.onClick, danger = action.destructive,
                 modifier = if (action.key == focusKey) Modifier.focusRequester(focus) else Modifier,
             )
         }

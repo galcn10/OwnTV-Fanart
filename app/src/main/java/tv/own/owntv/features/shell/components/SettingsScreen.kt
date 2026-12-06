@@ -1351,6 +1351,8 @@ fun SettingsScreen(
         val screenRowEntries =
             rowsOf(stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_watching_recording), stringResource(R.string.recording_settings_group)),
                 tv.own.owntv.features.settings.RECORDING_SEARCH_ROWS, R.string.settings_search_keywords_recording, OwnTVIcon.LIVE_TV) { searchQuery = ""; searchMode = false; selectedGroup = SettingsGroup.WATCHING.ordinal } +
+            rowsOf(stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_watching_recording), stringResource(R.string.settings_profile_group)),
+                tv.own.owntv.features.settings.PROFILE_WATCHING_SEARCH_ROWS, R.string.settings_search_keywords_profiles, OwnTVIcon.HISTORY) { searchQuery = ""; searchMode = false; selectedGroup = SettingsGroup.WATCHING.ordinal } +
             rowsOf(stringResource(R.string.settings_breadcrumb, tv.own.owntv.features.settings.videoRowPath("vp_sub_style"), stringResource(R.string.settings_subtitle_appearance)),
                 tv.own.owntv.features.settings.SUBTITLE_APPEARANCE_SEARCH_ROWS, R.string.settings_search_keywords_subtitle_appearance, OwnTVIcon.SUBTITLE, jumpTo(subStyleRef)) +
             rowsOf(stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_app), stringResource(R.string.settings_group_network)), stringResource(R.string.common_proxy)),
@@ -1380,7 +1382,7 @@ fun SettingsScreen(
         searching && searchQuery.isBlank() -> ""
         searching -> pluralStringResource(R.plurals.settings_match_count, searchResults.size, searchResults.size)
         group.video != null -> videoGroupCount(group.video, settingsVm).let { n ->
-            val all = n + if (group == SettingsGroup.WATCHING) 4 else 0
+            val all = n + if (group == SettingsGroup.WATCHING) 4 + tv.own.owntv.features.settings.PROFILE_WATCHING_ROW_COUNT else 0
             pluralStringResource(R.plurals.settings_setting_count, all, all)
         }
         group == SettingsGroup.PROFILE -> tv.own.owntv.features.settings.profileCount().let { n ->
@@ -1458,15 +1460,20 @@ fun SettingsScreen(
                         },
                         after = { tiers.second.forEach { rowStage(it) } },
                     )
-                    if (group == SettingsGroup.WATCHING) tv.own.owntv.features.settings.RecordingSettingsRows(pageScroll)
+                    if (group == SettingsGroup.WATCHING) {
+                        tv.own.owntv.features.settings.RecordingSettingsRows(pageScroll)
+                        tv.own.owntv.features.settings.ProfileWatchingRows(pageScroll)
+                    }
                 }
                 group == SettingsGroup.PROFILE -> tv.own.owntv.features.settings.ProfileSettingsRows()
                 // Only Quick can be empty, and only because the user emptied it.
                 selectedRows.isEmpty() -> StageSettingsNote(stringResource(R.string.settings_quick_empty_title), stringResource(R.string.settings_quick_empty_hint))
                 else -> {
                     val (basic, advanced) = tiers
+                    val reveal = rememberReveal(selectedGroup, maxOf(basic.size, advanced.size))
                     val stageRows: @Composable (List<RootRow>) -> Unit = { rows ->
                         rows.forEachIndexed { i, row ->
+                            if (i >= reveal) return@forEachIndexed
                             row.heading?.let { heading ->
                                 val under = rows.drop(i).let { rest -> 1 + rest.drop(1).takeWhile { it.heading == null }.size }
                                 StageSettingsHeading(heading, under, first = i == 0)
@@ -1574,6 +1581,7 @@ fun SettingsScreen(
                 showResetAppearance = false
             },
             onCancel = { showResetAppearance = false },
+            icon = tv.own.owntv.ui.components.OwnTVIcon.REFRESH, iconTint = tv.own.owntv.ui.theme.StageColors.Warn,
         )
     }
     if (showSoundStyle) {
@@ -2352,6 +2360,7 @@ internal fun AutoFrameRateWarningDialog(onEnable: () -> Unit, onDismiss: () -> U
         onConfirm = onEnable,
         onCancel = onDismiss,
         focusCancel = true,
+        icon = tv.own.owntv.ui.components.OwnTVIcon.WARNING, iconTint = tv.own.owntv.ui.theme.StageColors.Warn,
     )
 }
 
@@ -2481,6 +2490,7 @@ private fun ZoomDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit
             onConfirm = { lowZoomAccepted = true; pendingLowZoom = null; onSet(target) },
             onCancel = { pendingLowZoom = null },
             focusCancel = true,
+            icon = tv.own.owntv.ui.components.OwnTVIcon.WARNING, iconTint = tv.own.owntv.ui.theme.StageColors.Warn,
         )
     }
 }
@@ -3396,6 +3406,25 @@ private fun homeDimLabel(homeCoverDim: Int): Int = when (homeCoverDim) {
     2 -> R.string.glcn_home_dim_softer
     else -> R.string.glcn_home_dim_normal
 }
+
+/**
+ * glcn: how many of a page's rows are built so far. A group's page is built a few rows per frame — the ones in view
+ * first — instead of all at once: on a slow box a whole group in one frame froze the screen for up to a second.
+ */
+@Composable
+private fun rememberReveal(key: Any, total: Int): Int {
+    var shown by remember(key) { mutableIntStateOf(REVEAL_FIRST) }
+    LaunchedEffect(key, total) {
+        while (shown < total) {
+            androidx.compose.runtime.withFrameNanos { }
+            shown += REVEAL_STEP
+        }
+    }
+    return shown
+}
+
+private const val REVEAL_FIRST = 8
+private const val REVEAL_STEP = 6
 
 /** glcn: a page opens sliding in a little from the right as it fades up, the way iOS and Apple TV go one level down. */
 @Composable

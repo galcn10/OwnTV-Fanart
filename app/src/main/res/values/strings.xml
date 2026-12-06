@@ -188,7 +188,6 @@
     <string name="glcn_about_block_community">Community</string>
     <string name="glcn_about_block_credits">Credits</string>
     <string name="glcn_kofi_title">Buy me a coffee</string>
-    <string name="glcn_kofi_short">A coffee? Ko-fi</string>
     <string name="glcn_sports_finished">Finished</string>
     <string name="glcn_look_glass">Glass</string>
     <string name="glcn_downloads_empty_title">Nothing here yet</string>
@@ -198,4 +197,36 @@
     <string name="glcn_favs_recover_body">Favourite channels that lost their channel and are in your playlists now: %1$d of %2$d. Mark them as favourites again?</string>
     <string name="glcn_favs_recover_yes">Recover</string>
     <string name="glcn_favs_recover_no">Not now</string>
+    <string name="glcn_auto_backup_title">Weekly automatic backup</string>
+    <string name="glcn_auto_backup_need">Make one backup by hand first with “File on this TV”: the automatic one repeats its folder, contents and profiles.</string>
+    <string name="glcn_auto_backup_desc">Every week into %1$s, without a password. The last 5 are kept; backups you save yourself are never deleted.</string>
+    <string name="glcn_windows_label">Windows</string>
+    <string name="glcn_windows_new">New</string>
+    <string name="glcn_windows_previous">Previous</string>
+    <string name="glcn_key_ok" translatable="false">OK</string>
+    <string name="glcn_key_left_right" translatable="false">◀ ▶</string>
+    <string name="glcn_key_back">Back</string>
+    <string name="glcn_keys_choose">Choose</string>
+    <string name="glcn_keys_move">Move</string>
+    <string name="glcn_keys_close">Close</string>
+    <string name="glcn_key_up_down" translatable="false">▲ ▼</string>
+    <string name="glcn_key_all_ways" translatable="false">▲ ▼ ◀ ▶</string>
+    <string name="glcn_look_kind_outline">Outline focus</string>
+    <string name="glcn_look_kind_glass">Glass</string>
+    <string name="glcn_look_kind_filled">Filled focus</string>
+    <string name="glcn_live_open_list_desc">Channels on the left and the programme on now, large, on the right.</string>
+    <string name="glcn_live_open_guide_desc">The grid: channels in rows, programmes along the time, with the line of now.</string>
+    <string name="glcn_theme_line_ria">Navy blue, turquoise to green</string>
+    <string name="glcn_theme_line_brasa">Graphite, amber to coral</string>
+    <string name="glcn_theme_line_lumen">Black and turquoise glass</string>
+    <string name="glcn_theme_line_aurora">Violet and blue lights</string>
+    <string name="glcn_theme_line_crepusculo">Pink and purple sunset</string>
+    <string name="glcn_theme_line_estudio">Neutral grey, soft blue</string>
+    <string name="glcn_theme_line_neon">Black and bold pink</string>
+    <string name="glcn_theme_line_vitrina">Pure black and white</string>
+    <string name="glcn_gradient">Gradient</string>
+    <string name="glcn_gradient_theme">Theme\'s</string>
+    <string name="glcn_gradient_none">No gradient</string>
+    <string name="glcn_gradient_pick">Second color…</string>
+    <string name="glcn_gradient_second">Gradient\'s second color</string>
 </resources>

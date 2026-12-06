@@ -171,6 +171,7 @@ fun OwnTVShell(
     var showPlaylistPicker by remember { mutableStateOf(false) }
     // Held by the Activity-scoped ShellViewModel, so a recreation (a script-family language switch)
     // does not close a film that is playing.
+    remember { tv.own.owntv.core.util.Perf.stamp("shell-enter") } // glcn: finer start-up timeline (first composition only)
     val shellVm = org.koin.androidx.compose.koinViewModel<ShellViewModel>()
     var playerMode by shellVm.playerMode
     // glcn: the programme-reminder card takes no focus; while it shows, this accepts it (set where the card is drawn).
@@ -365,6 +366,7 @@ fun OwnTVShell(
         onDispose { playbackSession.livePrevious = null }
     }
     val epgVm = org.koin.androidx.compose.koinViewModel<tv.own.owntv.features.epg.EpgViewModel>()
+    remember { tv.own.owntv.core.util.Perf.stamp("shell-viewmodels") }
     val liveCanZap by liveVm.canZap.collectAsStateWithLifecycle()
     // Full-screen is running on the ExoPlayer engine (a promoted Live preview) rather than mpv.
     val liveOnExo by liveVm.liveOnExo.collectAsStateWithLifecycle()
@@ -393,6 +395,7 @@ fun OwnTVShell(
     val customizeForLogos = koinInject<tv.own.owntv.core.customize.CustomizationStore>()
     val logoScope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
+        tv.own.owntv.core.util.Calm.quiet(quietMs = 2_000, afterStartMs = 5_000, maxWaitMs = 30_000) // glcn: after the first moves
         tv.own.owntv.core.epg.EpgLogoStore.start(logoScope, settingsRepo, epgDaoForLogos, customizeForLogos)
     }
     // Live rewind / timeshift: whether the live channel supports catch-up, and how far behind live we are.
@@ -771,7 +774,9 @@ fun OwnTVShell(
     // instant, matching how it behaved before. (EpgScreen also calls load() on mount, so this is a pure pre-warm
     // and is skipped if the user is already on EPG.)
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(1_200)
+        // glcn: the guide's warm-up is the heaviest read of the start — it waits for a calm moment (no key for 2.5 s,
+        // not in the first 6 s) instead of landing on the first moves through the menus.
+        tv.own.owntv.core.util.Calm.quiet(quietMs = 2_500, afterStartMs = 6_000, maxWaitMs = 45_000)
         if (selectedSection != MainSection.EPG) { tv.own.owntv.core.util.Perf.stamp("epg-preload"); epgVm.load() }
     }
 
@@ -2353,7 +2358,7 @@ fun OwnTVShell(
                     if (isFull && !inPip && (tv.own.owntv.glcn.InfoStage.liveWindow || tv.own.owntv.glcn.ZapStage.liveWindow)) 1f else 0f,
                     androidx.compose.animation.core.tween(
                         if (tv.own.owntv.glcn.DeviceClass.richMotion) INFO_SHIFT_MS else 0,
-                        easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f), // glcn: the cinema panel's curve
+                        easing = INFO_SHIFT_EASING, // glcn: starts gently and lands softly
                     ),
                     label = "infoShift",
                 )
@@ -2373,7 +2378,7 @@ fun OwnTVShell(
                     if (isFull && !inPip && (tv.own.owntv.glcn.InfoStage.liveWindow || tv.own.owntv.glcn.ZapStage.liveWindow)) 1f else 0f,
                     androidx.compose.animation.core.tween(
                         if (tv.own.owntv.glcn.DeviceClass.richMotion) INFO_SHIFT_MS else 0,
-                        easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f), // glcn: the cinema panel's curve
+                        easing = INFO_SHIFT_EASING, // glcn: starts gently and lands softly
                     ),
                     label = "infoShiftMpv",
                 )
@@ -3157,10 +3162,15 @@ fun OwnTVShell(
     LaunchedEffect(liveVm) {
         liveVm.failoverNotice.collect { name -> localSubToast.show(failoverFmt.replace("\u0000", name)) }
     }
-    // A film whose playable link the portal would not give: said, not a silent no-op.
+    // A film whose playable link the portal would not give: said, not a silent no-op. The full-screen
+    // player was opened before the link was asked for and was never handed the film, so it still shows
+    // the previous film's title, length and error — and Retry would play that film. Close it.
     val filmOpenFailed = stringResource(R.string.player_external_could_not_open)
     LaunchedEffect(movieVm) {
-        movieVm.openFailed.collect { localSubToast.show(filmOpenFailed) }
+        movieVm.openFailed.collect {
+            if (playerMode == PlayerMode.FULLSCREEN) exitPlayer()
+            localSubToast.show(filmOpenFailed)
+        }
     }
     tv.own.owntv.ui.components.InAppToast(localSubToast)
 
@@ -3175,6 +3185,7 @@ fun OwnTVShell(
     val incompleteRestore by produceState<String?>(null) { value = restoreSettings.restoreMarkerAtLaunch() }
     var restoreNoticeDismissed by remember { mutableStateOf(false) }
     // glcn: the new style, offered once to who already had the app — never over the player.
+    tv.own.owntv.glcn.LabsCodeDialog() // glcn: access code for the hidden test features
     if (incompleteRestore == null) tv.own.owntv.glcn.StyleInviteOffer(restoreSettings, quiet = playerMode != PlayerMode.FULLSCREEN)
     incompleteRestore?.takeIf { !restoreNoticeDismissed }?.let { description ->
         val dismissRestoreNotice: () -> Unit = {
@@ -3292,28 +3303,37 @@ private var infoSurfaceOrigin = androidx.compose.ui.geometry.Offset.Zero
 /** glcn: how long the film takes to slide aside for the cinema panel. */
 private const val CINEMA_SHIFT_MS = 380
 /** glcn: the picture folding into the programme info's window — long enough to be seen, eased to land softly. */
-private const val INFO_SHIFT_MS = 420
+private const val INFO_SHIFT_MS = 520
+private val INFO_SHIFT_EASING = androidx.compose.animation.core.CubicBezierEasing(0.3f, 0f, 0.1f, 1f)
 
 /**
  * glcn: the film's box as the cinema panel opens — at [p] = 0 the whole screen, at 1 a 16:9 picture filling
  * the left 56% of the width, centred top to bottom. Measured, not scaled: the picture is a SurfaceView, which
  * follows its layout box but not a drawing transform.
  */
-/** glcn: the picture moved into the programme info screen's live window ([tv.own.owntv.glcn.InfoStage]) as [p] goes 0 → 1. */
+/**
+ * glcn: the picture moved into the programme info screen's live window ([tv.own.owntv.glcn.InfoStage]) as [p] goes 0 → 1.
+ * Laid out once at full size and only scaled and moved while it travels: re-measuring the video box on every frame
+ * made the surface (and mpv's own drawing size) change sixty times a second, which is what stuttered. Since Android 7
+ * a SurfaceView's picture follows its parents' scale and move as they are drawn, so the decoder never notices.
+ */
 private fun Modifier.infoWindow(p: Float): Modifier = if (p <= 0f) this else this
     // glcn: where this box sits on screen, so the measured frame of the info screen lands in its own terms.
     .onGloballyPositioned { infoSurfaceOrigin = it.positionInWindow() }
-    .layout { measurable, constraints ->
-    val fullW = constraints.maxWidth
-    val fullH = constraints.maxHeight
-    val r = tv.own.owntv.glcn.InfoStage.windowRect(fullW.toFloat(), fullH.toFloat(), infoSurfaceOrigin)
-    val w = (fullW + (r.width - fullW) * p).toInt()
-    val h = (fullH + (r.height - fullH) * p).toInt()
-    val x = (r.left * p).toInt()
-    val y = (r.top * p).toInt()
-    val placeable = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(w.coerceAtLeast(1), h.coerceAtLeast(1)))
-    layout(fullW, fullH) { placeable.place(x, y) }
-}
+    .graphicsLayer {
+        val fullW = size.width
+        val fullH = size.height
+        if (fullW <= 0f || fullH <= 0f) return@graphicsLayer
+        val r = tv.own.owntv.glcn.InfoStage.windowRect(fullW, fullH, infoSurfaceOrigin)
+        // One scale for both sides, so the picture keeps its shape on any screen; centred in the window if they differ.
+        val target = minOf(r.width / fullW, r.height / fullH)
+        val s = 1f + (target - 1f) * p
+        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
+        scaleX = s
+        scaleY = s
+        translationX = (r.left + (r.width - fullW * target) / 2f) * p
+        translationY = (r.top + (r.height - fullH * target) / 2f) * p
+    }
 
 private fun Modifier.cinemaInset(p: Float): Modifier = if (p <= 0f) this else this.layout { measurable, constraints ->
     val fullW = constraints.maxWidth

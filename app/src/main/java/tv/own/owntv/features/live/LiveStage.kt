@@ -407,7 +407,9 @@ internal fun LiveStagePane(
         ) {
             // glcn: until the video plays — and while a new channel loads — the frame holds the channel's logo alone;
             // the programme's picture is already the screen's backdrop.
-            if (playing) tv.own.owntv.player.ExoPreviewSurface(engine = previewEngine, modifier = Modifier.fillMaxSize())
+            // glcn: a TextureView — drawn with the page, so it follows the section's entrance; a SurfaceView's hole stayed
+            // where the entrance left it, a black band behind the page until the preview was rebuilt.
+            if (playing) tv.own.owntv.player.ExoPreviewSurface(engine = previewEngine, modifier = Modifier.fillMaxSize(), useTextureView = true)
             // glcn: Ficha — until the video plays (or with the preview off) the box shows the programme's picture, not a
             // black frame with the channel's number.
             val still = (nowNext?.nowDetails?.imageUrl?.takeIf { it.isNotBlank() } ?: lentArt)?.takeIf { ficha && (!playing || loading) }
@@ -577,16 +579,17 @@ private fun LiveScheduleItem(
 ) {
     val formatTime = rememberSystemTimeFormatter()
     val a = stageAccent
+    val cardR = tv.own.owntv.glcn.WindowLook.card(12.mpx)  // glcn (new windows): the common card corner
     StageSurface(
-        onClick = onClick, radius = 12.mpx, modifier = modifier,
+        onClick = onClick, radius = cardR, modifier = modifier,
         // glcn: as a chip (Ficha's row of what follows) it sits on a faint glass pill.
-        idle = if (chip) Modifier.background(StageColors.ControlFill, RoundedCornerShape(12.mpx)) else Modifier,
+        idle = if (chip) Modifier.background(StageColors.ControlFill, RoundedCornerShape(cardR)) else Modifier,
     ) { focused ->
         // glcn: with pictures, the picture fills the card (wide, so it stays low) with the time and title over its foot —
         // big enough to see, short enough that the synopsis above keeps its lines.
         if (chip && withArt) {
             Box(
-                Modifier.fillMaxWidth().aspectRatio(LATER_CARD_RATIO).clip(RoundedCornerShape(12.mpx)).background(StageColors.Ink.copy(alpha = 0.06f)),
+                Modifier.fillMaxWidth().aspectRatio(LATER_CARD_RATIO).clip(RoundedCornerShape(cardR)).background(StageColors.Ink.copy(alpha = 0.06f)),
             ) {
                 // glcn: the focused card is plain to see — the picture covers the surface's own focus fill, so a ring
                 // in the accent with a white edge inside it is drawn over the picture.
@@ -604,8 +607,8 @@ private fun LiveScheduleItem(
                     Text(p.title, style = stageText(15, 600), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (focused) {
-                    Box(Modifier.matchParentSize().border(4.mpx, a.accent, RoundedCornerShape(12.mpx)))
-                    Box(Modifier.matchParentSize().padding(4.mpx).border(1.5.mpx, Color.White.copy(alpha = 0.85f), RoundedCornerShape(9.mpx)))
+                    Box(Modifier.matchParentSize().border(4.mpx, a.accent, RoundedCornerShape(cardR)))
+                    Box(Modifier.matchParentSize().padding(4.mpx).border(1.5.mpx, Color.White.copy(alpha = 0.85f), RoundedCornerShape(cardR - 3.mpx)))
                 }
             }
             return@StageSurface

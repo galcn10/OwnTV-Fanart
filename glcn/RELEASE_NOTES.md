@@ -1,59 +1,45 @@
-## What's new — Themes, skip intro, a calmer focus and a much bigger Sports
+## What's new — New windows, sharper SD channels and a smarter player
 
-### 🎨 Look
-- 🎨 **Appearance, simplified** (Settings › Fanart › Appearance): three choices — **Theme** (eight, each with a night and a day side), **Mode** (Automatic by the hour, Dark or Light) and **Background** (Plain, the theme's own, or Fanart)
-- 🔥 **New themes Brasa, Alba and Ría:** an accent that runs as a gradient and an outlined focus; panels, labels and row names take the theme's own tone
-- 🧭 **Top bar in five shapes and side menu in four** (Settings › Layout); the top bar folds around the open section while you browse and no longer jumps as you move along it
-- 📚 **Films and Series: a new layout, Shelves** — rows above the posters: Popular now, Recent releases, Top rated, Added this week and In 4K
-- 🔔 A new menu sound pack, Brasa, with its own opening tone
-- 🖼️ Posters and backdrops in full colour (no more banding in dark pictures), crisper small type on 720p screens, and easier-to-read faint text in light themes
+### 🪟 Look
+- 🪟 **New windows across the whole app:** dialogs, side sheets, long-press menus and cards share the same rounded corners; option lists and the player's menus slide in from the right with what is behind still in view
+- 📌 **Long-press menus open beside the item in focus**, with remove and delete actions last, in the warning colour
+- 🎞️ **A new "Next episode" window:** the episode's picture with the countdown filling below it, season, episode, title and two clear buttons
+- 📺 **Programme info:** the channel window takes a third of the screen on any TV, and the picture shrinks into it with a smooth animation
+- ✨ **Live TV cards** get Home's focus effect: the picture zooms, a glint crosses it and a shine runs along the edge
+- 🎨 **Accent colour › Gradient:** the theme's own second colour, no gradient, or one of your own
+- 🖼️ **Appearance** previews each theme on the app itself as you move through the list
+- 🖼️ **Your own logo for each playlist** (Settings › Playlists › Logo), from its channels or any image; Emby, Jellyfin and Plex lists show their service's logo
+- 🏷️ Channel logos keep their real colours on the light theme; logos with white get a small dark plate so they can be read
 
-### 🎯 Motion
-- 🎬 **The focus stays put, the row moves:** along Home's rows and Live TV's Cinematic layout the highlight keeps its place and the cards pass under it
-- 🎭 **Sections come in whole:** Films, Series, Live TV and the Guide wait a moment for their first content and appear in one piece instead of filling in steps
-- ⚡ **Brisk response** (Settings › Layout, on by default): focus, lists and menus settle in half the time
-- 🧱 ▶ on a row's last card stays there; the focus no longer flies across the screen between far-apart menus
+### 🔍 Picture and player
+- 🔍 **Sharper SD channels:** deinterlacing at 50 frames a second, noise and block clean-up on the graphics chip, RAVU-Lite upscaling, gentle sharpening and, on 4K TVs, drawing at 4K. Each box gets only what it can handle and steps down by itself if it drops frames; the ✨ button in the player compares with the original picture
+- 🧭 **Films and series pick their player from the file's technical sheet**, not its name: ExoPlayer for Dolby Vision, 4K, HDR and Atmos / TrueHD / DTS-HD when your sound system takes it; mpv for what ExoPlayer cannot read
+- 🎞️ Videos the TV cannot decode in hardware (AV1 on the SHIELD) go straight to mpv instead of playing sound over a black screen
+- ▶️ Resuming in mpv no longer jumps to ExoPlayer after 30 seconds, and a finished film or episode starts from the beginning
+- ⏭️ Skip intro no longer shows for intros under 10 seconds
+- ✅ VLC and other external players: a title watched to the end is marked as watched
+- 🏷️ 720×576 channels are labelled 576p
 
-### ⏭️ Films and Series
-- ⏭️ **Skip intro, recap, end credits and preview** with TheIntroDB's times, as a button or automatically (Settings › TheIntroDB); the next-episode card comes at the start of the credits. Where TheIntroDB has nothing, the file's own chapters and the jump learned for the series still work
-- ✅ **Episodes count as watched in the end credits**, and "Mark the whole series as watched" is on a series' poster menu
-- 🖼️ Episode tiles show the provider's own picture when TMDB has none
-- 📼 **VLC and MX Player report back:** progress and "watched" are kept for what you play in an external player
-- 📺 **Emby / Jellyfin:** the server now sees what you play, and what you finish is marked watched there (so its Trakt plugin picks it up)
-- 🛟 **4K / HDR / Dolby Vision films no longer close the app**, and opening Info or Audio & subtitles keeps the picture in place
+### 🎬 Films and Series
+- 🎬 **Director (films) and creator (series)** above the cast on title pages
+- 📺 Keep watching: a series comes back first after finishing an episode, and the focus returns to its card
 
-### 📺 Live TV and the player
-- 🔎 **Quick search in the player's channel list** (▲ from the first channel), across every active playlist
-- 🔄 Channel lists keep the time: time left and the programme on air refresh each minute while a list stays open
-- 📺 **Channels whose subtitles run ahead of the picture (Antena 3 UHD) open on ExoPlayer every time**
-- 💬 Teletext subtitles picked on mpv switch the channel to ExoPlayer, which can draw them
-- 🗂️ A channel's **Archive** page with its past days; catch-up on Flussonic servers; "Prefer HLS for catch-up" per playlist
-- 🩹 Live TV no longer closes while a playlist updates; Amlogic boxes no longer freeze the picture after a channel change
-- ⭐ Remote shortcuts: Favourite and Record / Download act on what is on screen and say what they did
-- ⭐ **Favourite channels outlive their playlist:** replace a playlist and, when the new one carries the same channels, the app asks once whether to mark them as favourites again — never by itself, exact matches only
-- 🌈 The player's channel list shows its focused row in the theme's gradient
+### ⚡ Smoothness
+- ⚡ **Faster start:** Home's rows load while the app opens, and the heavy work waits for a quiet moment
+- ⚡ **Smoother menus on modest boxes**, and Settings opens a group without freezing
+- ⚡ **Big playlists no longer bog the box down at start**
 
-### 🗓️ Guide
-- 🌈 **Guides with colour:** Kodi-style colour guides are read; season and episode, the episode's title and the synopsis labels are tinted — in any guide
-- 🎬 **Filter by type:** films, sport, series, documentaries, news or children's programmes on now
-- ⚡ The Guide opens without a stall, and your playlist's own channel ids are kept
-
-### 🏟️ Sports
-- 🏟️ **Match cards and pages redrawn:** each side's own colour beside its crest, the competition's logo, where it is played, and a countdown in the last three hours
-- 🎾 **Tennis:** the court's surface, tournament logos, and the **Davis Cup** with the rubber on court, its players and sets
-- 🏁 **Motorsport:** MotoGP standings, results and the whole weekend; the **Dakar** and **WRC**
-- ⭐ **Follow a tennis player, a driver or a rider**, not only teams
-- 📜 League tables scroll to their end; a **Finished** row; a match under way no longer disappears after reopening the app
-- 🏠 Home's Dock shows a live match with its minute, competition, venue and your own channel
+### 🗂️ Backups
+- 🗂️ Backups carry the date and time in their name, plus an optional **automatic weekly backup** (the last 5 are kept)
 
 ### 🧰 More
-- 📥 **Downloads, redrawn** as one page: what is coming down, recordings, films and episodes
-- 🔁 Local sync says what it is doing and why it failed; the pairing card fits the screen
-- 🧭 More and About are tidier; a Ko-fi code in About for anyone who wants to help
-- 🧾 Playback report: a smoothness meter that says where slow frames go, Emby / Jellyfin reports, and why a channel never showed a picture
+- 🔄 **Updating from the app reopens it by itself** (on Fire TV it stayed on the system menu)
+- ⚽ Sports: a long name no longer pushes the away crest off the live card, and no empty "Minute by minute" tab
+- 🖼️ "Sync now" on a playlist downloads its channel logos again
+- 🧾 Playback report: the device's decoders and sound formats, each file's technical sheet and how the app ended
 
 ### 🔄 From the original OwnTV
-- Merged the original app's work of Nov 19–28: skip intro and credits, episode pictures, the channel Archive, catch-up fixes, Force 20:9, Stalker film links, subtitles from a folder, search in any alphabet. Thank you, ahXN00.
+- Merged OwnTV 5.2.3 and core 1.0.73 (libmpv 2026.12.0): watch history per profile and per section, the Now / Next card follows the clock, catch-up opens directly, pause and rewind on encrypted HLS channels, Stalker and surround-sound fixes. Thank you, ahXN00.
 
 ### 🙏 Thank you
-Thank you to everyone on Telegram and Discord who tests, reports and shares ideas — the fixed focus, the themes and the Sports pages in this version come from your messages.
+Thank you to everyone on Telegram and Discord who tests, reports and shares ideas — almost everything in this version comes from your messages.

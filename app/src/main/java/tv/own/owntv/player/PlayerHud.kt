@@ -90,8 +90,6 @@ private const val DIRECT_TUNE_PLAYBACK_WAIT_MS = 8_000L
 private const val CREDITS_COUNTDOWN_MS = 15_000L
 private const val MAX_DIRECT_TUNE_DIGITS = 5
 private const val PLAYER_SHORTCUT_LONG_PRESS_MS = 600L
-/** "Skip button: first 10 seconds" — how long it stays after the playhead reaches the part. */
-private const val SKIP_BUTTON_FIRST_MS = 10_000L
 /** Where the skip button sits: above the controls' dock, so the two never touch. */
 private val SKIP_PILL_BOTTOM = 150.dp
 
@@ -412,8 +410,7 @@ fun PlayerHud(
     val skipWindowOpen by remember(activeSkip, skipButtonShow) {
         derivedStateOf {
             val a = activeSkip
-            a != null && (skipButtonShow == tv.own.owntv.core.skip.SkipButtonShow.WHOLE ||
-                position.value - a.enteredAtMs < SKIP_BUTTON_FIRST_MS)
+            a != null && skipButtonShow.showsAt(position.value - a.enteredAtMs)
         }
     }
     val showSkipPill = activeSkip != null && !isLive && error == null && !showNextCard && !showNextNotice &&
@@ -1110,6 +1107,10 @@ fun PlayerHud(
                             val snapshot = buildString {
                                 appendLine(player.streamInfo().joinToString("\n") { (k, v) -> "  $k: $v" })
                                 appendLine("  position: $reportPosition${reportDuration?.let { " / $it" }.orEmpty()}")
+                                // glcn: the file's own sheet, read before it played, against this device.
+                                meta.contentKey?.let { tv.own.owntv.player.MediaProbe.sheet(it) }?.let { sheet ->
+                                    tv.own.owntv.player.MediaProbe.verdict(sheet, tv.own.owntv.player.DeviceMediaMap.snapshot(reportContext))
+                                }?.forEach { appendLine("  file · $it") }
                             }
                             PlaybackErrorLog.report(
                                 context = reportContext,
@@ -1177,15 +1178,18 @@ fun PlayerHud(
                 onPlayNow = { autoNextDismissed = true; player.next() },
                 onCancel = { autoNextDismissed = true; player.cancelAutoNext() },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 48.dp),
+                atCredits = upNext.coreAdvances || chapterCredits,
             )
         } else if (showNextCard) {
-            NextEpisodeCard(
+            // glcn: the same card without a picture, where there is no cinema queue to take one from.
+            CinemaNextCard(
                 seconds = { ((msToAdvance() + 999L) / 1000L).toInt().coerceIn(0, 30) },
                 title = nextUpTitle ?: "",
+                art = null, code = null,
                 playFocus = nextFocus,
                 onPlayNow = { autoNextDismissed = true; player.next() },
                 onCancel = { autoNextDismissed = true; player.cancelAutoNext() },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 120.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 120.dp),
                 atCredits = upNext.coreAdvances || chapterCredits,
             )
         }
