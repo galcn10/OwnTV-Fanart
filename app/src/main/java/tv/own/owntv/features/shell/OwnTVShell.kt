@@ -1849,8 +1849,8 @@ fun OwnTVShell(
                             loadSmart = { liveVm.tvSmartGroups(it) },
                         )
                         // glcn: a TV profile set to the Dock gets it too (TV only — see LumenHome's tvOnly).
-                        selectedSection == MainSection.HOME && (homeLayout == 3 || (tv.own.owntv.BuildConfig.GLCN_BETA && homeLayout in 4..5) || tv.own.owntv.glcn.TvProfiles.usesDock(activeProfileId)) -> tv.own.owntv.features.home.LumenHome(
-                            layout = if (tv.own.owntv.BuildConfig.GLCN_BETA && homeLayout in 4..5) homeLayout else 3,
+                        selectedSection == MainSection.HOME && (homeLayout == 3 || tv.own.owntv.glcn.MenuPeek.trialHome(homeLayout) || tv.own.owntv.glcn.TvProfiles.usesDock(activeProfileId)) -> tv.own.owntv.features.home.LumenHome(
+                            layout = homeLayout,
                             vm = homeVm,
                             onHideRow = { homeVm.hideRow(it) },
                             onPlayMovie = { id, pos -> scope.launch { if (movieVm.playByIdAsync(id, pos) && !movieVm.externalPlayerOn.value) openFullscreen(MainSection.MOVIES) } },
@@ -2158,10 +2158,7 @@ fun OwnTVShell(
                 onPlaylistPillBounds = { playlistPillBounds = it },
                 modifier = Modifier.align(Alignment.TopEnd).onFocusChanged { clusterFocused = it.hasFocus }.focusGroup(),
             )
-            // glcn (beta): the live top bar's glimpse of the section under the cursor, below the bar.
-            if (navStyle == tv.own.owntv.core.settings.SettingsRepository.NavStyle.TOP && tv.own.owntv.glcn.MenuPeek.enabled) tv.own.owntv.glcn.MenuPeekPanel(
-                homeVm, selectedSection, Modifier.align(Alignment.TopStart).padding(start = 40.mpx, end = 40.mpx, top = 118.mpx).fillMaxWidth().zIndex(4f),
-            )
+            tv.own.owntv.glcn.ShellMenuPeek(navStyle, homeVm, selectedSection) // glcn (beta): the live top bar's glimpse
             if (navStyle == tv.own.owntv.core.settings.SettingsRepository.NavStyle.TOP) tv.own.owntv.features.shell.components.StageTopBar(
                 selected = selectedSection,
                 visibleSections = navSections,

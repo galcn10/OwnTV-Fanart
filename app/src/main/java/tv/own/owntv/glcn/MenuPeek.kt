@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -63,7 +64,22 @@ object MenuPeek {
 
     fun clear() { section = null }
 
+    /** glcn (beta): Home layouts 4 and 5 (Now and next, For you) are drawn by LumenHome, as the Dock (3) is. */
+    fun trialHome(layout: Int): Boolean = tv.own.owntv.BuildConfig.GLCN_BETA && layout in 4..5
+
     private val PEEKABLE = setOf(MainSection.LIVE_TV, MainSection.EPG, MainSection.SPORTS, MainSection.MOVIES, MainSection.SERIES)
+}
+
+/**
+ * glcn: the glimpse laid over the shell, under the top bar — its own function, so the shell's body (already at
+ * the JVM's size limit for one method) only gains a call.
+ */
+@Composable
+fun ShellMenuPeek(navStyle: tv.own.owntv.core.settings.SettingsRepository.NavStyle, homeVm: HomeViewModel, open: MainSection) {
+    if (navStyle != tv.own.owntv.core.settings.SettingsRepository.NavStyle.TOP || !MenuPeek.enabled) return
+    Box(Modifier.fillMaxSize().zIndex(4f)) {
+        MenuPeekPanel(homeVm, open, Modifier.align(Alignment.TopStart).padding(start = 40.mpx, end = 40.mpx, top = 118.mpx).fillMaxWidth())
+    }
 }
 
 private class PeekCard(val title: String, val line: String?, val picture: String?, val logo: String? = null, val progress: Float? = null)

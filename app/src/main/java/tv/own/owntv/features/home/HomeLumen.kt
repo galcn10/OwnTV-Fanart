@@ -277,7 +277,7 @@ fun LumenHome(
         }
     }
     if (state.isLoading) return
-    when (layout) {
+    if (tv.own.owntv.BuildConfig.GLCN_BETA) when (layout) {
         HOME_LAYOUT_NOW_NEXT -> { NowNextHome(state, matches, onPlayChannel, onOpenMatch, onChildFocused, entry, contentStart, modifier); return }
         HOME_LAYOUT_FOR_YOU -> { ForYouHome(state, tabs, matches, onPlayChannel, onOpenMatch, onChildFocused, entry, contentStart, modifier); return }
     }
