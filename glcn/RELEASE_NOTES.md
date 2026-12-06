@@ -1,4 +1,13 @@
-## What's new — Trending is back, and sections that open with OK
+## What's new — Urgent fix: the app opens again
+
+- 🩹 **The app no longer closes as soon as it opens** when the box kept it running in the background (after restarting the box, or when opening it again a while later). The guide matching started too early, inside the Guide's own start-up. If it happened to you, update and it is gone
+
+### 🙏 Thank you
+Thank you to Diego for the report that pinpointed it.
+
+---
+
+## Also in this version — Trending is back, and sections that open with OK
 
 - 🔥 **Home: Trending and the recently added films and series show again on playlists with many hidden groups** (a worldwide list filtered to one country). They picked copies from the hidden groups and the rows came out empty. They fill in after the playlist's next sync
 - ⏎ **Settings › Layout › Open sections with OK:** moving through the menu only moves the focus, and Live TV, Guide, Sports and the rest open when you press OK, as in the original app. Off by default: sections still open when you rest on them
