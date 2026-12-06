@@ -487,7 +487,10 @@ class EpgViewModel(
         // glcn: link the channels that have no guide to a guide channel of the same name by itself — once per
         // launch for each playlist, and again for a playlist turned on later (switching lists left the new
         // ones without guide until a manual sync). Only the confident hits; nothing to review, nothing on screen.
-        viewModelScope.launch {
+        // Dispatchers.Main (not .immediate): when the app's process is older than 20 s (the box restarted it in the
+        // background, or the app was reopened) the calm wait returns at once, and the match ran inside this
+        // constructor, before the fields below exist — the app closed on every start (6 Dec, Diego's SHIELD).
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Main) {
             tv.own.owntv.core.util.Calm.quiet(quietMs = 3_000, afterStartMs = 20_000, maxWaitMs = 120_000) // glcn: a calm moment
             tv.own.owntv.core.util.Perf.stamp("guide-match")
             silentMatchNewPlaylists()

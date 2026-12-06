@@ -7,3 +7,5 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🔤 Deportes: estadísticas del partido en español
 - 🧪 Inicio a prueba (solo beta): «Ahora y luego» (tus canales en filas: ahora, a continuación y más tarde, con los partidos de hoy arriba) y «Para ti» (mosaico: seguir viendo, directo, partido, novedades y esta noche). Ajustes › Diseño del Inicio
 - 🧪 Barra viva (solo beta): con «Abrir secciones con OK» y la barra arriba, al pararte en una sección aparece debajo un adelanto (canales, películas, series, partidos)
+
+- 🩹 La app ya no se cierra nada más abrirla cuando la caja la tenía en marcha en segundo plano (tras reiniciar la caja o al volver a abrirla): el emparejado de la guía se ejecutaba antes de tiempo dentro del arranque de la Guía.
