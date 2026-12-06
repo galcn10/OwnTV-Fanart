@@ -64,7 +64,7 @@ OwnTV Fanart is free and made in spare time. If it makes your TV nicer, you can 
 - **Smooth as a launcher** — springy lists, a focus that glides between rows and menus, cards that pop, and fast channel lists (hold ▲/▼ or type the number).
 - **Programme and cast pages** — a page for what is on that opens at once, with the match score or the cast as faces; a cast page with portraits, a Wikipedia summary and that person's films in your playlists.
 - **Keep watching** — a category in Films and Series and an optional strip above the posters, with mark-as-watched for a whole season or show.
-- **Themes** — eight themes with a night and a day side (Ría, Brasa, Lumen, Aurora…), a gradient accent and an outlined focus, a top bar in five shapes and a side menu in four; the focus stays put while rows pass under it.
+- **Themes** — eight themes with a night and a day side (Ría, Brasa, Lumen, Aurora…), a gradient accent and an outlined focus, a top bar in five shapes and a side menu in four; the focus stays put while rows pass under it. Sections open as you rest on them in the menu, or with OK as in the original app.
 - **Skip intro and credits** — TheIntroDB's times first, then the file's own chapters and the jump learned for each series; the next episode is offered at the start of the credits.
 - **Favourites that outlive a playlist** — replace a playlist and the app offers, once, to mark the same channels as favourites again.
 - **Sharper SD channels** — noise clean-up, RAVU-Lite upscaling and 4K drawing on 4K TVs, matched to what each box can handle, with a button to compare against the original.

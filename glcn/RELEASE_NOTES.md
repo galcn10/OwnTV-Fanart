@@ -1,4 +1,15 @@
-## What's new — New windows, sharper SD channels and a smarter player
+## What's new — Trending is back, and sections that open with OK
+
+- 🔥 **Home: Trending and the recently added films and series show again on playlists with many hidden groups** (a worldwide list filtered to one country). They picked copies from the hidden groups and the rows came out empty. They fill in after the playlist's next sync
+- ⏎ **Settings › Layout › Open sections with OK:** moving through the menu only moves the focus, and Live TV, Guide, Sports and the rest open when you press OK, as in the original app. Off by default: sections still open when you rest on them
+- 🆕 The "New" badges in Settings point at this month's additions: Open sections with OK, Accent colour (gradient) and Playlists (a logo for each list)
+
+### 🙏 Thank you
+Thank you to Tete for the report that led to the Trending fix, and to everyone on Telegram and Discord who tests and shares ideas.
+
+---
+
+## Also in this version (6 Dec) — New windows, sharper SD channels and a smarter player
 
 ### 🪟 Look
 - 🪟 **New windows across the whole app:** dialogs, side sheets, long-press menus and cards share the same rounded corners; option lists and the player's menus slide in from the right with what is behind still in view
