@@ -59,7 +59,7 @@ Los problemas de **esta versión** van al grupo de Fanart; el otro es para la ap
 - **Valoración, año y sinopsis de TMDB** junto a películas y series en directo.
 - **Deportes** — fútbol, baloncesto (ACB, Euroliga), balonmano, tenis (con la Copa Davis), ciclismo, snooker, Fórmula 1, MotoGP, el Dakar y el WRC con calendarios, marcadores en directo y clasificaciones.
 - **Panel de zapping y perfil TV** — ◀ en el reproductor abre grupos y canales con lo que echan; un perfil TV arranca en su último canal, con un Inicio donde el canal enfocado se ve de fondo.
-- **Fichas y reproductor de cine** — una ficha antes de ver con tráiler, versiones y extras, y un reproductor con insignias de calidad reales; cada archivo se abre con el reproductor adecuado.
+- **Fichas y reproductor de cine** — una ficha antes de ver con tráiler, versiones y extras, y un reproductor con insignias de calidad reales; cada archivo se abre con el reproductor adecuado, elegido por su ficha técnica (Dolby Vision, HDR, 4K, Atmos).
 - **Carpetas de red** — películas y series directamente desde tu NAS por SMB, WebDAV o NFS.
 - **Subtítulos de teletexto** (página 888) en los canales españoles.
 - **Movimiento suave y tranquilo** — filas que se deslizan hasta el foco, tarjetas flotantes y un barrido de luz, o un estilo *Sutil*; un *Modo ligero* para aparatos antiguos.
@@ -76,6 +76,8 @@ Los problemas de **esta versión** van al grupo de Fanart; el otro es para la ap
 - **Temas** — ocho temas con cara de noche y de día (Ría, Brasa, Lumen, Aurora…), acento en degradado y foco con contorno, barra superior en cinco formas y menú lateral en cuatro; el foco se queda quieto mientras las filas pasan por debajo.
 - **Saltar intro y créditos** — primero los tiempos de TheIntroDB, luego los capítulos del archivo y el salto aprendido de cada serie; el siguiente episodio se ofrece al empezar los créditos.
 - **Favoritos que sobreviven a la lista** — al cambiar una lista, la app ofrece una vez volver a marcar como favoritos los mismos canales.
+- **Canales SD más nítidos** — limpieza de ruido, reescalado RAVU-Lite y dibujo a 4K en teles 4K, según lo que pueda mover cada aparato, con un botón para comparar con la imagen original.
+- **Logo propio para cada lista** — elige el logo de cada lista entre los de sus canales o cualquier imagen.
 
 ## ⚖️ Aviso legal
 
