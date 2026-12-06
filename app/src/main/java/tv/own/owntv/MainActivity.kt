@@ -444,7 +444,11 @@ open class MainActivity : ComponentActivity() {
             val glassConfig by viewModel.glassConfig.collectAsStateWithLifecycle()
             tv.own.owntv.glcn.GlassFocus.on = glassConfig.enabled // glcn: the focus drawn as tinted glass
             // glcn: a style with a second accent (Brasa) — outlined focus and a gradient on buttons.
-            tv.own.owntv.glcn.EmberFocus.second = tv.own.owntv.glcn.EmberFocus.secondFor(glcnStyle)
+            // glcn: ...or the second colour the person chose, or none (Accent color › Gradient).
+            tv.own.owntv.glcn.GradientChoice.init(this@MainActivity)
+            val themeSecond = tv.own.owntv.glcn.EmberFocus.secondFor(glcnStyle)
+            tv.own.owntv.glcn.EmberFocus.ownSecond = tv.own.owntv.glcn.GradientChoice.mode == tv.own.owntv.glcn.GradientChoice.CUSTOM
+            tv.own.owntv.glcn.EmberFocus.second = tv.own.owntv.glcn.GradientChoice.second(themeSecond)
             val background by viewModel.backgroundConfig.collectAsStateWithLifecycle()
             val avatarId by viewModel.avatarId.collectAsStateWithLifecycle()
             val avatarPath by viewModel.avatarPath.collectAsStateWithLifecycle()

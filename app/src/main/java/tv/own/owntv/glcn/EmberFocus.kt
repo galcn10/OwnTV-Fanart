@@ -18,6 +18,8 @@ object EmberFocus {
     /** The theme's own accent and side — what [partner] compares the accent in use with. */
     var themeAccent: Color? = null
     var light = false
+    /** The second colour was picked by the person ([GradientChoice]): drawn as it is, never remade to match. */
+    var ownSecond = false
 
     /** The theme's second accent, or null when the style has none (focus then drawn as it always was). */
     fun secondFor(style: tv.own.owntv.core.theme.GlcnStyle?): Color? {
@@ -33,6 +35,7 @@ object EmberFocus {
      * dark page or deepened on a light one.
      */
     fun partner(accent: Color, second: Color): Color {
+        if (ownSecond) return second
         val mine = themeAccent
         if (mine == null || close(accent, mine)) return second
         val hsv = FloatArray(3)

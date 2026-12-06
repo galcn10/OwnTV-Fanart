@@ -115,6 +115,64 @@ fun AccentPopup(
             StageProgress(0.6f, Modifier.width(190.mpx))
             StageTag(stringResource(R.string.player_live), tint = a.accent)
         }
+        GradientRow()
+    }
+}
+
+/**
+ * glcn: Gradient — the focus's second colour: the theme's own, none (the accent alone), or one the person picks.
+ * With a strip showing the gradient as it will be drawn.
+ */
+@Composable
+private fun GradientRow() {
+    var picking by remember { mutableStateOf(false) }
+    val mode = tv.own.owntv.glcn.GradientChoice.mode
+    SectionLabel(stringResource(R.string.glcn_gradient), Modifier.padding(top = 26.mpx))
+    Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
+        StageButton(
+            stringResource(R.string.glcn_gradient_theme), onClick = { tv.own.owntv.glcn.GradientChoice.setMode(tv.own.owntv.glcn.GradientChoice.THEME) },
+            height = 48.mpx, textSize = 17, tinted = mode == tv.own.owntv.glcn.GradientChoice.THEME,
+        )
+        StageButton(
+            stringResource(R.string.glcn_gradient_none), onClick = { tv.own.owntv.glcn.GradientChoice.setMode(tv.own.owntv.glcn.GradientChoice.NONE) },
+            height = 48.mpx, textSize = 17, tinted = mode == tv.own.owntv.glcn.GradientChoice.NONE,
+        )
+        StageButton(
+            stringResource(R.string.glcn_gradient_pick), onClick = { picking = true },
+            height = 48.mpx, textSize = 17, tinted = mode == tv.own.owntv.glcn.GradientChoice.CUSTOM,
+        )
+    }
+    val a = stageAccent.accent
+    val second = tv.own.owntv.glcn.EmberFocus.second
+    Box(
+        Modifier.padding(top = 14.mpx).width(460.mpx).height(14.mpx).clip(RoundedCornerShape(7.mpx))
+            .background(
+                if (second != null) androidx.compose.ui.graphics.Brush.horizontalGradient(tv.own.owntv.glcn.EmberFocus.sweepOf(a, second))
+                else androidx.compose.ui.graphics.SolidColor(a),
+            ),
+    )
+    if (picking) {
+        val start = remember { tv.own.owntv.glcn.GradientChoice.color }
+        val startMode = remember { mode }
+        StageColorPopup(
+            eyebrow = stringResource(R.string.settings_accent),
+            title = stringResource(R.string.glcn_gradient_second),
+            presets = AccentColor.entries.map { ac ->
+                ColorChoice(ac.primary(true), stringResource(ac.labelRes)) { tv.own.owntv.glcn.GradientChoice.setColor(ac.primary(true)) }
+            },
+            start = start,
+            current = tv.own.owntv.glcn.GradientChoice.color,
+            onLive = { hex -> parseAccentHex(hex)?.let { tv.own.owntv.glcn.GradientChoice.setColor(it) } },
+            onCancel = { tv.own.owntv.glcn.GradientChoice.setColor(start); tv.own.owntv.glcn.GradientChoice.setMode(startMode) },
+            onDone = { hex -> hex?.let(::parseAccentHex)?.let { tv.own.owntv.glcn.GradientChoice.setColor(it) } },
+            onDismiss = { picking = false },
+        ) {
+            val s = tv.own.owntv.glcn.EmberFocus.second ?: a
+            Box(
+                Modifier.width(460.mpx).height(54.mpx).clip(RoundedCornerShape(22.mpx))
+                    .background(androidx.compose.ui.graphics.Brush.horizontalGradient(tv.own.owntv.glcn.EmberFocus.sweepOf(a, s))),
+            )
+        }
     }
 }
 

@@ -222,4 +222,9 @@
     <string name="glcn_theme_line_estudio">Gris neutro, azul suave</string>
     <string name="glcn_theme_line_neon">Negro y rosa intenso</string>
     <string name="glcn_theme_line_vitrina">Negro puro y blanco</string>
+    <string name="glcn_gradient">Degradado</string>
+    <string name="glcn_gradient_theme">Del tema</string>
+    <string name="glcn_gradient_none">Sin degradado</string>
+    <string name="glcn_gradient_pick">Segundo color…</string>
+    <string name="glcn_gradient_second">Segundo color del degradado</string>
 </resources>

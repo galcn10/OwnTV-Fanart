@@ -224,4 +224,9 @@
     <string name="glcn_theme_line_estudio">Neutral grey, soft blue</string>
     <string name="glcn_theme_line_neon">Black and bold pink</string>
     <string name="glcn_theme_line_vitrina">Pure black and white</string>
+    <string name="glcn_gradient">Gradient</string>
+    <string name="glcn_gradient_theme">Theme\'s</string>
+    <string name="glcn_gradient_none">No gradient</string>
+    <string name="glcn_gradient_pick">Second color…</string>
+    <string name="glcn_gradient_second">Gradient\'s second color</string>
 </resources>
