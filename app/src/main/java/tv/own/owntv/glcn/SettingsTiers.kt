@@ -18,7 +18,7 @@ import tv.own.owntv.features.settings.VideoGroup
  */
 object SettingsTiers {
     private const val FILE = "glcn_settings_tiers"
-    const val CYCLE = "2026.12a"
+    const val CYCLE = "2026.12b"
 
     /** Root rows shown only with the group's advanced part open, by group key. */
     val advanced: Map<String, Set<String>> = mapOf(
@@ -69,14 +69,10 @@ object SettingsTiers {
 
     /** This cycle's new or changed settings, with the group each sits in. */
     val newKeys: Map<String, String> = mapOf(
-        // Release of 28 Nov 2026 (it went out without its badges).
-        "glcn_style" to "group_appearance",          // Appearance: Theme, Mode, Background; Brasa, Alba, Ría
-        "glcn_top_bar_shape" to "group_layout",       // top bar in five shapes
-        "glcn_rail_shape" to "group_layout",          // side menu in four
-        "glcn_fixed_focus" to "group_layout",         // the focus stays put, the row moves
-        "glcn_brisk" to "group_layout",               // brisk response
-        "vod_layout" to "group_layout",               // Films and Series: Shelves
-        "tab_THEINTRODB" to "group_content_metadata", // skip intro, recap, credits and preview
+        // Release of 6 Dec 2026 and its fix.
+        "glcn_menu_ok" to "group_layout",             // open sections with OK, as the original app
+        "accent" to "group_appearance",               // accent colour: gradient of the theme, none or a second colour
+        "tab_SOURCES" to "group_sources",             // playlists: a logo of its own for each list
     )
 
     /** The groups whose card a new row lights: its own, and Fanart's too for a Fanart row. */

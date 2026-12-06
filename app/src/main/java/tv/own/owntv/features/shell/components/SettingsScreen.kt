@@ -857,6 +857,7 @@ fun SettingsScreen(
         keepWatchingStripRow(),
         fixedFocusRow(),
         briskRow(),
+        menuOkRow(),
         topBarShapeRow(),
         railShapeRow(),
         RootRow(
@@ -3464,6 +3465,17 @@ private fun briskRow(): RootRow = RootRow(
     chip = stringResource(if (tv.own.owntv.glcn.PacePref.brisk) R.string.common_on else R.string.common_off),
     chipTone = if (tv.own.owntv.glcn.PacePref.brisk) TileTone.PRIMARY else TileTone.SECONDARY,
     onClick = { tv.own.owntv.glcn.PacePref.set(!tv.own.owntv.glcn.PacePref.brisk) },
+)
+
+/** glcn: the menu opens a section with OK (as the original app) instead of by resting on it. */
+@Composable
+private fun menuOkRow(): RootRow = RootRow(
+    "glcn_menu_ok", TileTone.PRIMARY, OwnTVIcon.LIST,
+    title = stringResource(R.string.glcn_menu_ok_title),
+    desc = stringResource(R.string.glcn_menu_ok_desc),
+    chip = stringResource(if (tv.own.owntv.glcn.MenuOkPref.on) R.string.common_on else R.string.common_off),
+    chipTone = if (tv.own.owntv.glcn.MenuOkPref.on) TileTone.PRIMARY else TileTone.SECONDARY,
+    onClick = { tv.own.owntv.glcn.MenuOkPref.set(!tv.own.owntv.glcn.MenuOkPref.on) },
 )
 
 /** glcn: how the side menu is drawn — each press moves on to the next shape. */
