@@ -1058,8 +1058,10 @@ private fun TopIcon(icon: OwnTVIcon, active: Boolean, onClick: () -> Unit, modif
     }
 }
 
-/** glcn: sections that open by resting on them in the menu; Search and the More hub still wait for OK. */
-private fun MainSection.opensOnRest() = this != MainSection.SEARCH && this != MainSection.MORE && this != MainSection.SETTINGS
+/** glcn: sections that open by resting on them in the menu; Search and the More hub still wait for OK. With
+ *  "Open sections with OK" ([tv.own.owntv.glcn.MenuOkPref]) none does, as in the original app. */
+private fun MainSection.opensOnRest() = !tv.own.owntv.glcn.MenuOkPref.on &&
+    this != MainSection.SEARCH && this != MainSection.MORE && this != MainSection.SETTINGS
 
 /**
  * glcn: resting the cursor on a menu entry opens it, no OK needed. The short wait keeps a cursor passing

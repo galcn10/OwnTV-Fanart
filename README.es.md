@@ -73,7 +73,7 @@ Los problemas de **esta versión** van al grupo de Fanart; el otro es para la ap
 - **Fluida como un launcher** — listas con efecto muelle, un foco que se desliza entre filas y menús, tarjetas que resaltan y listas de canales rápidas (mantén ▲/▼ o teclea el número).
 - **Fichas del programa y del reparto** — una ficha de lo que se emite que se abre al instante, con el marcador del partido o el reparto con caras; una página del reparto con retratos, resumen de Wikipedia y las películas de esa persona en tus listas.
 - **Seguir viendo** — una categoría en Películas y Series y una tira opcional encima de los pósters, con marcar como vista una temporada o una serie entera.
-- **Temas** — ocho temas con cara de noche y de día (Ría, Brasa, Lumen, Aurora…), acento en degradado y foco con contorno, barra superior en cinco formas y menú lateral en cuatro; el foco se queda quieto mientras las filas pasan por debajo.
+- **Temas** — ocho temas con cara de noche y de día (Ría, Brasa, Lumen, Aurora…), acento en degradado y foco con contorno, barra superior en cinco formas y menú lateral en cuatro; el foco se queda quieto mientras las filas pasan por debajo. Las secciones se abren al pararte en el menú, o con OK como en la app original.
 - **Saltar intro y créditos** — primero los tiempos de TheIntroDB, luego los capítulos del archivo y el salto aprendido de cada serie; el siguiente episodio se ofrece al empezar los créditos.
 - **Favoritos que sobreviven a la lista** — al cambiar una lista, la app ofrece una vez volver a marcar como favoritos los mismos canales.
 - **Canales SD más nítidos** — limpieza de ruido, reescalado RAVU-Lite y dibujo a 4K en teles 4K, según lo que pueda mover cada aparato, con un botón para comparar con la imagen original.
