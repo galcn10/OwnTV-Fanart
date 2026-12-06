@@ -39,12 +39,12 @@ object GradientChoice {
         }
     }
 
-    fun setMode(m: Int) {
+    fun choose(m: Int) {
         mode = m.coerceIn(THEME, CUSTOM)
         save()
     }
 
-    fun setColor(c: Color) {
+    fun pick(c: Color) {
         color = c
         mode = CUSTOM
         save()

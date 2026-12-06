@@ -130,11 +130,11 @@ private fun GradientRow() {
     SectionLabel(stringResource(R.string.glcn_gradient), Modifier.padding(top = 26.mpx))
     Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
         StageButton(
-            stringResource(R.string.glcn_gradient_theme), onClick = { tv.own.owntv.glcn.GradientChoice.setMode(tv.own.owntv.glcn.GradientChoice.THEME) },
+            stringResource(R.string.glcn_gradient_theme), onClick = { tv.own.owntv.glcn.GradientChoice.choose(tv.own.owntv.glcn.GradientChoice.THEME) },
             height = 48.mpx, textSize = 17, tinted = mode == tv.own.owntv.glcn.GradientChoice.THEME,
         )
         StageButton(
-            stringResource(R.string.glcn_gradient_none), onClick = { tv.own.owntv.glcn.GradientChoice.setMode(tv.own.owntv.glcn.GradientChoice.NONE) },
+            stringResource(R.string.glcn_gradient_none), onClick = { tv.own.owntv.glcn.GradientChoice.choose(tv.own.owntv.glcn.GradientChoice.NONE) },
             height = 48.mpx, textSize = 17, tinted = mode == tv.own.owntv.glcn.GradientChoice.NONE,
         )
         StageButton(
@@ -158,13 +158,13 @@ private fun GradientRow() {
             eyebrow = stringResource(R.string.settings_accent),
             title = stringResource(R.string.glcn_gradient_second),
             presets = AccentColor.entries.map { ac ->
-                ColorChoice(ac.primary(true), stringResource(ac.labelRes)) { tv.own.owntv.glcn.GradientChoice.setColor(ac.primary(true)) }
+                ColorChoice(ac.primary(true), stringResource(ac.labelRes)) { tv.own.owntv.glcn.GradientChoice.pick(ac.primary(true)) }
             },
             start = start,
             current = tv.own.owntv.glcn.GradientChoice.color,
-            onLive = { hex -> parseAccentHex(hex)?.let { tv.own.owntv.glcn.GradientChoice.setColor(it) } },
-            onCancel = { tv.own.owntv.glcn.GradientChoice.setColor(start); tv.own.owntv.glcn.GradientChoice.setMode(startMode) },
-            onDone = { hex -> hex?.let(::parseAccentHex)?.let { tv.own.owntv.glcn.GradientChoice.setColor(it) } },
+            onLive = { hex -> parseAccentHex(hex)?.let { tv.own.owntv.glcn.GradientChoice.pick(it) } },
+            onCancel = { tv.own.owntv.glcn.GradientChoice.pick(start); tv.own.owntv.glcn.GradientChoice.choose(startMode) },
+            onDone = { hex -> hex?.let(::parseAccentHex)?.let { tv.own.owntv.glcn.GradientChoice.pick(it) } },
             onDismiss = { picking = false },
         ) {
             val s = tv.own.owntv.glcn.EmberFocus.second ?: a
