@@ -414,9 +414,20 @@ internal fun matchRights(m: Match): Pair<String, tv.own.owntv.core.sports.Venues
     val read by tv.own.owntv.core.sports.Venues.version.collectAsStateWithLifecycle()
     if (read < 0) return null
     val locale = LocalConfiguration.current.locales[0]
-    val country = locale.country.ifEmpty { Locale.getDefault().country }.ifEmpty { return null }
+    val country = viewerCountry(locale) ?: return null
     val rights = tv.own.owntv.core.sports.Venues.rights(m.leagueSlug, country) ?: return null
     return Locale("", country).getDisplayCountry(locale) to rights
+}
+
+/**
+ * glcn: the country the TV is in. Its time zone first — set by the network on nearly every TV, and it tells
+ * Mexico from Spain where the language alone ("Español") does not — then the language's own country.
+ */
+private fun viewerCountry(locale: Locale): String? {
+    val byZone = runCatching { android.icu.util.TimeZone.getRegion(java.util.TimeZone.getDefault().id) }.getOrNull()
+    return byZone?.takeIf { it.length == 2 && it.all(Char::isLetter) }
+        ?: locale.country.takeIf { it.length == 2 }
+        ?: Locale.getDefault().country.takeIf { it.length == 2 }
 }
 
 /** (country, name) pairs grouped by country — countries in order, none last — each group's names sorted, once each. */
