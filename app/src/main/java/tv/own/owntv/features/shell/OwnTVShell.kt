@@ -1849,7 +1849,8 @@ fun OwnTVShell(
                             loadSmart = { liveVm.tvSmartGroups(it) },
                         )
                         // glcn: a TV profile set to the Dock gets it too (TV only — see LumenHome's tvOnly).
-                        selectedSection == MainSection.HOME && (homeLayout == 3 || tv.own.owntv.glcn.TvProfiles.usesDock(activeProfileId)) -> tv.own.owntv.features.home.LumenHome(
+                        selectedSection == MainSection.HOME && (homeLayout == 3 || (tv.own.owntv.BuildConfig.GLCN_BETA && homeLayout in 4..5) || tv.own.owntv.glcn.TvProfiles.usesDock(activeProfileId)) -> tv.own.owntv.features.home.LumenHome(
+                            layout = if (tv.own.owntv.BuildConfig.GLCN_BETA && homeLayout in 4..5) homeLayout else 3,
                             vm = homeVm,
                             onHideRow = { homeVm.hideRow(it) },
                             onPlayMovie = { id, pos -> scope.launch { if (movieVm.playByIdAsync(id, pos) && !movieVm.externalPlayerOn.value) openFullscreen(MainSection.MOVIES) } },

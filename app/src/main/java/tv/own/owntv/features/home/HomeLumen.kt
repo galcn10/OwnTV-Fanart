@@ -79,7 +79,7 @@ import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
 /** One card of the Lumen dock: what it shows, what is written big above it when focused, what OK does. */
-private class LumenItem(
+internal class LumenItem(
     val key: String,
     val title: String,
     val line: String?,
@@ -105,7 +105,7 @@ private class LumenItem(
     val onClick: () -> Unit,
 )
 
-private class LumenTab(val row: HomeRow, val items: List<LumenItem>)
+internal class LumenTab(val row: HomeRow, val items: List<LumenItem>)
 
 /**
  * glcn: Home as Lumen draws it — the focused title large over its picture, and under it a glass dock with
@@ -134,6 +134,8 @@ fun LumenHome(
     modifier: Modifier = Modifier,
     onHideRow: (HomeRow) -> Unit = {},
     sportsVm: SportsViewModel = koinViewModel(),
+    /** glcn (beta): 4 draws "Now and next", 5 "For you" (HomeTrials.kt) from the same data; anything else, the Dock. */
+    layout: Int = 3,
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val order = state.config.visibleOrder
@@ -275,6 +277,10 @@ fun LumenHome(
         }
     }
     if (state.isLoading) return
+    when (layout) {
+        HOME_LAYOUT_NOW_NEXT -> { NowNextHome(state, matches, onPlayChannel, onOpenMatch, onChildFocused, entry, contentStart, modifier); return }
+        HOME_LAYOUT_FOR_YOU -> { ForYouHome(state, tabs, matches, onPlayChannel, onOpenMatch, onChildFocused, entry, contentStart, modifier); return }
+    }
 
     // glcn: resting — after a few seconds the picture becomes the title's trailer (silent; not in light mode), and
     // after twenty the words and the dock fade away, leaving the picture alone; the next key brings them back.
@@ -684,6 +690,10 @@ fun LumenHome(
         }
     }
 }
+
+/** glcn (beta): the Home layouts on trial, after Classic (0), Cinema (1), Panel (2) and Dock (3). */
+internal const val HOME_LAYOUT_NOW_NEXT = 4
+internal const val HOME_LAYOUT_FOR_YOU = 5
 
 /** glcn: the double row's cards are this much of their usual size, and this many of the next tab peek under them. */
 private const val DOCK_DOUBLE_SCALE = 0.84f
