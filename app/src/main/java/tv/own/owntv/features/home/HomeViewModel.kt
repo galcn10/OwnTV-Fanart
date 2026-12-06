@@ -225,7 +225,8 @@ class HomeViewModel(
         }
         // glcn: what was watched on an Emby/Jellyfin server since the last sync — read a few seconds after
         // Home is up (never at launch), at most every two minutes, and only reloads Home if something changed.
-        viewModelScope.launch {
+        // Dispatchers.Main, never inside the constructor: in an old process the calm wait returns at once.
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Main) {
             tv.own.owntv.core.util.Calm.quiet(quietMs = 2_000, afterStartMs = 8_000, maxWaitMs = 60_000) // glcn: a calm moment
             val pid = currentProfileId() ?: return@launch
             if (runCatching { sourceRepository.refreshEmbyWatchState(pid) }.getOrDefault(0) > 0) refresh(pid)
