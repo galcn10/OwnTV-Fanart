@@ -423,6 +423,7 @@ fun LumenHome(
                 label = "lumen-words",
             ) { k ->
                 val it0 = tab.items.firstOrNull { x -> x.key == k }
+                var titleLines by remember(k) { androidx.compose.runtime.mutableIntStateOf(1) }
                 Column {
                     // glcn: the title's own lettering (TMDB logo) when it has one; the name in words otherwise.
                     val logoUrl = k?.takeIf { it !in logoFailed }?.let { metas[it]?.logoPath }?.let { tv.own.owntv.core.metadata.MetadataImages.logo(it) }
@@ -430,7 +431,15 @@ fun LumenHome(
                         url = logoUrl, contentDescription = it0?.title,
                         modifier = Modifier.height(150.mpx).widthIn(max = 760.mpx),
                         onFailed = { k?.let { logoFailed.add(it) } },
-                    ) else Text(it0?.title.orEmpty(), style = tv.own.owntv.ui.theme.stageDisplay(68), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    ) else {
+                        // glcn: a long name (a programme's "06/12/2026 · T26/27 …") steps its size down, and when it still
+                        // takes two lines the synopsis gives way, so the buttons never reach the dock's tabs.
+                        val name = it0?.title.orEmpty()
+                        Text(
+                            name, style = tv.own.owntv.ui.theme.stageDisplay(titleSize(name)), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            onTextLayout = { r -> titleLines = r.lineCount },
+                        )
+                    }
                     // glcn: a film or series reads its facts as tags — the year, ★ the rating in the accent, its genres.
                     val film = it0?.movie != null || it0?.series != null
                     if (film) {
@@ -446,7 +455,7 @@ fun LumenHome(
                     else it0?.line?.let { Text(it, style = stageText(23, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 12.mpx)) }
                     // glcn: how far along — a film or episode left half-way, or the programme on air.
                     it0?.progress?.takeIf { it > 0f }?.let { tv.own.owntv.ui.stage.StageProgress(it.coerceIn(0f, 1f), Modifier.padding(top = 14.mpx).width(440.mpx)) }
-                    (it0?.plot ?: it0?.programmeId?.let { synopses[it] })?.takeIf { it.isNotBlank() }?.let { tv.own.owntv.features.shell.components.DriftingSynopsis(it, modifier = Modifier.padding(top = 16.mpx).width(1040.mpx), style = stageText(20, 400), color = StageColors.Body, lines = if (tv.own.owntv.glcn.DockPrefs.doubleRow) 2 else 3, fade = true) }
+                    (it0?.plot ?: it0?.programmeId?.let { synopses[it] })?.takeIf { it.isNotBlank() }?.let { tv.own.owntv.features.shell.components.DriftingSynopsis(it, modifier = Modifier.padding(top = 16.mpx).width(1040.mpx), style = stageText(20, 400), color = StageColors.Body, lines = if (titleLines > 1) 1 else if (tv.own.owntv.glcn.DockPrefs.doubleRow) 2 else 3, fade = true) }
                 }
             }
             // glcn: what to do with it without opening it — ▲ from the tabs reaches these.
@@ -697,6 +706,15 @@ internal const val HOME_LAYOUT_FOR_YOU_OLD = 5
 
 /** glcn: the double row's cards are this much of their usual size, and this many of the next tab peek under them. */
 private const val DOCK_DOUBLE_SCALE = 0.84f
+
+/** glcn: the Dock's title size for a name of this length — full up to 28 letters, then smaller. */
+private fun titleSize(name: String): Int = when {
+    name.length > DOCK_TITLE_LONG -> 46
+    name.length > DOCK_TITLE_MID -> 56
+    else -> 68
+}
+private const val DOCK_TITLE_MID = 28
+private const val DOCK_TITLE_LONG = 44
 private const val DOCK_PEEK_CARDS = 8
 
 private val NoBringIntoView = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
