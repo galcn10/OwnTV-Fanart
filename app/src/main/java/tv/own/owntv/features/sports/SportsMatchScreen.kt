@@ -414,21 +414,48 @@ internal fun matchRights(m: Match): Pair<String, tv.own.owntv.core.sports.Venues
     val read by tv.own.owntv.core.sports.Venues.version.collectAsStateWithLifecycle()
     if (read < 0) return null
     val locale = LocalConfiguration.current.locales[0]
-    val country = viewerCountry(locale) ?: return null
-    val rights = tv.own.owntv.core.sports.Venues.rights(m.leagueSlug, country) ?: return null
-    return Locale("", country).getDisplayCountry(locale) to rights
+    // The first place the file knows for this competition: the time zone's country, the language's, then a guess.
+    for (country in viewerCountries(locale)) {
+        val rights = tv.own.owntv.core.sports.Venues.rights(m.leagueSlug, country) ?: continue
+        val name = when (country) {
+            REGION_SOUTH_AMERICA -> stringResource(R.string.glcn_region_south_america)
+            REGION_CENTRAL_AMERICA -> stringResource(R.string.glcn_region_central_america)
+            else -> Locale("", country).getDisplayCountry(locale)
+        }
+        return name to rights
+    }
+    return null
 }
 
 /**
- * glcn: the country the TV is in. Its time zone first — set by the network on nearly every TV, and it tells
- * Mexico from Spain where the language alone ("Español") does not — then the language's own country.
+ * glcn: where the TV may be, most likely first. Its time zone's country — set by the network on nearly every TV,
+ * and it tells Bogotá from Lima or Madrid where the language alone ("Español") does not; then the language's own
+ * country (a box in Spain left on Paris time still says es-ES). A TV with only an offset ("GMT-05:00") and a
+ * Spanish language without a country (es-419) gets a guess from the offset: Spain, Mexico, South America or the
+ * United States.
  */
-private fun viewerCountry(locale: Locale): String? {
-    val byZone = runCatching { android.icu.util.TimeZone.getRegion(java.util.TimeZone.getDefault().id) }.getOrNull()
-    return byZone?.takeIf { it.length == 2 && it.all(Char::isLetter) }
-        ?: locale.country.takeIf { it.length == 2 }
-        ?: Locale.getDefault().country.takeIf { it.length == 2 }
+private fun viewerCountries(locale: Locale): List<String> {
+    val zone = java.util.TimeZone.getDefault()
+    val byZone = runCatching { android.icu.util.TimeZone.getRegion(zone.id) }.getOrNull()?.takeIf { it.length == 2 && it.all(Char::isLetter) }
+    val byLanguage = listOf(locale.country, Locale.getDefault().country).firstOrNull { it.length == 2 && it.all(Char::isLetter) }
+    val guess = if (locale.language == SPANISH) {
+        when (zone.rawOffset / 3_600_000) {
+            in -1..3 -> SPAIN
+            -6 -> MEXICO
+            in -5..-3 -> REGION_SOUTH_AMERICA
+            in -10..-7 -> UNITED_STATES
+            else -> null
+        }
+    } else null
+    return listOfNotNull(byZone, byLanguage, guess).distinct()
 }
+
+private const val SPANISH = "es"
+private const val SPAIN = "ES"
+private const val MEXICO = "MX"
+private const val UNITED_STATES = "US"
+private const val REGION_SOUTH_AMERICA = "SA"
+private const val REGION_CENTRAL_AMERICA = "CA"
 
 /** (country, name) pairs grouped by country — countries in order, none last — each group's names sorted, once each. */
 private fun byCountry(pairs: List<Pair<String, String>>): List<Pair<String, List<String>>> =
