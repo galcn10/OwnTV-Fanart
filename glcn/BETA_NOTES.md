@@ -135,3 +135,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🖼️ Picons con su color de verdad: en el tema claro ya no se vuelve gris lo blanco de los logos; los que llevan blanco se ponen sobre una pequeña placa oscura para que se lean.
 - ⚽ Deportes: en la tarjeta grande de «En directo ahora» un nombre largo ya no echa fuera el escudo del visitante; la pestaña «Minuto a minuto» no aparece vacía en competiciones de las que ESPN no da el minuto a minuto (Primera FEB): la ficha abre en lo que sí hay.
 - 🎨 Color de acento › Degradado: elige el segundo color del degradado del foco — el del tema, sin degradado (solo el acento) o uno tuyo con la misma paleta; una franja muestra cómo queda.
+- 🖼️ Fichas y fanart: completar la dirección de las fichas ya guardadas ya no hace esperar a las imágenes (se hace en segundo plano, de una en una).
