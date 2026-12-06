@@ -173,16 +173,8 @@
     <string name="glcn_broadcasts_rights_line">%1$s: %2$s</string>
     <string name="glcn_region_south_america">Sudamérica</string>
     <string name="glcn_region_central_america">Centroamérica y el Caribe</string>
-    <string name="glcn_home_backdrop_nownext">Ahora y luego</string>
-    <string name="glcn_setup_home_nownext">Beta. Tus canales en filas: lo que echan ahora, después y más tarde, con los partidos de hoy arriba.</string>
     <string name="glcn_home_backdrop_foryou">Para ti</string>
     <string name="glcn_setup_home_foryou">Beta. Un mosaico: seguir viendo en grande, un canal en directo, un partido, lo nuevo y esta noche; tus filas debajo.</string>
-    <string name="glcn_home_nownext_title">Ahora y luego</string>
-    <string name="glcn_home_nownext_channels">Tus canales</string>
-    <string name="glcn_home_nownext_now">Ahora</string>
-    <string name="glcn_home_nownext_next">A continuación</string>
-    <string name="glcn_home_nownext_later">Más tarde</string>
-    <string name="glcn_home_nownext_empty">Añade canales a Favoritos, o ve algunos, para ver aquí lo que echan.</string>
     <string name="glcn_home_foryou_new">Nuevo en tus listas</string>
     <string name="glcn_home_foryou_tonight">Esta noche</string>
     <string name="glcn_home_foryou_no_match">Hoy no hay partidos</string>

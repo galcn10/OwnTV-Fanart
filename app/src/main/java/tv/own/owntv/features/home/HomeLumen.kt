@@ -134,7 +134,7 @@ fun LumenHome(
     modifier: Modifier = Modifier,
     onHideRow: (HomeRow) -> Unit = {},
     sportsVm: SportsViewModel = koinViewModel(),
-    /** glcn (beta): 4 draws "Now and next", 5 "For you" (HomeTrials.kt) from the same data; anything else, the Dock. */
+    /** glcn (beta): 4 draws "For you" (HomeTrials.kt) from the same data; anything else, the Dock. */
     layout: Int = 3,
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -278,8 +278,7 @@ fun LumenHome(
     }
     if (state.isLoading) return
     if (tv.own.owntv.BuildConfig.GLCN_BETA) when (layout) {
-        HOME_LAYOUT_NOW_NEXT -> { NowNextHome(state, matches, onPlayChannel, onOpenMatch, onChildFocused, entry, contentStart, modifier); return }
-        HOME_LAYOUT_FOR_YOU -> { ForYouHome(state, tabs, matches, onPlayChannel, onOpenMatch, onChildFocused, entry, contentStart, modifier); return }
+        HOME_LAYOUT_FOR_YOU, HOME_LAYOUT_FOR_YOU_OLD -> { ForYouHome(state, tabs, matches, onPlayChannel, onOpenMatch, onChildFocused, entry, contentStart, modifier); return }
     }
 
     // glcn: resting — after a few seconds the picture becomes the title's trailer (silent; not in light mode), and
@@ -692,8 +691,9 @@ fun LumenHome(
 }
 
 /** glcn (beta): the Home layouts on trial, after Classic (0), Cinema (1), Panel (2) and Dock (3). */
-internal const val HOME_LAYOUT_NOW_NEXT = 4
-internal const val HOME_LAYOUT_FOR_YOU = 5
+internal const val HOME_LAYOUT_FOR_YOU = 4
+/** The first beta numbered it 5, after a "Now and next" (4) since dropped. */
+internal const val HOME_LAYOUT_FOR_YOU_OLD = 5
 
 /** glcn: the double row's cards are this much of their usual size, and this many of the next tab peek under them. */
 private const val DOCK_DOUBLE_SCALE = 0.84f

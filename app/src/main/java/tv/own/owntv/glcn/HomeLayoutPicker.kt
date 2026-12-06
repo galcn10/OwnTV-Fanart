@@ -42,24 +42,24 @@ import tv.own.owntv.ui.theme.stageAccent
 fun HomeLayoutPicker(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(80); runCatching { first.requestFocus() } }
-    // glcn (beta): two layouts on trial after the four — Now and next, For you.
+    // glcn (beta): a layout on trial after the four — For you.
     val trial = tv.own.owntv.BuildConfig.GLCN_BETA
     val names = listOf(
         R.string.glcn_home_backdrop_classic, R.string.glcn_home_backdrop_cinema,
         R.string.glcn_home_backdrop_panel, R.string.glcn_home_backdrop_dock,
-    ) + if (trial) listOf(R.string.glcn_home_backdrop_nownext, R.string.glcn_home_backdrop_foryou) else emptyList()
+    ) + if (trial) listOf(R.string.glcn_home_backdrop_foryou) else emptyList()
     val lines = listOf(
         R.string.glcn_setup_home_classic, R.string.glcn_setup_home_cinema,
         R.string.glcn_setup_home_panel, R.string.glcn_setup_home_dock,
-    ) + if (trial) listOf(R.string.glcn_setup_home_nownext, R.string.glcn_setup_home_foryou) else emptyList()
-    StagePopup(onDismiss = onDismiss, title = stringResource(R.string.glcn_home_backdrop_title), width = if (trial) 1780.mpx else 1620.mpx) {
+    ) + if (trial) listOf(R.string.glcn_setup_home_foryou) else emptyList()
+    StagePopup(onDismiss = onDismiss, title = stringResource(R.string.glcn_home_backdrop_title), width = 1620.mpx) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
             names.forEachIndexed { mode, name ->
                 val picked = mode == current
                 StageSurface(
                     onClick = { onPick(mode); onDismiss() },
                     radius = 22.mpx,
-                    modifier = Modifier.weight(1f).staggerAt(mode, step = 90).then(if (mode == current.coerceIn(0, names.lastIndex)) Modifier.focusRequester(first) else Modifier),
+                    modifier = Modifier.weight(1f).staggerAt(mode, step = 90).then(if (mode == (if (current == 5) 4 else current).coerceIn(0, names.lastIndex)) Modifier.focusRequester(first) else Modifier),
                 ) { focused ->
                     Column(Modifier.padding(14.mpx), verticalArrangement = Arrangement.spacedBy(10.mpx)) {
                         Sketch(mode, focused, Modifier.fillMaxWidth().height(150.mpx))
@@ -89,7 +89,7 @@ private fun Sketch(mode: Int, focused: Boolean, modifier: Modifier) {
     val ink = if (focused) stageAccent.onAccent else StageColors.Ink
     val accent = stageAccent.accent
     // Each layout has a hue of its own, so the four read apart at a glance; posters take turns in the tints.
-    val hue = when (mode) { 0 -> Color(0xFFFFA24C); 1 -> Color(0xFF8B6CFF); 2 -> Color(0xFF3FA9F5); 4 -> Color(0xFF34C38F); 5 -> Color(0xFFFFC14D); else -> Color(0xFFFF6FA3) }
+    val hue = when (mode) { 0 -> Color(0xFFFFA24C); 1 -> Color(0xFF8B6CFF); 2 -> Color(0xFF3FA9F5); 4 -> Color(0xFFFFC14D); else -> Color(0xFFFF6FA3) }
     val tints = listOf(Color(0xFFFF7A6B), Color(0xFFFFC14D), accent, Color(0xFF8B6CFF), Color(0xFF4DB8FF))
     androidx.compose.foundation.layout.Box(modifier) {
         Canvas(Modifier.matchParentSize()) {
@@ -146,17 +146,7 @@ private fun Sketch(mode: Int, focused: Boolean, modifier: Modifier) {
                     block(w * 0.66f, h * 0.10f, w * 0.31f, h * 0.80f, Color.Black.copy(alpha = 0.32f), CornerRadius(12f, 12f))
                     lines(w * 0.69f, h * 0.18f, listOf(w * 0.20f, w * 0.14f, w * 0.22f, w * 0.18f), 6f, Color.White.copy(alpha = 0.85f))
                 }
-                4 -> { // Now and next: a line per channel — logo, what is on (wide), what comes next and later.
-                    lines(left, h * 0.10f, listOf(w * 0.26f), 9f, ink.copy(alpha = 0.8f))
-                    repeat(5) { i ->
-                        val y = h * 0.24f + i * h * 0.145f
-                        block(left, y, w * 0.10f, h * 0.11f, ink.copy(alpha = 0.28f), CornerRadius(5f, 5f))
-                        art(left + w * 0.12f, y, w * 0.34f, h * 0.11f, CornerRadius(5f, 5f), a = if (i == 0) 0.9f else 0.5f)
-                        block(left + w * 0.48f, y + h * 0.02f, w * 0.17f, 6f, ink.copy(alpha = 0.45f), CornerRadius(3f, 3f))
-                        block(left + w * 0.68f, y + h * 0.02f, w * 0.15f, 6f, ink.copy(alpha = 0.30f), CornerRadius(3f, 3f))
-                    }
-                }
-                5 -> { // For you: a mosaic — one large tile, four small — and a row under it.
+                4 -> { // For you: a mosaic — one large tile, four small — and a row under it.
                     art(left, h * 0.08f, w * 0.40f, h * 0.56f, CornerRadius(10f, 10f), a = 0.85f)
                     block(left + w * 0.42f, h * 0.08f, w * 0.19f, h * 0.27f, tints[0].copy(alpha = 0.62f))
                     block(left + w * 0.63f, h * 0.08f, w * 0.19f, h * 0.27f, tints[4].copy(alpha = 0.62f))

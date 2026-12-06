@@ -171,16 +171,8 @@
     <string name="glcn_broadcasts_rights_line">%1$s: %2$s</string>
     <string name="glcn_region_south_america">South America</string>
     <string name="glcn_region_central_america">Central America and the Caribbean</string>
-    <string name="glcn_home_backdrop_nownext">Now and next</string>
-    <string name="glcn_setup_home_nownext">Beta. Your channels one per row: what is on, what comes next and later, with today\'s matches on top.</string>
     <string name="glcn_home_backdrop_foryou">For you</string>
     <string name="glcn_setup_home_foryou">Beta. A mosaic: keep watching large, a live channel, a match, what is new and tonight; your rows below.</string>
-    <string name="glcn_home_nownext_title">Now and next</string>
-    <string name="glcn_home_nownext_channels">Your channels</string>
-    <string name="glcn_home_nownext_now">Now</string>
-    <string name="glcn_home_nownext_next">Next</string>
-    <string name="glcn_home_nownext_later">Later</string>
-    <string name="glcn_home_nownext_empty">Add channels to Favourites, or watch a few, to see what is on them here.</string>
     <string name="glcn_home_foryou_new">New in your playlists</string>
     <string name="glcn_home_foryou_tonight">Tonight</string>
     <string name="glcn_home_foryou_no_match">No matches today</string>

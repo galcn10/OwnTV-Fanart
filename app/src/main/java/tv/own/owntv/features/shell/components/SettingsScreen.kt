@@ -3330,8 +3330,7 @@ private fun glcnHomeBackdropRow(homeBackdrop: Int, onClick: () -> Unit): RootRow
             1 -> R.string.glcn_home_backdrop_cinema
             2 -> R.string.glcn_home_backdrop_panel
             3 -> R.string.glcn_home_backdrop_dock
-            4 -> R.string.glcn_home_backdrop_nownext
-            5 -> R.string.glcn_home_backdrop_foryou
+            4, 5 -> R.string.glcn_home_backdrop_foryou
             else -> R.string.glcn_home_backdrop_classic
         },
     ),
