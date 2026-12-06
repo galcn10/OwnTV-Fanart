@@ -1091,7 +1091,7 @@
 2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	–
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	– : –
 2	empty	app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt	\0
-7	empty	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	\0
+9	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	${h.value}–${a.value}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	${scoreText(m.sport, home?.score)} – ${scoreText(m.sport, away?.score)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	(${names.joinToString(", ")})
@@ -1111,7 +1111,7 @@
 1	log	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	match page: first state after ${waited}ms
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	rk
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	wk
-2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	·
+3	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	– : –
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	⁽
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	⁾

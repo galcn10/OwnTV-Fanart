@@ -1,5 +1,6 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.glcn.VenueBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -544,8 +545,11 @@ internal fun MatchCard(
             .background(plain, RoundedCornerShape(r))
             .drawBehind { drawInnerRing(Color.White.copy(alpha = 0.05f), 1.mpx.toPx(), r.toPx()) },
     ) { _ ->
+        // glcn: a featured card shows the ground it is played at, when owntv-sports-data has a photo of it.
+        val photo = if (featured) tv.own.owntv.glcn.venuePhoto(m) else null
+        if (photo != null) Box(Modifier.fillMaxSize()) { VenueBackdrop(photo, r, creditSize = 11f) }
         // glcn: the two crests, large, grey and faint, half off the card's two edges — a ghost of who plays.
-        if (!m.sport.isRace && m.competitors.size >= 2) {
+        else if (!m.sport.isRace && m.competitors.size >= 2) {
             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(r))) {
                 listOfNotNull(m.home?.team, m.away?.team).forEachIndexed { i, t ->
                     if (!t.isAthlete) tv.own.owntv.glcn.GhostLogo(

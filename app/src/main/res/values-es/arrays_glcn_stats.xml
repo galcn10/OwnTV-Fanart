@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="glcn_stat_names">
+        <item>Posesión</item>
+        <item>Tiros a puerta</item>
+        <item>A puerta</item>
+        <item>Tiros</item>
+        <item>Tiros</item>
+        <item>Faltas</item>
+        <item>Tarjetas amarillas</item>
+        <item>Tarjetas rojas</item>
+        <item>Fueras de juego</item>
+        <item>Córneres</item>
+        <item>Paradas</item>
+        <item>% a puerta</item>
+        <item>Goles de penalti</item>
+        <item>Penaltis lanzados</item>
+        <item>Pases precisos</item>
+        <item>Pases</item>
+        <item>% de pases</item>
+        <item>Centros precisos</item>
+        <item>Centros</item>
+        <item>% de centros</item>
+        <item>Balones largos</item>
+        <item>Balones largos precisos</item>
+        <item>% de balones largos</item>
+        <item>Tiros bloqueados</item>
+        <item>Entradas efectivas</item>
+        <item>Entradas</item>
+        <item>% de entradas</item>
+        <item>Intercepciones</item>
+        <item>Despejes efectivos</item>
+        <item>Despejes</item>
+        <item>Diferencia de goles</item>
+        <item>Goles</item>
+        <item>Asistencias</item>
+        <item>Goles en contra</item>
+        <item>Goles</item>
+        <item>Partidos jugados</item>
+        <item>Victorias</item>
+        <item>Derrotas</item>
+        <item>Empates</item>
+        <item>% tiros de campo</item>
+        <item>% triples</item>
+        <item>% tiros libres</item>
+        <item>Rebotes</item>
+        <item>Rebotes ofensivos</item>
+        <item>Rebotes defensivos</item>
+        <item>Robos</item>
+        <item>Tapones</item>
+        <item>Pérdidas</item>
+        <item>Pérdidas totales</item>
+        <item>Pérdidas de equipo</item>
+        <item>Puntos tras pérdida</item>
+        <item>Puntos al contraataque</item>
+        <item>Puntos en la zona</item>
+        <item>Mayor ventaja</item>
+        <item>Faltas técnicas</item>
+        <item>Faltas técnicas totales</item>
+        <item>Faltas flagrantes</item>
+        <item>Puntos</item>
+    </string-array>
+</resources>

@@ -166,6 +166,10 @@
     <string name="glcn_rail_fade">Fade</string>
     <string name="glcn_rail_column">Column</string>
     <string name="glcn_rail_label">Label</string>
+    <string name="glcn_broadcasts_rights_title">Where to watch in %1$s</string>
+    <string name="glcn_broadcasts_free">Free-to-air</string>
+    <string name="glcn_broadcasts_rights_line">%1$s: %2$s</string>
+    <string name="glcn_venue_photo_credit">Photo: %1$s</string>
     <string name="glcn_sports_in_minutes">in %1$d min</string>
     <string name="glcn_sports_in_hours">in %1$d h %2$d min</string>
     <string name="glcn_guide_type_title">Type</string>
