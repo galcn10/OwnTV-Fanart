@@ -10,3 +10,5 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 
 - 🩹 La app ya no se cierra nada más abrirla cuando la caja la tenía en marcha en segundo plano (tras reiniciar la caja o al volver a abrirla): el emparejado de la guía se ejecutaba antes de tiempo dentro del arranque de la Guía.
 - 🪟 Dock: los títulos largos se ven más pequeños y la sinopsis cede, para que el botón no pise las pestañas
+
+- 🔎 Informe: vuelve el aviso «main thread stalled» cuando la app se queda congelada, y el informe trae los hilos de los dos últimos cuelgues aunque después se cerrara la app a mano. Las líneas de memoria vuelven a decir bien si la app estaba en pantalla. Al despertar la caja ya no se vuelve a abrir la app si ya estaba abierta.

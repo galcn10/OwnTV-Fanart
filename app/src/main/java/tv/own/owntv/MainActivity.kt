@@ -158,6 +158,7 @@ open class MainActivity : ComponentActivity() {
         if (tv.own.owntv.features.home.CinemaTrailer.blocked || isFinishing) {
             tv.own.owntv.player.LiveDiagnosticsLog.event("app off screen · playing=${tv.own.owntv.features.home.CinemaTrailer.blocked} finishing=$isFinishing changing=$isChangingConfigurations")
         }
+        if (!isChangingConfigurations) tv.own.owntv.glcn.AppForeground.visible = false // glcn: stall watch, wake check
         if (!isChangingConfigurations) get<tv.own.owntv.core.sync.local.AutoSyncManager>().onBackground() // glcn
         // A picture-in-picture window only pauses the activity, so playback there never reaches this.
         if (!isChangingConfigurations) visibility.activityStopped()
@@ -178,6 +179,9 @@ open class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        // glcn: lost in a merge in November — without it the stall watch never ran (no "main thread stalled" line
+        // before a freeze), every memory line said "in background", and waking the box reopened an app already open.
+        tv.own.owntv.glcn.AppForeground.visible = true
         get<tv.own.owntv.core.sync.local.AutoSyncManager>().onForeground() // glcn
         // Paired with onStop (see [onVisibility]); notably the TV screensaver, which kicks in during a long pause.
         visibility.activityStarted()
