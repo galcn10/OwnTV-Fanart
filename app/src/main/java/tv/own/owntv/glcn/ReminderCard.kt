@@ -133,5 +133,5 @@ fun ReminderCard(
  * no toast, no switch over the film. The reminder is not dismissed: if its programme is still on when the film
  * stops, it comes up then.
  */
-fun filmHoldsReminders(playing: Boolean, source: tv.own.owntv.core.nav.MainSection, live: Boolean): Boolean =
+fun filmHoldsReminders(playing: Boolean, source: tv.own.owntv.core.nav.MainSection?, live: Boolean): Boolean =
     playing && !live && source != tv.own.owntv.core.nav.MainSection.LIVE_TV
