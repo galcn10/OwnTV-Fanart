@@ -180,6 +180,8 @@
     <string name="glcn_home_foryou_no_match">Hoy no hay partidos</string>
     <string name="glcn_menu_peek_hint">OK la abre</string>
     <string name="glcn_menu_peek_empty">Aún no hay nada aquí</string>
+    <string name="glcn_channel_logo">Logo</string>
+    <string name="glcn_channel_logo_auto_line">El suyo: el de la guía o el de la lista</string>
     <string name="glcn_venue_photo_credit">Foto: %1$s</string>
     <string name="glcn_sports_in_minutes">en %1$d min</string>
     <string name="glcn_sports_in_hours">en %1$d h %2$d min</string>

@@ -178,6 +178,8 @@
     <string name="glcn_home_foryou_no_match">No matches today</string>
     <string name="glcn_menu_peek_hint">OK opens it</string>
     <string name="glcn_menu_peek_empty">Nothing here yet</string>
+    <string name="glcn_channel_logo">Logo</string>
+    <string name="glcn_channel_logo_auto_line">Its own: the guide\'s, or the playlist\'s</string>
     <string name="glcn_venue_photo_credit">Photo: %1$s</string>
     <string name="glcn_sports_in_minutes">in %1$d min</string>
     <string name="glcn_sports_in_hours">in %1$d h %2$d min</string>

@@ -106,6 +106,7 @@ fun CustomizeItemsScreen(
     var listPaneFocused by remember { mutableStateOf(false) }
     var focusedItemIndex by remember { mutableIntStateOf(0) }
     var renaming by remember { mutableStateOf<CustomizeItemRow?>(null) }
+    var choosingLogo by remember { mutableStateOf<CustomizeItemRow?>(null) }
     var showFilterPicker by remember { mutableStateOf(false) }
     // The item whose Hide button was clicked to close a range — opens the Show/Hide/Cancel prompt.
     var rangeEnd by remember { mutableStateOf<CustomizeItemRow?>(null) }
@@ -122,7 +123,7 @@ fun CustomizeItemsScreen(
     // Focus the row that opened a dialog (rename / move) when it closes (a dialog close can land
     // focus on the screen's first focusable otherwise).
     var dialogReturn by tv.own.owntv.ui.components.rememberDialogFocusRestore(
-        anyDialogOpen = showFilterPicker || renaming != null || rangeEnd != null || movingItem != null || creatingCategory,
+        anyDialogOpen = showFilterPicker || renaming != null || choosingLogo != null || rangeEnd != null || movingItem != null || creatingCategory,
     )
     // Focus the first row once the screen opens (rows arrive via paging, so wait for them).
     var firstLanding by remember { mutableStateOf(true) }
@@ -282,6 +283,7 @@ fun CustomizeItemsScreen(
                             },
                             onMove = { dialogReturn = rowFocusers[row.key]; movingItem = row },
                             onRemoveFromCategory = if (catInfo?.isCustom == true) ({ vm.removeFromCategory(row) }) else null,
+                            onLogo = if (isLive) ({ dialogReturn = rowFocusers[row.key]; choosingLogo = row }) else null,
                             onToggleHidden = { vm.setItemHidden(row, !row.hidden) },
                             onHideLongPress = { dialogReturn = rowFocusers[row.key]; vm.beginRange(row) },
                             onPickRangeEnd = {
@@ -316,6 +318,8 @@ fun CustomizeItemsScreen(
             onDismiss = { showFilterPicker = false },
         )
     }
+
+    choosingLogo?.let { row -> tv.own.owntv.glcn.ChannelLogoPicker(row.itemId, onDismiss = { choosingLogo = null }) }
 
     renaming?.let { row ->
         TextInputDialog(
@@ -414,6 +418,8 @@ private fun ItemRow(
     onMove: () -> Unit,
     // Only in a custom category: take the item out of it alone.
     onRemoveFromCategory: (() -> Unit)?,
+    // glcn: Live TV — choose the channel's logo.
+    onLogo: (() -> Unit)?,
     onToggleHidden: () -> Unit,
     onHideLongPress: () -> Unit,
     onPickRangeEnd: () -> Unit,
@@ -430,6 +436,7 @@ private fun ItemRow(
         StageAction(OwnTVIcon.PAGE_TOWARD_LAST, stringResource(R.string.settings_customize_move_bottom), onMoveBottom, onMoveLongPress),
         // Live TV channels get a per-row Rename; Movies/Series rename the whole category from the tool row.
         if (isLive) StageAction(OwnTVIcon.PENCIL, stringResource(R.string.settings_customize_rename), { if (inRenameRange) onPickRenameEnd() else onRename() }, onRenameLongPress) else null,
+        onLogo?.let { StageAction(OwnTVIcon.IMAGE, stringResource(R.string.glcn_channel_logo), it) },
         StageAction(OwnTVIcon.FOLDER, stringResource(R.string.settings_customize_move_to), onMove),
         onRemoveFromCategory?.let { StageAction(OwnTVIcon.CLOSE, stringResource(R.string.content_remove_from_category), it) },
         StageAction(
