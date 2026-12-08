@@ -2877,7 +2877,7 @@ fun OwnTVShell(
                 // Programme reminders setting) — over whatever is on screen, the player included.
                 val reminderManager = koinInject<tv.own.owntv.core.reminder.ReminderManager>()
                 val reminderMode by settingsRepo.reminderMode.collectAsStateWithLifecycle(tv.own.owntv.core.settings.SettingsRepository.ReminderMode.ASK)
-                val dueReminder = rememberDueReminder(activeProfileId)
+                val dueReminder = rememberDueReminder(activeProfileId).takeUnless { tv.own.owntv.glcn.filmHoldsReminders(playerMode != PlayerMode.NONE, zapSource, liveOnExo || player.isLiveContent) }
                 val watchReminder: (tv.own.owntv.core.database.entity.ReminderEntity) -> Unit = { r ->
                     scope.launch {
                         reminderManager.dismiss(r.id)

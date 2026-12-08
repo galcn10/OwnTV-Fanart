@@ -12,3 +12,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🪟 Dock: los títulos largos se ven más pequeños y la sinopsis cede, para que el botón no pise las pestañas
 
 - 🔎 Informe: vuelve el aviso «main thread stalled» cuando la app se queda congelada, y el informe trae los hilos de los dos últimos cuelgues aunque después se cerrara la app a mano. Las líneas de memoria vuelven a decir bien si la app estaba en pantalla. Al despertar la caja ya no se vuelve a abrir la app si ya estaba abierta.
+- 🔕 Los recordatorios de programas esperan mientras ves una película o serie; si el programa sigue en emisión al parar, aparece entonces
