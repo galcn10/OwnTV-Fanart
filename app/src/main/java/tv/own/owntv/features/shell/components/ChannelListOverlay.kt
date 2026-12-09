@@ -283,7 +283,6 @@ fun ChannelListOverlay(
                     modifier = Modifier.padding(start = 14.mpx, end = 14.mpx, top = 4.mpx, bottom = 12.mpx),
                 )
             }
-            androidx.compose.runtime.DisposableEffect(Unit) { tv.own.owntv.glcn.GlassFocus.overVideo++; onDispose { tv.own.owntv.glcn.GlassFocus.overVideo-- } }
             Box(Modifier.fillMaxWidth().weight(1f)) {
             // glcn: a ‹ tab on the left edge when ◀ opens the categories.
             val catTab = onOpenCategories != null && !alignEnd
@@ -339,13 +338,15 @@ fun ChannelListOverlay(
                         onClick = { onSelect(ch) },
                         onLongClick = { if (history && onForget != null) forgetFor = ch },
                         logoTile = false,
+                        deckFocus = true,
                         trailing = watchedAt?.let { times ->
                             {
                                 Text(
                                     if (isPlaying) stringResource(R.string.shell_now_playing)
                                     else times[ch.id]?.let { relativeLastWatchedLabel(it, nowMs) }.orEmpty(),
                                     style = stageText(15, if (isPlaying) 700 else 500),
-                                    color = if (isPlaying) accent else StageColors.Dim,
+                                    // glcn: on the lit row the text takes the row's ink (the solid bar's, as in the deck).
+                                    color = tv.own.owntv.ui.components.LocalLogoInk.current ?: if (isPlaying) accent else StageColors.Dim,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )

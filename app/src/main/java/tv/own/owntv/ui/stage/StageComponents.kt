@@ -723,13 +723,15 @@ fun StageRow(
     onLongClick: (() -> Unit)? = null,
     /** The episode list's `.dl` rows are 24. */
     radius: Dp = StageRadii.Row,
+    /** glcn: the lit row as the deck's solid bar (FILLED) instead of the translucent FX wash. */
+    solidFocus: Boolean = false,
     content: @Composable RowScope.(focused: Boolean) -> Unit,
 ) {
     StageSurface(
         onClick = onClick,
         radius = radius,
         modifier = modifier.height(height),
-        focusStyle = StageFocus.FX,
+        focusStyle = if (solidFocus) StageFocus.FILLED else StageFocus.FX,
         onLongClick = onLongClick,
     ) { focused ->
         Row(

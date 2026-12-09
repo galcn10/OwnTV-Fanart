@@ -161,9 +161,15 @@ internal fun LiveStageRow(
     next: XtEpgEntry? = null,
     /** glcn: the logo on its glass tile (TV en directo's page); the lists over the video draw it bare. */
     logoTile: Boolean = true,
+    /** glcn: the player's lists light a row as the zap deck does: a solid bar, glass only when Glass is on. */
+    deckFocus: Boolean = false,
 ) {
     val formatTime = rememberSystemTimeFormatter()
+    val solid = deckFocus && !tv.own.owntv.glcn.GlassFocus.active
+    val ink = if (solid) stageAccent.onAccent else StageColors.FxText
+    val inkLine = if (solid) stageAccent.onAccent.copy(alpha = 0.85f) else StageColors.FxLine
     StageRow(
+        solidFocus = solid,
         onClick = onClick,
         onLongClick = onLongClick,
         // glcn: the row grows with a larger text size (Settings › Fonts), so its three lines still fit.
@@ -175,7 +181,7 @@ internal fun LiveStageRow(
             Text(
                 channel.number?.toString().orEmpty(),
                 style = stageText(17, 600).copy(textAlign = TextAlign.End, fontFeatureSettings = Tabular),
-                color = if (focused) stageTone(Color(0xFFE6F2EE), StageColors.FxLine) else StageColors.Dim.copy(alpha = 0.7f),
+                color = if (focused) (if (solid) inkLine else stageTone(Color(0xFFE6F2EE), StageColors.FxLine)) else StageColors.Dim.copy(alpha = 0.7f),
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.width(40.mpx),
             )
@@ -193,12 +199,12 @@ internal fun LiveStageRow(
         // glcn: the lines that fit the row, centred; a line that would be cut (a large font or a bigger interface
         // size) is left out — "what's next" first — instead of drawn half off the row.
         FitLines(Modifier.fillMaxWidth().align(Alignment.CenterStart)) {
-            Text(name.name, style = stageText(20, 700), color = if (focused) StageColors.FxText else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name.name, style = stageText(20, 700), color = if (focused) ink else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val title = now?.title ?: nowTitle
             if (title != null) {
                 Spacer(Modifier.height(1.mpx))
                 Text(
-                    title, style = stageText(16, 400), color = if (focused) StageColors.FxLine else StageColors.Muted,
+                    title, style = stageText(16, 400), color = if (focused) inkLine else StageColors.Muted,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -211,7 +217,7 @@ internal fun LiveStageRow(
                         append("  ")
                         append(next.title)
                     },
-                    style = stageText(14, 500), color = StageColors.FxLine.copy(alpha = 0.75f),
+                    style = stageText(14, 500), color = inkLine.copy(alpha = 0.75f),
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -224,7 +230,7 @@ internal fun LiveStageRow(
             if (isFavorite) OwnTVIcon(OwnTVIcon.FAVORITE, stageAccent.ink, Modifier.size(22.mpx), filled = true)
             mark?.let { StagePlaylistMark(it) }
             // glcn: how much is left as a small ring with the minutes in it, instead of a cut-off "quedan …" and a thin line.
-            if (now != null) TimeLeftRing(progressOf(now, nowMs), minutesLeft(now, nowMs), focused)
+            if (now != null) TimeLeftRing(progressOf(now, nowMs), minutesLeft(now, nowMs), focused, ink)
         }
     }
 }
@@ -251,9 +257,9 @@ private fun FitLines(modifier: Modifier, content: @Composable () -> Unit) {
 
 /** glcn: a 44 ring filling as the programme runs, the minutes left in it ("56'", "2h"). */
 @Composable
-private fun TimeLeftRing(progress: Float, minutes: Long, focused: Boolean) {
-    val track = if (focused) StageColors.FxLine.copy(alpha = 0.25f) else StageColors.Dim.copy(alpha = 0.3f)
-    val fill = if (focused) StageColors.FxText else stageAccent.accent
+private fun TimeLeftRing(progress: Float, minutes: Long, focused: Boolean, ink: Color = StageColors.FxText) {
+    val track = if (focused) ink.copy(alpha = 0.25f) else StageColors.Dim.copy(alpha = 0.3f)
+    val fill = if (focused) ink else stageAccent.accent
     Box(Modifier.size(40.mpx), contentAlignment = Alignment.Center) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             val w = 3.5f * density
@@ -264,7 +270,7 @@ private fun TimeLeftRing(progress: Float, minutes: Long, focused: Boolean) {
             drawArc(fill, -90f, 360f * progress, false, tl, size, style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round))
         }
         val label = if (minutes >= 60) "${minutes / 60}h" else "$minutes'"
-        Text(label, style = stageText(12, 700).copy(fontFeatureSettings = Tabular), color = if (focused) StageColors.FxText else StageColors.Muted, maxLines = 1)
+        Text(label, style = stageText(12, 700).copy(fontFeatureSettings = Tabular), color = if (focused) ink else StageColors.Muted, maxLines = 1)
     }
 }
 

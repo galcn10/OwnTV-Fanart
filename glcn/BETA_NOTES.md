@@ -25,3 +25,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🏷️ Match page: the "Retransmisiones" tab is now "Emisión" so it fits.
 - 📋 Playlist selector no longer lists switched-off lists (they vanished when picked).
 - 🕘 "Recent channels" on For you keeps the latest channel in its row.
+- 🎯 Recently watched list now lights its row exactly like the channel deck (solid bar; glass only when Glass is on).
