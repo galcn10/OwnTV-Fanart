@@ -18,3 +18,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - ↕️ Playlists: move a playlist up or down (More options) — the order is kept in the playlist pickers and menus.
 - 🧹 Playlists: changing a playlist's address or user now removes the old playlist's channels instead of keeping both (no more doubled channels).
 - 🎯 "For you": the focus ring shows over the big tiles, rows keep their ring inside the screen, and ▲ from the top tiles goes to the menu.
+- 🕘 Home: the big "Keep watching" panel takes the latest one watched, film or series (a film no longer comes first just for being a film). "For you": live sports cards show the teams' crests.

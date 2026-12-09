@@ -230,7 +230,16 @@ internal fun ForYouHome(
                                     },
                                 ) {
                                     val pic = x.backdrop ?: x.art
-                                    if (pic != null) AsyncImage(model = pic, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                    // A match has no picture: its two crests (or its competition's mark) stand for it, as in the Dock.
+                                    if (pic == null && x.crests != null) Row(
+                                        Modifier.fillMaxSize().background(stageAccent.accent.copy(alpha = 0.14f)),
+                                        horizontalArrangement = Arrangement.spacedBy(18.mpx, Alignment.CenterHorizontally),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) { x.crests.forEach { tv.own.owntv.features.sports.Crest(it, 64) } }
+                                    else if (pic == null && x.match != null) Box(Modifier.fillMaxSize().background(stageAccent.accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+                                        tv.own.owntv.features.sports.LeagueMark(x.match, 72)
+                                    }
+                                    else if (pic != null) AsyncImage(model = pic, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                                     else if (!x.logo.isNullOrEmpty()) AsyncImage(model = x.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(24.mpx))
                                     else Box(Modifier.fillMaxSize().background(stageAccent.accent.copy(alpha = 0.16f)))
                                 }
