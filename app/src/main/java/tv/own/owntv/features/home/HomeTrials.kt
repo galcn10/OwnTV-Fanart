@@ -135,7 +135,6 @@ internal fun ForYouHome(
         tabs.mapNotNull { t ->
             val shown = when {
                 t === keepTab -> keep
-                t === liveTab -> live
                 t === freshTab -> fresh
                 else -> null
             }

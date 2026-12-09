@@ -689,6 +689,11 @@ private fun Lineups(m: Match, summary: MatchSummary?) {
             val l = lineups.firstOrNull { it.teamId == c.team.id }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.mpx)) {
                 Text(listOfNotNull(c.team.shortName, l?.formation).joinToString(stringResource(R.string.content_epg_bits_separator)), style = stageText(20, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // glcn: the eleven on a pitch when the formation and the positions add up; otherwise the list below.
+                if (l != null && tv.own.owntv.features.sports.pitchRows(l) != null) {
+                    LineupPitch(l)
+                    return@Column
+                }
                 l?.starters?.forEach { p ->
                     Text(listOfNotNull(p.jersey, p.name).joinToString("  "), style = stageText(18, 500), color = if (p.subbedOut) StageColors.Muted else StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
