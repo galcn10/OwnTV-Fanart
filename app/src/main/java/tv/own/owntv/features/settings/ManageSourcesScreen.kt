@@ -374,6 +374,19 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     onClick = { moreFor = null; tv.own.owntv.core.repository.SourceGlcnPrefs.setDisabled(src.id, !off) },
                     leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.EYE_OFF) },
                 )
+                if (sources.size > 1) {
+                    val ids = sources.map { it.id }
+                    tv.own.owntv.ui.stage.StagePopupOption(
+                        stringResource(R.string.settings_row_menu_move_up),
+                        onClick = { moreFor = null; tv.own.owntv.core.repository.SourceGlcnPrefs.move(src.id, true, ids) },
+                        leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.CHEVRON_UP) },
+                    )
+                    tv.own.owntv.ui.stage.StagePopupOption(
+                        stringResource(R.string.settings_row_menu_move_down),
+                        onClick = { moreFor = null; tv.own.owntv.core.repository.SourceGlcnPrefs.move(src.id, false, ids) },
+                        leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.CHEVRON_DOWN) },
+                    )
+                }
                 tv.own.owntv.ui.stage.StagePopupOption(
                     stringResource(R.string.glcn_src_mark), subtitle = stringResource(R.string.glcn_src_mark_line),
                     onClick = { moreFor = null; markFor = src },

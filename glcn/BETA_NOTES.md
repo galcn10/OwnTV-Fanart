@@ -15,3 +15,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🔕 Los recordatorios de programas esperan mientras ves una película o serie; si el programa sigue en emisión al parar, aparece entonces
 - 🖼️ Logo propio para cada canal: Ajustes › Personalizar categorías y elementos › TV en directo › una categoría › un canal › Logo (de la lista, una dirección de imagen o el de otro canal)
 - ⏱️ Beta: the performance trace (adb logcat -s OwnTVPerf) is on, to measure list and guide loading on the SHIELD.
+- ↕️ Playlists: move a playlist up or down (More options) — the order is kept in the playlist pickers and menus.
