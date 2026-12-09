@@ -17,3 +17,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - ⏱️ Beta: the performance trace (adb logcat -s OwnTVPerf) is on, to measure list and guide loading on the SHIELD.
 - ↕️ Playlists: move a playlist up or down (More options) — the order is kept in the playlist pickers and menus.
 - 🧹 Playlists: changing a playlist's address or user now removes the old playlist's channels instead of keeping both (no more doubled channels).
+- 🎯 "For you": the focus ring shows over the big tiles, rows keep their ring inside the screen, and ▲ from the top tiles goes to the menu.

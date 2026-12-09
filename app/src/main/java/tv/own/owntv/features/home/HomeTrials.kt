@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,6 +36,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -103,7 +106,10 @@ internal fun ForYouHome(
     entry: FocusRequester,
     contentStart: Dp,
     modifier: Modifier = Modifier,
+    /** The menu's selected entry: ▲ from the top tiles goes there, not to the controls that sit above the right side. */
+    menuFocus: FocusRequester? = null,
 ) {
+    val toMenu = if (menuFocus != null) Modifier.focusProperties { up = menuFocus } else Modifier
     val context = LocalContext.current
     val timeFmt = remember { android.text.format.DateFormat.getTimeFormat(context) }
     val keep = tabs.firstOrNull { it.row == HomeRow.HERO }?.items?.firstOrNull()
@@ -137,7 +143,7 @@ internal fun ForYouHome(
                     Row(Modifier.fillMaxWidth().height(FY_MOSAIC_H.mpx), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
                         // Keep watching, large: two columns by two rows.
                         Tile(
-                            keep?.onClick ?: {}, Modifier.weight(2f).fillMaxHeight()
+                            keep?.onClick ?: {}, Modifier.weight(2f).fillMaxHeight().then(toMenu)
                                 .onFocusChanged { if (it.hasFocus) focusAt(0, keep?.backdrop ?: keep?.art) },
                             picture = keep?.backdrop ?: keep?.art,
                         ) {
@@ -150,7 +156,7 @@ internal fun ForYouHome(
                         Column(Modifier.weight(2f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(18.mpx)) {
                             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
                                 // The channel on air.
-                                Tile(live?.onClick ?: {}, Modifier.weight(1f).fillMaxHeight().onFocusChanged { if (it.hasFocus) focusAt(0, live?.art) }, picture = live?.art) {
+                                Tile(live?.onClick ?: {}, Modifier.weight(1f).fillMaxHeight().then(toMenu).onFocusChanged { if (it.hasFocus) focusAt(0, live?.art) }, picture = live?.art) {
                                     Column(Modifier.align(Alignment.BottomStart).padding(16.mpx)) {
                                         Text(stringResource(R.string.player_live).uppercase(), style = stageText(13, 800), color = Color.White,
                                             modifier = Modifier.background(Color(0xFFE5484D), RoundedCornerShape(6.mpx)).padding(horizontal = 8.mpx, vertical = 2.mpx))
@@ -160,7 +166,7 @@ internal fun ForYouHome(
                                     }
                                 }
                                 // The match: the score between its two sides.
-                                Tile(match?.let { m -> { onOpenMatch(m) } } ?: {}, Modifier.weight(1f).fillMaxHeight().onFocusChanged { if (it.hasFocus) focusAt(0, null) }, picture = null) {
+                                Tile(match?.let { m -> { onOpenMatch(m) } } ?: {}, Modifier.weight(1f).fillMaxHeight().then(toMenu).onFocusChanged { if (it.hasFocus) focusAt(0, null) }, picture = null) {
                                     if (match != null) Column(Modifier.fillMaxSize().padding(16.mpx), verticalArrangement = Arrangement.SpaceBetween) {
                                         Text(tv.own.owntv.features.sports.leagueName(match), style = stageText(14, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -204,13 +210,13 @@ internal fun ForYouHome(
                     // Each row holds its focused card still at its start and slides the others under it, as the rest
                     // of the app's rows do; ▲▼ come back to the card last focused in it.
                     val rowState = rememberLazyListState()
-                    Column(verticalArrangement = Arrangement.spacedBy(12.mpx)) {
-                        Text(t.row.displayTitle(), style = stageText(20, 800), color = StageColors.Text, maxLines = 1)
+                    Column(Modifier.offset(x = (-FY_RING).mpx), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
+                        Text(t.row.displayTitle(), style = stageText(20, 800), color = StageColors.Text, maxLines = 1, modifier = Modifier.padding(start = FY_RING.mpx, bottom = 6.mpx))
                         LazyRow(
                             state = rowState,
                             modifier = Modifier.fillMaxWidth().focusRestorer().focusGroup(),
                             horizontalArrangement = Arrangement.spacedBy(16.mpx),
-                            contentPadding = PaddingValues(end = 1200.mpx),
+                            contentPadding = PaddingValues(start = FY_RING.mpx, top = FY_RING.mpx, bottom = FY_RING.mpx, end = 1200.mpx),
                         ) {
                             itemsIndexed(t.items, key = { _, x -> x.key }) { j, x ->
                                 StageStill(
@@ -244,17 +250,21 @@ private fun Tile(onClick: () -> Unit, modifier: Modifier, picture: String?, cont
         onClick = onClick, radius = 22.mpx, focusStyle = StageFocus.FX, modifier = modifier,
         idle = Modifier.background(StageColors.Ink.copy(alpha = 0.06f), RoundedCornerShape(22.mpx)),
         contentAlignment = Alignment.TopStart,
-    ) { _ ->
+    ) { focused ->
         Box(Modifier.fillMaxSize().clip(RoundedCornerShape(22.mpx))) {
             if (picture != null) {
                 AsyncImage(model = picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.82f))))
             }
             content()
+            // The focus fill sits under the picture, so a tile with one showed no focus: the ring goes over it.
+            if (focused) Box(Modifier.fillMaxSize().border(5.mpx, stageAccent.accent, RoundedCornerShape(22.mpx)))
         }
     }
 }
 
+/** Room around a row's cards for their focus ring, which a list would otherwise cut at its edge. */
+private const val FY_RING = 12
 private const val FY_MOSAIC_H = 520
 private const val FY_CARD_W = 330
 private const val FY_CARD_H = 186

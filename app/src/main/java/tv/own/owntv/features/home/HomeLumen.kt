@@ -136,6 +136,8 @@ fun LumenHome(
     sportsVm: SportsViewModel = koinViewModel(),
     /** glcn (beta): 4 draws "For you" (HomeTrials.kt) from the same data; anything else, the Dock. */
     layout: Int = 3,
+    /** glcn: the menu's selected entry, where ▲ from the top tiles of "For you" goes. */
+    menuFocus: FocusRequester? = null,
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val order = state.config.visibleOrder
@@ -278,7 +280,7 @@ fun LumenHome(
     }
     if (state.isLoading) return
     if (tv.own.owntv.BuildConfig.GLCN_BETA) when (layout) {
-        HOME_LAYOUT_FOR_YOU, HOME_LAYOUT_FOR_YOU_OLD -> { ForYouHome(state, tabs, matches, onPlayChannel, onOpenMatch, onChildFocused, entry, contentStart, modifier); return }
+        HOME_LAYOUT_FOR_YOU, HOME_LAYOUT_FOR_YOU_OLD -> { ForYouHome(state, tabs, matches, onPlayChannel, onOpenMatch, onChildFocused, entry, contentStart, modifier, menuFocus); return }
     }
 
     // glcn: resting — after a few seconds the picture becomes the title's trailer (silent; not in light mode), and
