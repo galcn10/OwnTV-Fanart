@@ -117,11 +117,19 @@ internal fun ForYouHome(
     val keep = keepTab?.items?.firstOrNull()
     val liveTab = tabs.firstOrNull { (it.row == HomeRow.RECENT_CHANNELS || it.row == HomeRow.FAVORITE_CHANNELS) && it.items.isNotEmpty() }
     val live = liveTab?.items?.firstOrNull()
-    val match = matches.firstOrNull { it.isLive } ?: matches.firstOrNull { it.state == MatchState.PRE }
+    val tonight = state.tonight.take(5)
+    // The match worth showing is the one on a channel the person has: its teams named in what is on air or tonight.
+    val match = remember(matches, live, tonight) {
+        val onAir = listOfNotNull(live?.title, live?.line) + tonight.map { it.programme.title }
+        fun airs(m: tv.own.owntv.core.sports.model.Match) = listOfNotNull(m.home?.team, m.away?.team)
+            .flatMap { listOf(it.shortName, it.name) }.filter { it.length >= 4 }
+            .any { n -> onAir.any { it.contains(n, ignoreCase = true) } }
+        matches.firstOrNull { it.isLive && airs(it) } ?: matches.firstOrNull { it.isLive }
+            ?: matches.firstOrNull { it.state == MatchState.PRE && airs(it) } ?: matches.firstOrNull { it.state == MatchState.PRE }
+    }
     // What is new in the lists: the latest with a picture — the very latest often has none yet, and an empty tile says nothing.
     val freshTab = tabs.firstOrNull { (it.row == HomeRow.RECENT_MOVIES || it.row == HomeRow.RECENT_SERIES) && it.items.any { i -> (i.backdrop ?: i.art) != null } }
     val fresh = freshTab?.items?.firstOrNull { (it.backdrop ?: it.art) != null }
-    val tonight = state.tonight.take(3)
     // Under the mosaic: every row, less the card it already shows large (it would only repeat).
     val rows = remember(tabs) {
         tabs.mapNotNull { t ->
@@ -151,7 +159,7 @@ internal fun ForYouHome(
             LazyColumn(
                 state = list,
                 modifier = Modifier.fillMaxSize().focusRequester(entry).focusRestorer().focusGroup(),
-                contentPadding = PaddingValues(start = contentStart + 24.mpx, end = 56.mpx, top = 112.mpx, bottom = 420.mpx),
+                contentPadding = PaddingValues(start = contentStart + 24.mpx, end = 56.mpx, top = 150.mpx, bottom = 420.mpx),
                 verticalArrangement = Arrangement.spacedBy(26.mpx),
             ) {
                 item(key = "mosaic") {
@@ -165,6 +173,7 @@ internal fun ForYouHome(
                             Column(Modifier.align(Alignment.BottomStart).padding(26.mpx), verticalArrangement = Arrangement.spacedBy(8.mpx)) {
                                 Text(HomeRow.HERO.displayTitle().uppercase(), style = stageText(15, 800), color = stageAccent.ink, maxLines = 1)
                                 Text(keep?.title.orEmpty(), style = stageDisplay(40), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                keep?.line?.let { Text(it, style = stageText(19, 700), color = Color.White.copy(alpha = 0.88f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                 keep?.progress?.takeIf { it > 0f }?.let { StageProgress(it.coerceIn(0f, 1f), Modifier.width(320.mpx)) }
                             }
                         }
@@ -172,6 +181,14 @@ internal fun ForYouHome(
                             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
                                 // The channel on air.
                                 Tile(live?.onClick ?: {}, Modifier.weight(1f).fillMaxHeight().then(toMenu).onFocusChanged { if (it.hasFocus) focusAt(0, live?.art) }, picture = live?.art) {
+                                    // No picture for the programme: a dark card with the channel's logo, so the words read.
+                                    if (live?.art == null) {
+                                        Box(Modifier.fillMaxSize().background(Color(0xFF161B22)))
+                                        live?.logo?.takeIf { it.isNotEmpty() }?.let {
+                                            AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Fit,
+                                                modifier = Modifier.align(Alignment.TopCenter).padding(top = 20.mpx).height(76.mpx))
+                                        }
+                                    }
                                     Column(Modifier.align(Alignment.BottomStart).padding(16.mpx)) {
                                         Text(stringResource(R.string.player_live).uppercase(), style = stageText(13, 800), color = Color.White,
                                             modifier = Modifier.background(Color(0xFFE5484D), RoundedCornerShape(6.mpx)).padding(horizontal = 8.mpx, vertical = 2.mpx))
@@ -203,11 +220,12 @@ internal fun ForYouHome(
                                     Column(Modifier.align(Alignment.BottomStart).padding(16.mpx)) {
                                         Text(stringResource(R.string.glcn_home_foryou_new).uppercase(), style = stageText(13, 800), color = stageAccent.ink, maxLines = 1)
                                         Text(fresh?.title.orEmpty(), style = stageText(18, 800), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        fresh?.line?.let { Text(it, style = stageText(14, 600), color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                     }
                                 }
                                 // Tonight: three programmes.
                                 Tile({ tonight.firstOrNull()?.let { t -> onPlayChannel(t.channel.id, tonight.map { it.channel }) } }, Modifier.weight(1f).fillMaxHeight().onFocusChanged { if (it.hasFocus) focusAt(0, tonight.firstOrNull()?.programme?.imageUrl) }, picture = null) {
-                                    Column(Modifier.fillMaxSize().padding(16.mpx), verticalArrangement = Arrangement.spacedBy(6.mpx)) {
+                                    Column(Modifier.fillMaxSize().padding(16.mpx), verticalArrangement = Arrangement.spacedBy(5.mpx)) {
                                         Text(stringResource(R.string.glcn_home_foryou_tonight).uppercase(), style = stageText(13, 800), color = StageColors.Muted, maxLines = 1)
                                         tonight.forEach { t ->
                                             Row(horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
@@ -289,6 +307,6 @@ private fun Tile(onClick: () -> Unit, modifier: Modifier, picture: String?, cont
 
 /** Room around a row's cards for their focus ring, which a list would otherwise cut at its edge. */
 private const val FY_RING = 12
-private const val FY_MOSAIC_H = 520
+private const val FY_MOSAIC_H = 480
 private const val FY_CARD_W = 330
 private const val FY_CARD_H = 186

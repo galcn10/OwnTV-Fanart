@@ -183,7 +183,7 @@ fun LumenHome(
                 .map { (c, isSeries) ->
                     if (!isSeries) LumenItem("p" + c.stableKey, c.title, c.subtitle, c.plot, c.posterUrl, c.backdropUrl, c.durationMs.takeIf { it > 0 }?.let { c.positionMs.toFloat() / it }, false,
                         playLabel = R.string.glcn_dock_resume, onPlay = { onPlayMovie(c.sourceItemId, c.positionMs) }) { onOpenContinueMovie?.invoke(c.sourceItemId) ?: onPlayMovie(c.sourceItemId, c.positionMs) }
-                    else LumenItem("p" + c.stableKey, c.title, c.subtitle, c.plot, c.posterUrl, c.backdropUrl, c.durationMs.takeIf { it > 0 }?.let { c.positionMs.toFloat() / it }, false,
+                    else LumenItem("p" + c.stableKey, episodeSeries(c), episodeLine(c), c.plot, c.posterUrl, c.backdropUrl, c.durationMs.takeIf { it > 0 }?.let { c.positionMs.toFloat() / it }, false,
                         playLabel = R.string.glcn_dock_resume, onPlay = { onPlayEpisode(0L, c.targetItemId, c.positionMs) }) { onOpenContinueSeries?.invoke(c.sourceItemId) ?: onPlayEpisode(0L, c.targetItemId, c.positionMs) }
                 }
             if (keep.isNotEmpty() && order.any { it == HomeRow.HERO || it == HomeRow.CONTINUE_MOVIES || it == HomeRow.CONTINUE_SERIES }) add(LumenTab(HomeRow.HERO, keep))
@@ -854,3 +854,17 @@ private val DOCK_DRIFT_MS: Int get() = tv.own.owntv.glcn.Pace.slow(9_000)
 
 /** glcn: the Dock's trailer window height. */
 private val DOCK_TRAILER_HEIGHT = 560.mpx
+
+
+/** An episode in "Keep watching" is named by its series — the episode's own title alone says nothing of what it is. */
+private fun episodeSeries(c: tv.own.owntv.core.launcher.LauncherContinuationItem): String =
+    c.containerTitle?.takeIf { it.isNotBlank() } ?: c.title
+
+/** "1x02 · Episode title": season and episode in the notation every TV listing uses. */
+private fun episodeLine(c: tv.own.owntv.core.launcher.LauncherContinuationItem): String? {
+    val series = c.containerTitle?.takeIf { it.isNotBlank() } ?: return c.subtitle
+    val s = c.seasonNumber
+    val e = c.episodeNumber
+    val code = if (s != null && e != null) s.toString() + "x" + e.toString().padStart(2, '0') else null
+    return listOfNotNull(code, c.title.takeIf { it != series }).joinToString(" · ").ifBlank { c.subtitle }
+}

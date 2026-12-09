@@ -20,3 +20,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🎯 "For you": the focus ring shows over the big tiles, rows keep their ring inside the screen, and ▲ from the top tiles goes to the menu.
 - 🕘 Home: the big "Keep watching" panel takes the latest one watched, film or series (a film no longer comes first just for being a film). "For you": live sports cards show the teams' crests.
 - 🧩 "For you": no card is shown twice (the large tile's item is left out of the row below) and "New in your lists" picks the latest with a picture.
+- 🏠 "For you" polish: the large panel names the series and episode (1x02), the live tile is dark with the channel logo when it has no picture, the mosaic sits lower so it clears the top controls, "Tonight" lists five, and the match shown is the one on your channels.
