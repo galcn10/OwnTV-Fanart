@@ -128,7 +128,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         tv.own.owntv.core.CoreBuildInfo.versionName = BuildConfig.VERSION_NAME
         tv.own.owntv.core.CoreBuildInfo.versionCode = BuildConfig.VERSION_CODE
         tv.own.owntv.core.CoreBuildInfo.edgeKey = BuildConfig.TMDB_EDGE_KEY
-        tv.own.owntv.core.CoreBuildInfo.devTools = BuildConfig.DEV_TOOLS
+        tv.own.owntv.core.CoreBuildInfo.devTools = BuildConfig.DEV_TOOLS || BuildConfig.GLCN_BETA
         tv.own.owntv.core.CoreBuildInfo.debug = BuildConfig.DEBUG
         // glcn: the beta keeps the live player's diary, for the error-log page to show.
         tv.own.owntv.core.CoreBuildInfo.diagnosticBuild = BuildConfig.DIAGNOSTIC_BUILD || BuildConfig.GLCN_BETA
