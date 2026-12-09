@@ -16,3 +16,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🖼️ Logo propio para cada canal: Ajustes › Personalizar categorías y elementos › TV en directo › una categoría › un canal › Logo (de la lista, una dirección de imagen o el de otro canal)
 - ⏱️ Beta: the performance trace (adb logcat -s OwnTVPerf) is on, to measure list and guide loading on the SHIELD.
 - ↕️ Playlists: move a playlist up or down (More options) — the order is kept in the playlist pickers and menus.
+- 🧹 Playlists: changing a playlist's address or user now removes the old playlist's channels instead of keeping both (no more doubled channels).
