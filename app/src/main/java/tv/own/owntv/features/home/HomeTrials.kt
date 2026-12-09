@@ -112,14 +112,29 @@ internal fun ForYouHome(
     val toMenu = if (menuFocus != null) Modifier.focusProperties { up = menuFocus } else Modifier
     val context = LocalContext.current
     val timeFmt = remember { android.text.format.DateFormat.getTimeFormat(context) }
-    val keep = tabs.firstOrNull { it.row == HomeRow.HERO }?.items?.firstOrNull()
-        ?: tabs.firstOrNull { it.row == HomeRow.TRENDING }?.items?.firstOrNull()
-    val live = tabs.firstOrNull { it.row == HomeRow.RECENT_CHANNELS || it.row == HomeRow.FAVORITE_CHANNELS }?.items?.firstOrNull()
+    val keepTab = tabs.firstOrNull { it.row == HomeRow.HERO && it.items.isNotEmpty() }
+        ?: tabs.firstOrNull { it.row == HomeRow.TRENDING && it.items.isNotEmpty() }
+    val keep = keepTab?.items?.firstOrNull()
+    val liveTab = tabs.firstOrNull { (it.row == HomeRow.RECENT_CHANNELS || it.row == HomeRow.FAVORITE_CHANNELS) && it.items.isNotEmpty() }
+    val live = liveTab?.items?.firstOrNull()
     val match = matches.firstOrNull { it.isLive } ?: matches.firstOrNull { it.state == MatchState.PRE }
-    val fresh = tabs.firstOrNull { it.row == HomeRow.RECENT_MOVIES || it.row == HomeRow.RECENT_SERIES }?.items?.firstOrNull()
+    // What is new in the lists: the latest with a picture — the very latest often has none yet, and an empty tile says nothing.
+    val freshTab = tabs.firstOrNull { (it.row == HomeRow.RECENT_MOVIES || it.row == HomeRow.RECENT_SERIES) && it.items.any { i -> (i.backdrop ?: i.art) != null } }
+    val fresh = freshTab?.items?.firstOrNull { (it.backdrop ?: it.art) != null }
     val tonight = state.tonight.take(3)
-    // Under the mosaic: every row but the ones whose first card it already shows large.
-    val rows = remember(tabs) { tabs.filter { it.items.size > 1 } }
+    // Under the mosaic: every row, less the card it already shows large (it would only repeat).
+    val rows = remember(tabs) {
+        tabs.mapNotNull { t ->
+            val shown = when {
+                t === keepTab -> keep
+                t === liveTab -> live
+                t === freshTab -> fresh
+                else -> null
+            }
+            val items = if (shown == null) t.items else t.items.filterNot { it === shown }
+            if (items.isEmpty()) null else if (items.size == t.items.size) t else LumenTab(t.row, items)
+        }
+    }
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var art by remember { mutableStateOf(keep?.backdrop ?: keep?.art) }
