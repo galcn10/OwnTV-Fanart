@@ -194,7 +194,7 @@ fun LumenHome(
             if (matches.isNotEmpty() && HomeRow.LIVE_SPORTS in order) add(
                 LumenTab(
                     HomeRow.LIVE_SPORTS,
-                    matches.map { m -> LumenItem("x" + m.key, MatchNotifications.pair(context, m), tv.own.owntv.features.sports.leagueWithEmoji(m), null, null, null, null, true, listOf(m.home?.team, m.away?.team).takeIf { m.competitors.size >= 2 }, match = m) { onOpenMatch(m) } },
+                    matches.map { m -> LumenItem("x" + m.key, MatchNotifications.pair(context, m), tv.own.owntv.features.sports.leagueName(m), null, null, null, null, true, listOf(m.home?.team, m.away?.team).takeIf { m.competitors.size >= 2 }, match = m) { onOpenMatch(m) } },
                 ),
             )
             if (state.trendingItems.isNotEmpty() && HomeRow.TRENDING in order) add(
@@ -593,6 +593,7 @@ fun LumenHome(
                                 title = item.title, line = item.line, onClick = item.onClick, width = 500.mpx * ks, height = 281.mpx * ks,
                                 titleSize = 19, lineSize = 15, modifier = m, progress = item.progress,
                                 onLongClick = { menuRow = tab.row }, lift = false,
+                                lineLead = item.match?.let { mm -> { tv.own.owntv.features.sports.LeagueLead(mm, 22) } },
                             ) {
                                 if (item.crests != null) Row(
                                     Modifier.fillMaxSize().background(accent.accent.copy(alpha = 0.14f)),

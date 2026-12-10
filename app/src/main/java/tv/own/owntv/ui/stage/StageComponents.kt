@@ -1144,6 +1144,8 @@ fun StageStill(
     onLongClick: (() -> Unit)? = null,
     /** glcn: false keeps the card its own size on focus (no lift, no tilt) — for cards that sit flush in a row. */
     lift: Boolean = true,
+    /** glcn: a small mark before the second line (a match's competition logo). */
+    lineLead: (@Composable () -> Unit)? = null,
     artwork: @Composable BoxScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -1211,7 +1213,10 @@ fun StageStill(
             Text(title, style = stageText(titleSize, 700), color = stageTone(Color(0xFFE6EEEA), StageColors.Text), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (line != null) {
                 Spacer(Modifier.height((if (lineSize >= 16) 4 else 3).mpx))
-                Text(line, style = stageText(lineSize, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    lineLead?.invoke()
+                    Text(line, style = stageText(lineSize, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }

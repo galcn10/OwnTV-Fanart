@@ -550,7 +550,7 @@ internal fun MatchCard(
         val photo = if (featured) tv.own.owntv.glcn.venuePhoto(m) else null
         if (photo != null) Box(Modifier.fillMaxSize()) {
             VenueBackdrop(photo, r, creditSize = 11f)
-            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+            Box(Modifier.fillMaxSize().clip(RoundedCornerShape(r)).background(androidx.compose.ui.graphics.Brush.verticalGradient(
                 0f to Color.Black.copy(alpha = 0.45f), 0.3f to Color.Transparent, 0.65f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
             // The focus wash sits under the photo, so the focused card showed nothing: the ring goes over it.
             if (focused) Box(Modifier.fillMaxSize().border(5.mpx, stageAccent.accent, RoundedCornerShape(r)))
@@ -910,3 +910,10 @@ private const val MATCH_GHOST = 190
 
 /** glcn: how many finished matches the hub's last row holds. */
 private const val DONE_MAX = 12
+
+/** glcn: what stands before a competition's name on a card: its logo, or its sport's ball where it has none. */
+@Composable
+internal fun LeagueLead(m: Match, size: Int) {
+    if (leagueMark(m) != null) LeagueMark(m, size, Modifier.padding(end = 6.mpx))
+    else Text(sportEmoji(m.sport) + " ", style = stageText(size * 0.8f, 400), maxLines = 1)
+}

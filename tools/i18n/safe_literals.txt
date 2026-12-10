@@ -1147,7 +1147,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/sports/LineupPitch.kt	WB
 1	technical	app/src/main/java/tv/own/owntv/features/sports/ProgrammeMatch.kt	${scoreText(m.sport, home.score)} – ${scoreText(m.sport, away.score)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/ProgrammeMatch.kt	– : –
-6	empty	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	\0
+7	empty	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	#
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	${scoreText(m.sport, home.score)} – ${scoreText(m.sport, away.score)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	${sportEmoji(s)} ${sportLabel(s)}

@@ -243,9 +243,9 @@ fun SportsMatchScreen(
                     }
                 }
                 when (tab) {
-                    MatchTab.TIMELINE -> items((state.summary?.timeline ?: m.events).asReversed()) { e -> TimelineRow(e, m) }
+                    MatchTab.TIMELINE -> items((state.summary?.timeline ?: m.events).asReversed()) { e -> Box(Modifier.readRow()) { TimelineRow(e, m) } }
                     MatchTab.WEEKEND -> items(state.summary?.weekend.orEmpty(), key = { "wk" + it.id }) { s -> WeekendLine(s, current = s.id == m.id) }
-                    MatchTab.STATS -> items(state.summary?.stats.orEmpty()) { s -> StatRow(tv.own.owntv.glcn.StatNames.of(s.label), s.home, s.away) }
+                    MatchTab.STATS -> items(state.summary?.stats.orEmpty()) { s -> Box(Modifier.readRow()) { StatRow(tv.own.owntv.glcn.StatNames.of(s.label), s.home, s.away) } }
                     MatchTab.LINEUPS -> item { Lineups(m, state.summary) }
                     MatchTab.TABLE -> {
                         // glcn: a tennis tour's ranking is one list of players, shown here in full (it used to fall
@@ -909,3 +909,11 @@ private fun DrawMatchLine(dm: Match) {
 
 private const val COUNTDOWN_HEAD_MINUTES = 180L
 private const val SLOW_PAGE_MS = 1_500L
+
+/** glcn: a read-only row is a stop for the D-pad, so ▼ walks down the list and the page scrolls with it; the row in focus is washed. */
+@Composable
+private fun Modifier.readRow(): Modifier {
+    var focused by remember { mutableStateOf(false) }
+    return this.onFocusChanged { focused = it.isFocused }.focusable()
+        .then(if (focused) Modifier.background(StageColors.Ink.copy(alpha = 0.07f), RoundedCornerShape(12.mpx)) else Modifier)
+}
