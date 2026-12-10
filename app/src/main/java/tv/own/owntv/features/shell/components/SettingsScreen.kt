@@ -496,7 +496,8 @@ fun SettingsScreen(
     // The root rows, as data (see [RootItem]). Building 40 small objects is a fraction of the cost of
     // composing 40 rows, and it is what lets the list below stay lazy while both focus restores can
     // still find a row that is scrolled out of view.
-    val rootItems: List<RootItem> = listOfNotNull(
+    val rootItems: List<RootItem> = settingsOutline {
+listOfNotNull(
         // The most-used toggles, pinned above the nine real groups and separated from them by a
         // hairline. They are ordinary rows that flip in place — the header strip they replace could
         // only ever show whatever six the app chose, and it cost the root a fifth of its height.
@@ -1050,6 +1051,7 @@ fun SettingsScreen(
         // About and the error log live in More. A page of facts and a log are
         // not preferences; both are More rows now, opening the very same dialogs.
     )
+    }
 
     // --- Two-pane root: the flat list above is still the single source of truth for order, tone,
     // icon, chip and click of every row. Here it is only *sliced* into (heading, its rows) so the
@@ -1224,7 +1226,8 @@ fun SettingsScreen(
         }
     }
 
-    val searchResults: List<SettingsSearchEntry> = if (searchQuery.isBlank()) emptyList() else {
+    val searchResults: List<SettingsSearchEntry> = settingsOutline {
+if (searchQuery.isBlank()) emptyList() else {
         val entries = listOfNotNull(
             SettingsSearchEntry(stringResource(R.string.settings_app_group), stringResource(R.string.settings_language), stringResource(R.string.settings_search_keywords_language), OwnTVIcon.LANGUAGE, TileTone.PRIMARY,
                 chip = languageChip, chipTone = TileTone.PRIMARY) { open(SettingsTab.LANGUAGE) },
@@ -1413,6 +1416,7 @@ fun SettingsScreen(
         (entries + videoEntries + screenRowEntries)
             .filter { e -> e.title.lowercase().contains(needle) }
             .distinctBy { it.group + it.title }
+    }
     }
     val searching = searchQuery.isNotBlank() || searchMode
     // Back from an empty search: to More when it was opened there, else to the group page.
@@ -1806,6 +1810,10 @@ fun SettingsScreen(
  * glcn: what a few Settings cards say under their name — the current values ("Dark · Blue · 100 %")
  * rather than a fixed description. Keyed by the card's index (the group's ordinal); the rest keep theirs.
  */
+/** glcn: gives a big expression of the Settings screen its own compiled method (the JVM caps a method at 64 KB). */
+@Composable
+private fun <T> settingsOutline(block: @Composable () -> T): T = block()
+
 @Composable
 internal fun settingsCardSummaries(): Map<Int, String> {
     val vm: SettingsViewModel = koinViewModel()
