@@ -232,7 +232,7 @@ internal fun ForYouHome(
                         Column(Modifier.weight(2f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(18.mpx)) {
                             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
                                 // The channel on air.
-                                Tile(live?.onClick ?: {}, Modifier.weight(1f).fillMaxHeight().then(toMenu).focusProperties { down = belowFirst }.onFocusChanged { if (it.hasFocus) focusAt(0, live?.art) }, picture = live?.art) {
+                                Tile(live?.onClick ?: {}, Modifier.weight(1f).fillMaxHeight().then(toMenu).focusProperties { if (fresh == null) down = belowFirst }.onFocusChanged { if (it.hasFocus) focusAt(0, live?.art) }, picture = live?.art) {
                                     // No picture for the programme: a dark card with the channel's logo, so the words read.
                                     if (live?.art == null) {
                                         Box(Modifier.fillMaxSize().background(Color(0xFF161B22)))
@@ -250,7 +250,7 @@ internal fun ForYouHome(
                                     }
                                 }
                                 // The match: the score between its two sides.
-                                Tile(match?.let { m -> { onOpenMatch(m) } } ?: {}, onLongClick = match?.let { m -> holdMatch?.let { h -> { h(m) } } }, modifier = Modifier.weight(1f).fillMaxHeight().then(toMenu).focusProperties { down = belowFirst }.onFocusChanged { if (it.hasFocus) focusAt(0, null) }, picture = null) {
+                                Tile(match?.let { m -> { onOpenMatch(m) } } ?: {}, onLongClick = match?.let { m -> holdMatch?.let { h -> { h(m) } } }, modifier = Modifier.weight(1f).fillMaxHeight().then(toMenu).onFocusChanged { if (it.hasFocus) focusAt(0, null) }, picture = null) {
                                     if (match != null) Column(Modifier.fillMaxSize().padding(16.mpx), verticalArrangement = Arrangement.SpaceBetween) {
                                         Text(if (isNext) stringResource(R.string.glcn_home_foryou_next_match).uppercase() else tv.own.owntv.features.sports.leagueWithBall(match), style = stageText(14, 700), color = if (isNext) stageAccent.ink else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -268,7 +268,7 @@ internal fun ForYouHome(
                             }
                             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
                                 // What is new in the playlists.
-                                Tile(fresh?.onClick ?: {}, Modifier.weight(1f).fillMaxHeight().focusProperties { down = belowFirst }.onFocusChanged { if (it.hasFocus) focusAt(0, fresh?.backdrop ?: fresh?.art) }, picture = fresh?.backdrop ?: fresh?.art) {
+                                Tile(fresh?.onClick ?: {}, Modifier.weight(1f).fillMaxHeight().focusProperties { canFocus = fresh != null; down = belowFirst }.onFocusChanged { if (it.hasFocus) focusAt(0, fresh?.backdrop ?: fresh?.art) }, picture = fresh?.backdrop ?: fresh?.art) {
                                     if (fresh != null) Column(Modifier.align(Alignment.BottomStart).padding(16.mpx)) {
                                         Text(stringResource(if (pickTab != null) R.string.glcn_home_foryou_pick else R.string.glcn_home_foryou_new).uppercase(), style = stageText(13, 800), color = Color.White, maxLines = 1)
                                         Text(fresh?.title.orEmpty(), style = stageText(18, 800), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -290,7 +290,7 @@ internal fun ForYouHome(
                                                 else onToggleReminder(t)
                                             },
                                             radius = 12.mpx, focusStyle = StageFocus.FX,
-                                            modifier = Modifier.fillMaxWidth().height(34.mpx).onFocusChanged { if (it.hasFocus) focusAt(0, t.programme.imageUrl) },
+                                            modifier = Modifier.fillMaxWidth().height(34.mpx).then(if (t === tonight.last()) Modifier.focusProperties { down = belowFirst } else Modifier).onFocusChanged { if (it.hasFocus) focusAt(0, t.programme.imageUrl) },
                                         ) { _ ->
                                             Row(Modifier.padding(horizontal = 10.mpx), horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically) {
                                                 Text(
