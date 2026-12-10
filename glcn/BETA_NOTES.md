@@ -28,3 +28,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🎯 Recently watched list now lights its row exactly like the channel deck (solid bar; glass only when Glass is on).
 - 🏠 "For you": the "New in your playlists" tile no longer repeats the title shown large (falls back to a recommendation, labelled so), "No matches today" becomes the next match to come, the large tile's label is readable, and Tonight shows each programme once with its channel.
 - 🏟️ "For you": sports cards show the ground's photo, the state (red minute / kick-off with its day) and the score; Tonight lines are each selectable — OK opens the channel if on air, else sets or clears the reminder; "New in your lists" falls back to a recommendation and never shows an empty label.
+- ⭐ "For you": the next-match tile prefers a match of your followed teams (within a day of the soonest) over any other.

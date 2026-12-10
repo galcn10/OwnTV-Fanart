@@ -195,8 +195,11 @@ class SportsViewModel(
             combine(repository.observe(Demand.HomeRow), config) { b, c ->
                 val now = System.currentTimeMillis()
                 val followed = c.leagues.toSet()
-                b.matches.filter { m -> m.state == MatchState.PRE && m.startMs > now && (c.follows(m) || m.feed in followed) }
-                    .minByOrNull { it.startMs }
+                val coming = b.matches.filter { m -> m.state == MatchState.PRE && m.startMs > now && (c.follows(m) || m.feed in followed) }
+                val first = coming.minOfOrNull { it.startMs } ?: return@combine null
+                // A match of a followed team comes first when it is within a day of the soonest one; else the soonest.
+                coming.filter { c.follows(it) && it.startMs <= first + 24 * 60 * 60_000L }.minByOrNull { it.startMs }
+                    ?: coming.minByOrNull { it.startMs }
             },
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
