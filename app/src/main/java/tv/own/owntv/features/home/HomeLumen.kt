@@ -142,6 +142,7 @@ fun LumenHome(
     val state by vm.uiState.collectAsStateWithLifecycle()
     val order = state.config.visibleOrder
     val matches by sportsVm.homeRow.collectAsStateWithLifecycle()
+    val nextMatch by sportsVm.homeNext.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val palette = LocalStagePalette.current
     val accent = stageAccent
@@ -282,7 +283,7 @@ fun LumenHome(
     }
     if (state.isLoading) return
     if (tv.own.owntv.BuildConfig.GLCN_BETA) when (layout) {
-        HOME_LAYOUT_FOR_YOU, HOME_LAYOUT_FOR_YOU_OLD -> { ForYouHome(state, tabs, matches, onPlayChannel, onOpenMatch, onChildFocused, entry, contentStart, modifier, menuFocus); return }
+        HOME_LAYOUT_FOR_YOU, HOME_LAYOUT_FOR_YOU_OLD -> { ForYouHome(state, tabs, matches, nextMatch, onPlayChannel, onOpenMatch, onChildFocused, entry, contentStart, modifier, menuFocus); return }
     }
 
     // glcn: resting — after a few seconds the picture becomes the title's trailer (silent; not in light mode), and

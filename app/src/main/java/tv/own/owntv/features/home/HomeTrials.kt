@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -100,6 +101,8 @@ internal fun ForYouHome(
     state: HomeUiState,
     tabs: List<LumenTab>,
     matches: List<Match>,
+    /** The soonest match still to come, shown when none is live or about to start. */
+    nextMatch: Match?,
     onPlayChannel: (channelId: Long, zapChannels: List<ChannelEntity>) -> Unit,
     onOpenMatch: (Match) -> Unit,
     onChildFocused: () -> Unit,
@@ -117,9 +120,12 @@ internal fun ForYouHome(
     val keep = keepTab?.items?.firstOrNull()
     val liveTab = tabs.firstOrNull { (it.row == HomeRow.RECENT_CHANNELS || it.row == HomeRow.FAVORITE_CHANNELS) && it.items.isNotEmpty() }
     val live = liveTab?.items?.firstOrNull()
-    val tonight = state.tonight.take(5)
+    // Tonight: one line per programme (the same one on several channels shows once), by start.
+    val tonight = remember(state.tonight) {
+        state.tonight.distinctBy { it.programme.title.trim().lowercase() }.take(5)
+    }
     // The match worth showing is the one on a channel the person has: its teams named in what is on air or tonight.
-    val match = remember(matches, live, tonight) {
+    val baseMatch = remember(matches, live, tonight) {
         val onAir = listOfNotNull(live?.title, live?.line) + tonight.map { it.programme.title }
         fun airs(m: tv.own.owntv.core.sports.model.Match) = listOfNotNull(m.home?.team, m.away?.team)
             .flatMap { listOf(it.shortName, it.name) }.filter { it.length >= 4 }
@@ -127,15 +133,26 @@ internal fun ForYouHome(
         matches.firstOrNull { it.isLive && airs(it) } ?: matches.firstOrNull { it.isLive }
             ?: matches.firstOrNull { it.state == MatchState.PRE && airs(it) } ?: matches.firstOrNull { it.state == MatchState.PRE }
     }
-    // What is new in the lists: the latest with a picture — the very latest often has none yet, and an empty tile says nothing.
-    val freshTab = tabs.firstOrNull { (it.row == HomeRow.RECENT_MOVIES || it.row == HomeRow.RECENT_SERIES) && it.items.any { i -> (i.backdrop ?: i.art) != null } }
-    val fresh = freshTab?.items?.firstOrNull { (it.backdrop ?: it.art) != null }
+    // Nothing live or about to start: the next match to come, so the tile is never an empty hole.
+    val match = baseMatch ?: nextMatch
+    val isNext = baseMatch == null && nextMatch != null
+    val nextDay = remember(nextMatch?.startMs) {
+        nextMatch?.let { java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.getDefault()).format(java.util.Date(it.startMs)) }.orEmpty()
+    }
+    // What is new in the lists: the latest with a picture that is not the title already shown large — the very latest
+    // often has none yet, and the one being watched would only repeat. With nothing new, a recommendation takes its place.
+    val keepTitle = keep?.title?.trim()?.lowercase()
+    fun fits(i: LumenItem) = (i.backdrop ?: i.art) != null && i.title.trim().lowercase() != keepTitle
+    val freshTab = tabs.firstOrNull { (it.row == HomeRow.RECENT_MOVIES || it.row == HomeRow.RECENT_SERIES) && it.items.any(::fits) }
+    val pickTab = if (freshTab != null) null else tabs.firstOrNull { t -> t !== keepTab && t.row == HomeRow.TRENDING && t.items.any(::fits) }
+    val shownTab = freshTab ?: pickTab
+    val fresh = shownTab?.items?.firstOrNull(::fits)
     // Under the mosaic: every row, less the card it already shows large (it would only repeat).
     val rows = remember(tabs) {
         tabs.mapNotNull { t ->
             val shown = when {
                 t === keepTab -> keep
-                t === freshTab -> fresh
+                t === shownTab -> fresh
                 else -> null
             }
             val items = if (shown == null) t.items else t.items.filterNot { it === shown }
@@ -170,7 +187,8 @@ internal fun ForYouHome(
                             picture = keep?.backdrop ?: keep?.art,
                         ) {
                             Column(Modifier.align(Alignment.BottomStart).padding(26.mpx), verticalArrangement = Arrangement.spacedBy(8.mpx)) {
-                                Text(HomeRow.HERO.displayTitle().uppercase(), style = stageText(15, 800), color = stageAccent.ink, maxLines = 1)
+                                Text(HomeRow.HERO.displayTitle().uppercase(), style = stageText(15, 800), color = Color.White, maxLines = 1,
+                                    modifier = Modifier.background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(8.mpx)).padding(horizontal = 10.mpx, vertical = 3.mpx))
                                 Text(keep?.title.orEmpty(), style = stageDisplay(40), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 keep?.line?.let { Text(it, style = stageText(19, 700), color = Color.White.copy(alpha = 0.88f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                 keep?.progress?.takeIf { it > 0f }?.let { StageProgress(it.coerceIn(0f, 1f), Modifier.width(320.mpx)) }
@@ -199,7 +217,7 @@ internal fun ForYouHome(
                                 // The match: the score between its two sides.
                                 Tile(match?.let { m -> { onOpenMatch(m) } } ?: {}, Modifier.weight(1f).fillMaxHeight().then(toMenu).onFocusChanged { if (it.hasFocus) focusAt(0, null) }, picture = null) {
                                     if (match != null) Column(Modifier.fillMaxSize().padding(16.mpx), verticalArrangement = Arrangement.SpaceBetween) {
-                                        Text(tv.own.owntv.features.sports.leagueName(match), style = stageText(14, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(if (isNext) stringResource(R.string.glcn_home_foryou_next_match).uppercase() else tv.own.owntv.features.sports.leagueName(match), style = stageText(14, 700), color = if (isNext) stageAccent.ink else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                             tv.own.owntv.features.sports.Crest(match.home?.team, 54)
                                             val mid = if (match.isLive || match.state == MatchState.POST)
@@ -209,7 +227,7 @@ internal fun ForYouHome(
                                             tv.own.owntv.features.sports.Crest(match.away?.team, 54)
                                         }
                                         if (match.isLive) tv.own.owntv.features.sports.LiveMark(tv.own.owntv.features.sports.clockText(match), 14f)
-                                        else Text(match.home?.team?.shortName.orEmpty() + " · " + match.away?.team?.shortName.orEmpty(), style = stageText(14, 600), color = StageColors.Muted, maxLines = 1)
+                                        else Text((if (isNext) nextDay + " · " else "") + match.home?.team?.shortName.orEmpty() + " · " + match.away?.team?.shortName.orEmpty(), style = stageText(14, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     } else Text(stringResource(R.string.glcn_home_foryou_no_match), style = stageText(16, 600), color = StageColors.Muted, modifier = Modifier.align(Alignment.Center))
                                 }
                             }
@@ -217,7 +235,7 @@ internal fun ForYouHome(
                                 // What is new in the playlists.
                                 Tile(fresh?.onClick ?: {}, Modifier.weight(1f).fillMaxHeight().onFocusChanged { if (it.hasFocus) focusAt(0, fresh?.backdrop ?: fresh?.art) }, picture = fresh?.backdrop ?: fresh?.art) {
                                     Column(Modifier.align(Alignment.BottomStart).padding(16.mpx)) {
-                                        Text(stringResource(R.string.glcn_home_foryou_new).uppercase(), style = stageText(13, 800), color = stageAccent.ink, maxLines = 1)
+                                        Text(stringResource(if (pickTab != null) R.string.glcn_home_foryou_pick else R.string.glcn_home_foryou_new).uppercase(), style = stageText(13, 800), color = Color.White, maxLines = 1)
                                         Text(fresh?.title.orEmpty(), style = stageText(18, 800), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         fresh?.line?.let { Text(it, style = stageText(14, 600), color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                     }
@@ -229,7 +247,8 @@ internal fun ForYouHome(
                                         tonight.forEach { t ->
                                             Row(horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
                                                 Text(timeFmt.format(java.util.Date(t.programme.startMs)), style = stageText(15, 800), color = stageAccent.ink, maxLines = 1)
-                                                Text(t.programme.title, style = stageText(15, 600), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                Text(t.programme.title, style = stageText(15, 600), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                                Text(tv.own.owntv.core.live.ProviderTags.parse(t.channel.name).name, style = stageText(13, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 120.mpx))
                                             }
                                         }
                                     }

@@ -246,4 +246,7 @@
     <string name="glcn_gradient_none">No gradient</string>
     <string name="glcn_gradient_pick">Second color…</string>
     <string name="glcn_gradient_second">Gradient\'s second color</string>
+    <string name="glcn_home_foryou_pick">Recommended</string>
+    <string name="glcn_home_foryou_next_match">Next match</string>
+    <string name="sports_tab_broadcasts">Broadcasts</string>
 </resources>

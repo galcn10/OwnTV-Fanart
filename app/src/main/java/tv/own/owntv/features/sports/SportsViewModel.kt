@@ -47,6 +47,7 @@ import tv.own.owntv.core.sports.WatchReader
 import tv.own.owntv.core.sports.WatchWindow
 import tv.own.owntv.core.sports.model.League
 import tv.own.owntv.core.sports.model.Match
+import tv.own.owntv.core.sports.model.MatchState
 import tv.own.owntv.core.sports.model.MatchSummary
 import tv.own.owntv.core.sports.model.StandingsTable
 import tv.own.owntv.core.sports.model.Sport
@@ -183,6 +184,22 @@ class SportsViewModel(
             },
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /**
+     * glcn: the soonest match still to come among those followed, for the "For you" Home when [homeRow] is empty
+     * (it only shows what is live or about to start). Same delay and the same board.
+     */
+    val homeNext: StateFlow<Match?> = flow {
+        delay(HOME_ROW_DELAY_MS)
+        emitAll(
+            combine(repository.observe(Demand.HomeRow), config) { b, c ->
+                val now = System.currentTimeMillis()
+                val followed = c.leagues.toSet()
+                b.matches.filter { m -> m.state == MatchState.PRE && m.startMs > now && (c.follows(m) || m.feed in followed) }
+                    .minByOrNull { it.startMs }
+            },
+        )
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     // --- The match page ------------------------------------------------------------------------------
 

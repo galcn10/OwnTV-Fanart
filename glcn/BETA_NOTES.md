@@ -26,3 +26,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 📋 Playlist selector no longer lists switched-off lists (they vanished when picked).
 - 🕘 "Recent channels" on For you keeps the latest channel in its row.
 - 🎯 Recently watched list now lights its row exactly like the channel deck (solid bar; glass only when Glass is on).
+- 🏠 "For you": the "New in your playlists" tile no longer repeats the title shown large (falls back to a recommendation, labelled so), "No matches today" becomes the next match to come, the large tile's label is readable, and Tonight shows each programme once with its channel.

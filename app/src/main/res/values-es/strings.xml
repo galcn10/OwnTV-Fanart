@@ -246,4 +246,6 @@
     <string name="glcn_gradient_second">Segundo color del degradado</string>
     <!-- glcn: shorter, so the last tab of a match fits beside the others -->
     <string name="sports_tab_broadcasts">Emisión</string>
+    <string name="glcn_home_foryou_pick">Recomendado</string>
+    <string name="glcn_home_foryou_next_match">Próximo partido</string>
 </resources>
