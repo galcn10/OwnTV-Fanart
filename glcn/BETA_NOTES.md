@@ -30,3 +30,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🏟️ "For you": sports cards show the ground's photo, the state (red minute / kick-off with its day) and the score; Tonight lines are each selectable — OK opens the channel if on air, else sets or clears the reminder; "New in your lists" falls back to a recommendation and never shows an empty label.
 - ⭐ "For you": the next-match tile prefers a match of your followed teams (within a day of the soonest) over any other.
 - 🎞️ The channel strip over the picture (▼ while watching) now keeps the focus at the left and the cards pass under it, as Home's rows do.
+- 🟩 Line-ups pitch is wider than tall so both pitches fit whole on the match page (keeper to attack).

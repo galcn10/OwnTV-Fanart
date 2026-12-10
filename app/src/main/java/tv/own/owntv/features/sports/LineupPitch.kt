@@ -42,7 +42,7 @@ internal fun LineupPitch(lineup: Lineup, modifier: Modifier = Modifier) {
     val rows = pitchRows(lineup) ?: return
     val line = Color.White.copy(alpha = 0.55f)
     Box(
-        modifier.fillMaxWidth().aspectRatio(0.78f).clip(RoundedCornerShape(18.mpx))
+        modifier.fillMaxWidth().aspectRatio(1.22f).clip(RoundedCornerShape(18.mpx))
             .background(Brush.verticalGradient(listOf(Color(0xFF2E7D4F), Color(0xFF3A8F5C), Color(0xFF2E7D4F)))),
     ) {
         Canvas(Modifier.fillMaxSize()) {
@@ -63,7 +63,7 @@ internal fun LineupPitch(lineup: Lineup, modifier: Modifier = Modifier) {
             drawRect(line, Offset((w - smallW) / 2, h - m - smallH), Size(smallW, smallH), style = stroke)
         }
         // The attack at the top: the rows come goalkeeper first, so they are laid out from the last one.
-        Column(Modifier.fillMaxSize().padding(vertical = 22.mpx), verticalArrangement = Arrangement.SpaceEvenly) {
+        Column(Modifier.fillMaxSize().padding(vertical = 10.mpx), verticalArrangement = Arrangement.SpaceEvenly) {
             rows.asReversed().forEach { row ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.mpx), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                     row.forEach { p -> PitchPlayer(p) }
@@ -77,13 +77,13 @@ internal fun LineupPitch(lineup: Lineup, modifier: Modifier = Modifier) {
 private fun PitchPlayer(p: LineupPlayer) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 2.mpx)) {
         Box(
-            Modifier.size(38.mpx).clip(CircleShape).background(if (p.subbedOut) Color.White.copy(alpha = 0.6f) else Color.White)
-                .border(2.mpx, Color(0xFF1B4D31), CircleShape),
+            Modifier.size(30.mpx).clip(CircleShape).background(if (p.subbedOut) Color.White.copy(alpha = 0.6f) else Color.White)
+                .border(1.5.mpx, Color(0xFF1B4D31), CircleShape),
             contentAlignment = Alignment.Center,
-        ) { Text(p.jersey.orEmpty(), style = stageText(15, 800), color = Color(0xFF1B4D31), maxLines = 1) }
+        ) { Text(p.jersey.orEmpty(), style = stageText(13, 800), color = Color(0xFF1B4D31), maxLines = 1) }
         Text(
-            p.name.trim().substringAfterLast(' '), style = stageText(13, 700), color = Color.White,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.mpx),
+            p.name.trim().substringAfterLast(' '), style = stageText(12, 700), color = Color.White,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 1.mpx),
         )
     }
 }
