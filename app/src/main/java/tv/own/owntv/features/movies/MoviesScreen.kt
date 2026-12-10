@@ -792,7 +792,7 @@ fun MoviesScreen(
             info = movieTitleInfo(m, metaHere, metadataMode.tmdbWins || m.id in overridden),
             favorite = m.id in favIds,
             resumeMs = { vm.savedPositionMs(m) },
-            onPlay = { pos -> titleMovie = null; vm.play(m, pos); goFullscreen() },
+            onPlay = { pos -> titleMovie = null; vm.play(m, pos); goFullscreen(m) },
             loadVersions = { vm.versionsOf(m) },
             onPlayVersion = { v -> titleMovie = null; playMovieNow(v) },
             onToggleFavorite = { vm.toggleFavorite(m) },
