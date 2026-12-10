@@ -1,24 +1,17 @@
-run=48614579721 sha=5ff179d81db615df720c0fb51414dab7c97f3c4b
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:345:23 'when' expression must be exhaustive. Add an 'else' branch.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:345:29 Unresolved reference 'tab'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:346:17 Unresolved reference 'DownloadsTab'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:347:17 Unresolved reference 'DownloadsTab'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:348:17 Unresolved reference 'DownloadsTab'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt:795:67 No value passed for parameter 'p1'.
-
-> Task :app:compileStandardReleaseKotlin FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796926735046.json
+run=48615598373 sha=bec7b2faec0fea5bce77b260fbe0df502e8816f8
+> Task :app:verifyI18nLiterals FAILED
+i18n literal inventory failed:
 
 --
 * What went wrong:
-Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: NO_ELSE_IN_WHEN
+Execution failed for task ':app:verifyI18nLiterals' (registered in build file 'app/build.gradle.kts').
+> Hardcoded text check failed — see the report above.
+
 --
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:verifyI18nLiterals' (registered in build file 'app/build.gradle.kts').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 --
-BUILD FAILED in 3m 58s
-112 actionable tasks: 106 executed, 6 from cache
+BUILD FAILED in 5m 2s
+76 actionable tasks: 74 executed, 2 from cache
 Configuration cache entry stored.
