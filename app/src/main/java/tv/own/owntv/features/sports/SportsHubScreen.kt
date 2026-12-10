@@ -571,7 +571,7 @@ internal fun MatchCard(
                 LeagueMark(m, LEAGUE_MARK, Modifier.padding(end = 10.mpx))
                 val day = if (m.isLive) null else dayOf(m.startMs, locale)
                 // glcn: tennis — what the tournament is played on, after its name.
-                val league = listOfNotNull(leagueName(m), m.subtitle?.takeIf { featured && !m.sport.isRace }, day).joinToString(stringResource(R.string.content_epg_bits_separator))
+                val league = listOfNotNull(leagueWithBall(m), m.subtitle?.takeIf { featured && !m.sport.isRace }, day).joinToString(stringResource(R.string.content_epg_bits_separator))
                 Text(league, style = stageText(16.5f, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 val right = when {
                     m.off -> m.statusText

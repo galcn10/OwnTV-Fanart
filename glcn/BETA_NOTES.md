@@ -38,3 +38,5 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🔄 Upstream (ahXN00) merged: Live TV fixes (All channels rule, Multiview tune), Files section with local/WebDAV/Jellyfin, music player, XZ guides, LAN sync with VPN.
 - 📺 "For you": the page now moves only when needed — a row already whole on screen stays still (only the focus moves).
 - 🔲 Sports hub: the wide first card (with the ground photo) now shows its focus ring.
+- ⚽ Sports cards (hub, Home) show the sport's ball or bike before the competition's name.
+- ⬇️ Home "Para ti": ▼ from any top tile (big one, live, next match, new) lands on the first card of the row below.

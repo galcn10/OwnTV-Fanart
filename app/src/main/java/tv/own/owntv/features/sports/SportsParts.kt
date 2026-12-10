@@ -206,3 +206,6 @@ internal fun isToday(ms: Long): Boolean = Instant.ofEpochMilli(ms).atZone(ZoneId
 
 /** Postponed or cancelled: the match will not be played as listed. */
 internal val Match.off: Boolean get() = state == MatchState.POSTPONED || state == MatchState.CANCELLED
+
+/** glcn: the competition's name with its sport's ball or bike before it, so a card says the sport at a glance. */
+internal fun leagueWithBall(m: Match): String = "${sportEmoji(m.sport)} ${leagueName(m)}"
