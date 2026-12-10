@@ -1,17 +1,27 @@
-run=48416209197 sha=c0a08823d211973efebcc8c289cde9ebdd99270f
-> Task :app:lintVitalStandardRelease FAILED
-/home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/res/values-es/strings.xml:248: Error: "sports_tab_broadcasts" is translated here but not found in default locale [ExtraTranslation]
-    <string name="sports_tab_broadcasts">Emisión</string>
+run=48556286266 sha=d74aa5ad1592f09a3b18b745ed0f3ea86c871d8e
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:363:46 Unresolved reference 'VenueBackdrop'.
+
+> Task :app:compileStandardReleaseKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796909226949.json
+
 --
 * What went wrong:
-Execution failed for task ':app:lintVitalStandardRelease' (registered by plugin 'com.android.internal.application').
-> Lint found fatal errors while assembling a release target.
-  
+Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: UNRESOLVED_REFERENCE
 --
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:lintVitalStandardRelease' (registered by plugin 'com.android.internal.application').
+         Unresolved reference 'VenueBackdrop'.
+         Location: /home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:363
+
+--
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 --
-BUILD FAILED in 8m 41s
-124 actionable tasks: 98 executed, 26 from cache
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'VenueBackdrop'.
+	at org.jetbrains.kotlin.gradle.plugin.diagnostics.DefaultCompilerDiagnosticsProblemsReporter.reportCompilerMessage(CompilerDiagnosticsProblemsReporter.kt:63)
+	at org.jetbrains.kotlin.compilerRunner.btapi.ProblemsApiCompilerMessageRenderer.replayTo(ProblemsApiCompilerMessageRenderer.kt:88)
+--
+BUILD FAILED in 4m 50s
+112 actionable tasks: 86 executed, 26 from cache
 Configuration cache entry stored.
