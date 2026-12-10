@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
@@ -177,10 +178,29 @@ internal fun ForYouHome(
     val belowFirst = remember { androidx.compose.ui.focus.FocusRequester() }
     val scope = rememberCoroutineScope()
     var art by remember { mutableStateOf(keep?.backdrop ?: keep?.art) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    // glcn: the page moves only when it has to, as on the good TV apps: a row that is already whole on screen stays
+    // where it is (only the focus moves); one cut off at the foot slides up just enough to show whole; one above the
+    // top, or the first, comes back to the top.
+    suspend fun reveal(index: Int) {
+        val info = list.layoutInfo
+        if (index == 0) {
+            if (list.firstVisibleItemIndex != 0 || list.firstVisibleItemScrollOffset != 0) list.animateScrollToItem(0)
+            return
+        }
+        val item = info.visibleItemsInfo.firstOrNull { it.index == index }
+        if (item == null) { list.animateScrollToItem(index); return }
+        val bottom = info.viewportSize.height - info.beforeContentPadding - with(density) { 40.mpx.toPx() }
+        val end = item.offset + item.size
+        when {
+            item.offset < 0 -> list.animateScrollToItem(index)
+            end > bottom -> list.animateScrollBy((end - bottom).toFloat())
+        }
+    }
     fun focusAt(index: Int, picture: String?) {
         onChildFocused()
         if (picture != null) art = picture
-        scope.launch { list.animateScrollToItem(index) }
+        scope.launch { reveal(index) }
     }
     Box(modifier.fillMaxSize()) {
         TrialBackdrop(art)
