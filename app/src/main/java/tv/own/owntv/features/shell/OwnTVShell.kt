@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -1636,7 +1637,8 @@ fun OwnTVShell(
       }
       // Browse UI — hidden while the player is fullscreen (stays visible behind the docked mini-player).
       if (playerMode != PlayerMode.FULLSCREEN && playerMode != PlayerMode.AUDIO_HUD) {
-        Column(
+        ShellOutline {
+Column(
             modifier = Modifier.fillMaxSize()
                 // One group with a restorer: leaving for the mini player and coming back lands on the
                 // exact control that was focused, without every screen having to remember its own.
@@ -2314,6 +2316,7 @@ fun OwnTVShell(
             )
           }
         }
+}
         // The solid-mode wizard aura is deliberately drawn after the opaque browse surfaces so it
         // remains visible, exactly like the approved concept. It never intercepts input; fullscreen
         // video and glass mode skip it entirely. Global Animations Off also freezes the slow pulse.
@@ -2417,7 +2420,8 @@ fun OwnTVShell(
       }
       if (multiview == null && (playerMode == PlayerMode.FULLSCREEN || playerMode == PlayerMode.MINI)) {
         val isFull = playerMode == PlayerMode.FULLSCREEN
-        Box(
+        ShellOutline {
+Box(
             modifier = (if (isFull || inPip) {
                 Modifier.fillMaxSize().background(Color.Black)
             } else {
@@ -3170,6 +3174,7 @@ fun OwnTVShell(
                 )
             }
         }
+}
       }
 
     // The Settings PIN before a long-press change, when the Settings lock asks for it.
@@ -3344,6 +3349,10 @@ private const val GOAL_TOAST_MS = 8_000L
 private const val EPG_MATCH_TOAST_MS = 6_000L
 
 /** The line under a rail item at Size = Extra wide; real data only, so most items can have none. */
+/** glcn: gives a big part of the shell its own compiled method (the JVM caps a method at 64 KB). */
+@Composable
+private fun BoxScope.ShellOutline(content: @Composable BoxScope.() -> Unit) = content()
+
 @Composable
 private fun railDetail(section: MainSection, d: RailDetails): String? = when (section) {
     MainSection.LIVE_TV -> d.lastChannel?.let { stringResource(R.string.shell_rail_detail_last, it) }
