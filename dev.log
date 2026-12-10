@@ -1,40 +1,17 @@
 run=48632587575 sha=52cbea15dbd852faf85b140edac86c57bc514b17
-* What went wrong:
-Could not determine the dependencies of task ':app:mergeStandardReleaseNativeLibs'.
-> Could not resolve all dependencies for configuration ':app:standardReleaseRuntimeClasspath'.
-   > Could not resolve org.tukaani:xz:1.12.
-     Required by:
-         project ':app' > project ':core-src:core'
---
-         > Could not download org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.4.20.jar (org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:2.4.20)
-            > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/plugin/compose/org.jetbrains.kotlin.plugin.compose.gradle.plugin/2.4.20/org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.4.20.jar'.
-               > Could not HEAD 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/plugin/compose/org.jetbrains.kotlin.plugin.compose.gradle.plugin/2.4.20/org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.4.20.jar'.
-                  > Received status code 429 from server: Too Many Requests
+> Task :app:verifyI18nLiterals FAILED
+i18n literal inventory failed:
 
 --
-org.gradle.api.internal.tasks.TaskDependencyResolveException: Could not determine the dependencies of task ':app:mergeStandardReleaseNativeLibs'.
-	at org.gradle.api.internal.tasks.CachingTaskDependencyResolveContext.getDependencies(CachingTaskDependencyResolveContext.java:70)
-	at org.gradle.execution.plan.TaskDependencyResolver.resolveDependenciesFor(TaskDependencyResolver.java:49)
+* What went wrong:
+Execution failed for task ':app:verifyI18nLiterals' (registered in build file 'app/build.gradle.kts').
+> Hardcoded text check failed — see the report above.
+
 --
-Caused by: org.gradle.api.internal.artifacts.ivyservice.TypedResolveException: Could not resolve all dependencies for configuration ':app:standardReleaseRuntimeClasspath'.
-	at org.gradle.api.internal.artifacts.ResolveExceptionMapper.mapFailure(ResolveExceptionMapper.java:74)
-	at org.gradle.api.internal.artifacts.ResolveExceptionMapper.mapFailures(ResolveExceptionMapper.java:66)
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:verifyI18nLiterals' (registered in build file 'app/build.gradle.kts').
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 --
-Caused by: org.gradle.internal.resolve.ModuleVersionResolveException: Could not resolve org.tukaani:xz:1.12.
-Required by:
-    project ':app' > project ':core-src:core'
---
-Caused by: org.gradle.internal.resolve.ArtifactResolveException: Could not download org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.4.20.jar (org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:2.4.20)
-	at org.gradle.api.internal.artifacts.ivyservice.ivyresolve.ErrorHandlingModuleComponentRepository$ErrorHandlingModuleComponentRepositoryAccess.lambda$resolveArtifact$2(ErrorHandlingModuleComponentRepository.java:191)
-	at org.gradle.api.internal.artifacts.ivyservice.ivyresolve.ErrorHandlingModuleComponentRepository$ErrorHandlingModuleComponentRepositoryAccess.tryResolveAndMaybeDisable(ErrorHandlingModuleComponentRepository.java:261)
---
-Caused by: org.gradle.api.resources.ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/plugin/compose/org.jetbrains.kotlin.plugin.compose.gradle.plugin/2.4.20/org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.4.20.jar'.
-	at org.gradle.internal.resource.ResourceExceptions.failure(ResourceExceptions.java:78)
-	at org.gradle.internal.resource.ResourceExceptions.getFailed(ResourceExceptions.java:57)
---
-Caused by: org.gradle.internal.resource.transport.http.HttpRequestException: Could not HEAD 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/plugin/compose/org.jetbrains.kotlin.plugin.compose.gradle.plugin/2.4.20/org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.4.20.jar'.
-	at org.gradle.internal.resource.transport.http.ApacheCommonsHttpClient.processResponse(ApacheCommonsHttpClient.java:299)
-	at org.gradle.internal.resource.transport.http.ApacheCommonsHttpClient.performHead(ApacheCommonsHttpClient.java:128)
---
-BUILD FAILED in 25s
+BUILD FAILED in 4m 49s
+76 actionable tasks: 74 executed, 2 from cache
 Configuration cache entry stored.
