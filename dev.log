@@ -1,27 +1,17 @@
-run=48556286266 sha=d74aa5ad1592f09a3b18b745ed0f3ea86c871d8e
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:363:46 Unresolved reference 'VenueBackdrop'.
-
-> Task :app:compileStandardReleaseKotlin FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796909226949.json
+run=48612293412 sha=53ae70c9fae0dbbf7fee931cb5e63bacbcc2b6a2
+> Task :core-src:core:verifyI18nLiterals FAILED
+i18n literal inventory failed:
 
 --
 * What went wrong:
-Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_REFERENCE
---
-         Unresolved reference 'VenueBackdrop'.
-         Location: /home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:363
+Execution failed for task ':core-src:core:verifyI18nLiterals' (registered in build file 'core-src/core/build.gradle.kts').
+> Hardcoded text check failed — see the report above.
 
 --
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':core-src:core:verifyI18nLiterals' (registered in build file 'core-src/core/build.gradle.kts').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 --
-Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'VenueBackdrop'.
-	at org.jetbrains.kotlin.gradle.plugin.diagnostics.DefaultCompilerDiagnosticsProblemsReporter.reportCompilerMessage(CompilerDiagnosticsProblemsReporter.kt:63)
-	at org.jetbrains.kotlin.compilerRunner.btapi.ProblemsApiCompilerMessageRenderer.replayTo(ProblemsApiCompilerMessageRenderer.kt:88)
---
-BUILD FAILED in 4m 50s
-112 actionable tasks: 86 executed, 26 from cache
+BUILD FAILED in 34s
+38 actionable tasks: 37 executed, 1 from cache
 Configuration cache entry stored.
