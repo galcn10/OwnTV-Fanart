@@ -1,4 +1,4 @@
-run=48612293412 sha=53ae70c9fae0dbbf7fee931cb5e63bacbcc2b6a2
+run=48612967792 sha=554fb83ffff19eb63d1981826a703442c6399dfd
 > Task :core-src:core:verifyI18nLiterals FAILED
 i18n literal inventory failed:
 
@@ -12,6 +12,6 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':core-sr
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 --
-BUILD FAILED in 34s
-38 actionable tasks: 37 executed, 1 from cache
+BUILD FAILED in 28s
+17 actionable tasks: 17 executed
 Configuration cache entry stored.
