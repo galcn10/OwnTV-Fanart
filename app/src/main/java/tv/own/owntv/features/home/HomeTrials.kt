@@ -282,6 +282,9 @@ internal fun ForYouHome(
                     // Each row holds its focused card still at its start and slides the others under it, as the rest
                     // of the app's rows do; ▲▼ come back to the card last focused in it.
                     val rowState = rememberLazyListState()
+                    // A new first card (the channel just watched, the title just continued) brings the row back to its
+                    // start: left to itself the list keeps the old card in place and the new one sits off to the left.
+                    LaunchedEffect(t.items.firstOrNull()?.key) { rowState.scrollToItem(0) }
                     Column(Modifier.offset(x = (-FY_RING).mpx), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
                         Text(t.row.displayTitle(), style = stageText(20, 800), color = StageColors.Text, maxLines = 1, modifier = Modifier.padding(start = FY_RING.mpx, bottom = 6.mpx))
                         LazyRow(

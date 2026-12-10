@@ -31,3 +31,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - ⭐ "For you": the next-match tile prefers a match of your followed teams (within a day of the soonest) over any other.
 - 🎞️ The channel strip over the picture (▼ while watching) now keeps the focus at the left and the cards pass under it, as Home's rows do.
 - 🟩 Line-ups pitch is wider than tall so both pitches fit whole on the match page (keeper to attack).
+- ⏮️ "For you": a row whose first card changes (the channel just watched) returns to its start, so the new one is in view.
