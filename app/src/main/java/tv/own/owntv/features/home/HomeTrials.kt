@@ -41,6 +41,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.onFocusChanged
@@ -177,6 +178,21 @@ internal fun ForYouHome(
     // ▼ from the large tile goes to the first card of the row below, not to whichever card lies under the tile's middle.
     val belowFirst = remember { androidx.compose.ui.focus.FocusRequester() }
     val scope = rememberCoroutineScope()
+    // The first row's own state, so ▼ can bring it back to its start (a row moved to the far right has no first card to land on).
+    val firstRowState = rememberLazyListState()
+    val downFirst = Modifier.onPreviewKeyEvent { e ->
+        if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.key == androidx.compose.ui.input.key.Key.DirectionDown) {
+            scope.launch {
+                if (firstRowState.firstVisibleItemIndex != 0 || firstRowState.firstVisibleItemScrollOffset != 0) {
+                    firstRowState.scrollToItem(0)
+                    androidx.compose.runtime.withFrameNanos { }
+                    androidx.compose.runtime.withFrameNanos { }
+                }
+                runCatching { belowFirst.requestFocus() }
+            }
+            true
+        } else false
+    }
     var art by remember { mutableStateOf(keep?.backdrop ?: keep?.art) }
     val density = androidx.compose.ui.platform.LocalDensity.current
     // glcn: the page moves only when it has to, as on the good TV apps: a row that is already whole on screen stays
@@ -217,7 +233,7 @@ internal fun ForYouHome(
                     Row(Modifier.fillMaxWidth().height(FY_MOSAIC_H.mpx), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
                         // Keep watching, large: two columns by two rows.
                         Tile(
-                            keep?.onClick ?: {}, Modifier.weight(2f).fillMaxHeight().then(toMenu).focusProperties { down = belowFirst }
+                            keep?.onClick ?: {}, Modifier.weight(2f).fillMaxHeight().then(toMenu).then(downFirst)
                                 .onFocusChanged { if (it.hasFocus) focusAt(0, keep?.backdrop ?: keep?.art) },
                             picture = keep?.backdrop ?: keep?.art,
                         ) {
@@ -229,10 +245,10 @@ internal fun ForYouHome(
                                 keep?.progress?.takeIf { it > 0f }?.let { StageProgress(it.coerceIn(0f, 1f), Modifier.width(320.mpx)) }
                             }
                         }
-                        Column(Modifier.weight(2f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(18.mpx)) {
-                            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
+                            Row(Modifier.weight(2f).fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
+                                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(18.mpx)) {
                                 // The channel on air.
-                                Tile(live?.onClick ?: {}, Modifier.weight(1f).fillMaxHeight().then(toMenu).focusProperties { if (fresh == null) down = belowFirst }.onFocusChanged { if (it.hasFocus) focusAt(0, live?.art) }, picture = live?.art) {
+                                Tile(live?.onClick ?: {}, Modifier.weight(1f).fillMaxWidth().then(toMenu).then(if (fresh == null) downFirst else Modifier).onFocusChanged { if (it.hasFocus) focusAt(0, live?.art) }, picture = live?.art) {
                                     // No picture for the programme: a dark card with the channel's logo, so the words read.
                                     if (live?.art == null) {
                                         Box(Modifier.fillMaxSize().background(Color(0xFF161B22)))
@@ -249,39 +265,36 @@ internal fun ForYouHome(
                                         live?.line?.let { Text(it, style = stageText(14, 600), color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                     }
                                 }
-                                // The match: the score between its two sides.
-                                Tile(match?.let { m -> { onOpenMatch(m) } } ?: {}, onLongClick = match?.let { m -> holdMatch?.let { h -> { h(m) } } }, modifier = Modifier.weight(1f).fillMaxHeight().then(toMenu).onFocusChanged { if (it.hasFocus) focusAt(0, null) }, picture = null) {
-                                    if (match != null) Column(Modifier.fillMaxSize().padding(16.mpx), verticalArrangement = Arrangement.SpaceBetween) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            tv.own.owntv.features.sports.LeagueLead(match, 22)
-                                            Text(if (isNext) stringResource(R.string.glcn_home_foryou_next_match).uppercase() else tv.own.owntv.features.sports.leagueName(match), style = stageText(14, 700), color = if (isNext) stageAccent.ink else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        }
-                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                            tv.own.owntv.features.sports.Crest(match.home?.team, 54)
-                                            val mid = if (match.isLive || match.state == MatchState.POST)
-                                                tv.own.owntv.features.sports.scoreText(match.sport, match.home?.score) + " – " + tv.own.owntv.features.sports.scoreText(match.sport, match.away?.score)
-                                            else tv.own.owntv.features.sports.timeText(match.startMs)
-                                            Text(mid, style = stageText(30, 800), color = StageColors.Text, maxLines = 1)
-                                            tv.own.owntv.features.sports.Crest(match.away?.team, 54)
-                                        }
-                                        if (match.isLive) tv.own.owntv.features.sports.LiveMark(tv.own.owntv.features.sports.clockText(match), 14f)
-                                        else Text((if (isNext) nextDay + " · " else "") + match.home?.team?.shortName.orEmpty() + " · " + match.away?.team?.shortName.orEmpty(), style = stageText(14, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    } else Text(stringResource(R.string.glcn_home_foryou_no_match), style = stageText(16, 600), color = StageColors.Muted, modifier = Modifier.align(Alignment.Center))
-                                }
-                            }
-                            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
+                                    if (fresh != null) {
                                 // What is new in the playlists.
-                                Tile(fresh?.onClick ?: {}, Modifier.weight(1f).fillMaxHeight().focusProperties { canFocus = fresh != null; down = belowFirst }.onFocusChanged { if (it.hasFocus) focusAt(0, fresh?.backdrop ?: fresh?.art) }, picture = fresh?.backdrop ?: fresh?.art) {
+                                Tile(fresh?.onClick ?: {}, Modifier.weight(1f).fillMaxWidth().then(downFirst).onFocusChanged { if (it.hasFocus) focusAt(0, fresh?.backdrop ?: fresh?.art) }, picture = fresh?.backdrop ?: fresh?.art) {
                                     if (fresh != null) Column(Modifier.align(Alignment.BottomStart).padding(16.mpx)) {
                                         Text(stringResource(if (pickTab != null) R.string.glcn_home_foryou_pick else R.string.glcn_home_foryou_new).uppercase(), style = stageText(13, 800), color = Color.White, maxLines = 1)
                                         Text(fresh?.title.orEmpty(), style = stageText(18, 800), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         fresh?.line?.let { Text(it, style = stageText(14, 600), color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                     }
                                 }
+                                    }
+                                }
+                                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(18.mpx)) {
+                                // The match: the score between its two sides.
+                                Tile(match?.let { m -> { onOpenMatch(m) } } ?: {}, onLongClick = match?.let { m -> holdMatch?.let { h -> { h(m) } } }, modifier = Modifier.weight(1f).fillMaxWidth().then(toMenu).onFocusChanged { if (it.hasFocus) focusAt(0, null) }, picture = null) {
+                                    if (match != null) Box(Modifier.fillMaxSize()) {
+                                        // As the cards of "Deportes en directo": the ground, the state, the crests and score; the sides and the competition under them.
+                                        ForYouMatchFace(match)
+                                        Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 16.mpx, vertical = 12.mpx)) {
+                                            Text(match.home?.team?.shortName.orEmpty() + " – " + match.away?.team?.shortName.orEmpty(), style = stageText(17, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                tv.own.owntv.features.sports.LeagueLead(match, 22)
+                                                Text(if (isNext) stringResource(R.string.glcn_home_foryou_next_match).uppercase() + " · " + nextDay else tv.own.owntv.features.sports.leagueName(match), style = stageText(14, 700), color = if (isNext) stageAccent.ink else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            }
+                                        }
+                                    } else Text(stringResource(R.string.glcn_home_foryou_no_match), style = stageText(16, 600), color = StageColors.Muted, modifier = Modifier.align(Alignment.Center))
+                                }
                                 // Tonight: each line is its own stop. OK on one already on air goes to its channel; on a later one it
                                 // sets (or clears) its reminder, as the classic Tonight row does.
                                 Column(
-                                    Modifier.weight(1f).fillMaxHeight().background(StageColors.Ink.copy(alpha = 0.06f), RoundedCornerShape(22.mpx)).padding(horizontal = 8.mpx, vertical = 10.mpx),
+                                    Modifier.weight(1f).fillMaxWidth().background(StageColors.Ink.copy(alpha = 0.06f), RoundedCornerShape(22.mpx)).padding(horizontal = 8.mpx, vertical = 10.mpx),
                                     verticalArrangement = Arrangement.spacedBy(1.mpx),
                                 ) {
                                     Text(stringResource(R.string.glcn_home_foryou_tonight).uppercase(), style = stageText(13, 800), color = StageColors.Muted, maxLines = 1, modifier = Modifier.padding(start = 10.mpx, bottom = 3.mpx))
@@ -293,7 +306,7 @@ internal fun ForYouHome(
                                                 else onToggleReminder(t)
                                             },
                                             radius = 12.mpx, focusStyle = StageFocus.FX,
-                                            modifier = Modifier.fillMaxWidth().height(34.mpx).then(if (t === tonight.last()) Modifier.focusProperties { down = belowFirst } else Modifier).onFocusChanged { if (it.hasFocus) focusAt(0, t.programme.imageUrl) },
+                                            modifier = Modifier.fillMaxWidth().height(34.mpx).then(if (t === tonight.last()) downFirst else Modifier).onFocusChanged { if (it.hasFocus) focusAt(0, t.programme.imageUrl) },
                                         ) { _ ->
                                             Row(Modifier.padding(horizontal = 10.mpx), horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically) {
                                                 Text(
@@ -307,6 +320,7 @@ internal fun ForYouHome(
                                         }
                                     }
                                 }
+                                }
                             }
                         }
                     }
@@ -314,7 +328,8 @@ internal fun ForYouHome(
                 itemsIndexed(rows, key = { _, t -> "r" + t.row.name }) { i, t ->
                     // Each row holds its focused card still at its start and slides the others under it, as the rest
                     // of the app's rows do; ▲▼ come back to the card last focused in it.
-                    val rowState = rememberLazyListState()
+                    val ownRowState = rememberLazyListState()
+                    val rowState = if (i == 0) firstRowState else ownRowState
                     // A new first card (the channel just watched, the title just continued) brings the row back to its
                     // start: left to itself the list keeps the old card in place and the new one sits off to the left.
                     LaunchedEffect(t.items.firstOrNull()?.key) { rowState.scrollToItem(0) }

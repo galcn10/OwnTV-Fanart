@@ -43,3 +43,5 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🎨 Sports cards: sport ball only where there is no competition logo; shorter LIVE label on small cards; darker top and bottom over the ground photo; venue without country; "Sport on your channels now" uses the sport icon.
 - 📋 Match page: the minute-by-minute and stats rows are now D-pad stops, so ▼ scrolls the whole list.
 - 🏆 Home: sports cards show the competition logo (the ball only where there is none); the wide Sports card keeps its rounded corners.
+- 🧩 Home "Para ti": the match tile shows the ground, crests, score, sides and competition logo; with nothing new, the live tile fills the column (no empty tile); ▼ always lands on the first card of the row below, even after the row was moved.
+- 🏷️ Quality badges (4K, Dolby Vision, 5.1…) are smaller and tidier next to their text and on posters.
