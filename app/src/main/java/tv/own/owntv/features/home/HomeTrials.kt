@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -114,9 +115,15 @@ internal fun ForYouHome(
     entry: FocusRequester,
     contentStart: Dp,
     modifier: Modifier = Modifier,
+    /** Hold OK on a match: follow its sides or ask to be reminded, as in the Sports hub. */
+    sportsVm: tv.own.owntv.features.sports.SportsViewModel? = null,
     /** The menu's selected entry: ▲ from the top tiles goes there, not to the controls that sit above the right side. */
     menuFocus: FocusRequester? = null,
 ) {
+    var menuFor by remember { mutableStateOf<Match?>(null) }
+    var menuChannels by remember { mutableStateOf<List<tv.own.owntv.core.sports.WatchOption>>(emptyList()) }
+    androidx.compose.runtime.LaunchedEffect(menuFor) { menuChannels = menuFor?.let { sportsVm?.channelsFound(it) }.orEmpty() }
+    val holdMatch: ((Match) -> Unit)? = if (sportsVm != null) { m -> menuFor = m } else null
     val toMenu = if (menuFocus != null) Modifier.focusProperties { up = menuFocus } else Modifier
     val context = LocalContext.current
     val timeFmt = remember { android.text.format.DateFormat.getTimeFormat(context) }
@@ -223,7 +230,7 @@ internal fun ForYouHome(
                                     }
                                 }
                                 // The match: the score between its two sides.
-                                Tile(match?.let { m -> { onOpenMatch(m) } } ?: {}, Modifier.weight(1f).fillMaxHeight().then(toMenu).onFocusChanged { if (it.hasFocus) focusAt(0, null) }, picture = null) {
+                                Tile(match?.let { m -> { onOpenMatch(m) } } ?: {}, onLongClick = match?.let { m -> holdMatch?.let { h -> { h(m) } } }, modifier = Modifier.weight(1f).fillMaxHeight().then(toMenu).onFocusChanged { if (it.hasFocus) focusAt(0, null) }, picture = null) {
                                     if (match != null) Column(Modifier.fillMaxSize().padding(16.mpx), verticalArrangement = Arrangement.SpaceBetween) {
                                         Text(if (isNext) stringResource(R.string.glcn_home_foryou_next_match).uppercase() else tv.own.owntv.features.sports.leagueName(match), style = stageText(14, 700), color = if (isNext) stageAccent.ink else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -298,7 +305,7 @@ internal fun ForYouHome(
                         ) {
                             itemsIndexed(t.items, key = { _, x -> x.key }) { j, x ->
                                 StageStill(
-                                    title = x.title, line = x.line, onClick = x.onClick, width = FY_CARD_W.mpx, height = FY_CARD_H.mpx,
+                                    title = x.title, line = x.line, onClick = x.onClick, onLongClick = x.match?.let { m -> holdMatch?.let { h -> { h(m) } } }, width = FY_CARD_W.mpx, height = FY_CARD_H.mpx,
                                     titleSize = 17, lineSize = 14, progress = x.progress, lift = false,
                                     modifier = (if (i == 0 && j == 0) Modifier.focusRequester(belowFirst) else Modifier).onFocusChanged {
                                         if (it.hasFocus) {
@@ -329,13 +336,20 @@ internal fun ForYouHome(
             }
         }
     }
+    if (sportsVm != null) menuFor?.let { m ->
+        val cfg by sportsVm.sportsConfig.collectAsStateWithLifecycle()
+        tv.own.owntv.features.sports.FollowRemindMenu(
+            match = m, config = cfg, channels = menuChannels, now = System.currentTimeMillis(),
+            onFollow = { sportsVm.toggleTeam(it) }, onRemind = { sportsVm.remind(m, menuChannels) }, onDismiss = { menuFor = null },
+        )
+    }
 }
 
 /** One tile of the mosaic: its picture under a dark foot so the words on it read, or a plain tint. */
 @Composable
-private fun Tile(onClick: () -> Unit, modifier: Modifier, picture: String?, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
+private fun Tile(onClick: () -> Unit, modifier: Modifier, picture: String?, onLongClick: (() -> Unit)? = null, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
     StageSurface(
-        onClick = onClick, radius = 22.mpx, focusStyle = StageFocus.FX, modifier = modifier,
+        onClick = onClick, onLongClick = onLongClick, radius = 22.mpx, focusStyle = StageFocus.FX, modifier = modifier,
         idle = Modifier.background(StageColors.Ink.copy(alpha = 0.06f), RoundedCornerShape(22.mpx)),
         contentAlignment = Alignment.TopStart,
     ) { focused ->

@@ -33,3 +33,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🟩 Line-ups pitch is wider than tall so both pitches fit whole on the match page (keeper to attack).
 - ⏮️ "For you": a row whose first card changes (the channel just watched) returns to its start, so the new one is in view.
 - ⬇️ "For you": ▼ from the large tile goes to the first card of the row below.
+- 🔔 "For you": hold OK on the Next match tile and the sports cards opens the follow / remind menu.
