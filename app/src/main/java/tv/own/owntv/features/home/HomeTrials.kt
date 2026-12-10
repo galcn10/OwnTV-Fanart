@@ -103,6 +103,9 @@ internal fun ForYouHome(
     matches: List<Match>,
     /** The soonest match still to come, shown when none is live or about to start. */
     nextMatch: Match?,
+    /** Tonight's reminders already set, and the toggle: OK on a programme that has not started sets or clears one. */
+    reminders: List<tv.own.owntv.core.database.entity.ReminderEntity>,
+    onToggleReminder: (tv.own.owntv.core.home.TonightItem) -> Unit,
     onPlayChannel: (channelId: Long, zapChannels: List<ChannelEntity>) -> Unit,
     onOpenMatch: (Match) -> Unit,
     onChildFocused: () -> Unit,
@@ -144,7 +147,8 @@ internal fun ForYouHome(
     val keepTitle = keep?.title?.trim()?.lowercase()
     fun fits(i: LumenItem) = (i.backdrop ?: i.art) != null && i.title.trim().lowercase() != keepTitle
     val freshTab = tabs.firstOrNull { (it.row == HomeRow.RECENT_MOVIES || it.row == HomeRow.RECENT_SERIES) && it.items.any(::fits) }
-    val pickTab = if (freshTab != null) null else tabs.firstOrNull { t -> t !== keepTab && t.row == HomeRow.TRENDING && t.items.any(::fits) }
+    val pickRows = setOf(HomeRow.TRENDING, HomeRow.TRENDING_MOVIES, HomeRow.TRENDING_SERIES, HomeRow.FEATURED, HomeRow.TRAKT_WATCHLIST, HomeRow.FAVORITE_MOVIES, HomeRow.FAVORITE_SERIES)
+    val pickTab = if (freshTab != null) null else tabs.firstOrNull { t -> t !== keepTab && t.row in pickRows && t.items.any(::fits) }
     val shownTab = freshTab ?: pickTab
     val fresh = shownTab?.items?.firstOrNull(::fits)
     // Under the mosaic: every row, less the card it already shows large (it would only repeat).
@@ -234,19 +238,35 @@ internal fun ForYouHome(
                             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
                                 // What is new in the playlists.
                                 Tile(fresh?.onClick ?: {}, Modifier.weight(1f).fillMaxHeight().onFocusChanged { if (it.hasFocus) focusAt(0, fresh?.backdrop ?: fresh?.art) }, picture = fresh?.backdrop ?: fresh?.art) {
-                                    Column(Modifier.align(Alignment.BottomStart).padding(16.mpx)) {
+                                    if (fresh != null) Column(Modifier.align(Alignment.BottomStart).padding(16.mpx)) {
                                         Text(stringResource(if (pickTab != null) R.string.glcn_home_foryou_pick else R.string.glcn_home_foryou_new).uppercase(), style = stageText(13, 800), color = Color.White, maxLines = 1)
                                         Text(fresh?.title.orEmpty(), style = stageText(18, 800), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         fresh?.line?.let { Text(it, style = stageText(14, 600), color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                     }
                                 }
-                                // Tonight: three programmes.
-                                Tile({ tonight.firstOrNull()?.let { t -> onPlayChannel(t.channel.id, tonight.map { it.channel }) } }, Modifier.weight(1f).fillMaxHeight().onFocusChanged { if (it.hasFocus) focusAt(0, tonight.firstOrNull()?.programme?.imageUrl) }, picture = null) {
-                                    Column(Modifier.fillMaxSize().padding(16.mpx), verticalArrangement = Arrangement.spacedBy(5.mpx)) {
-                                        Text(stringResource(R.string.glcn_home_foryou_tonight).uppercase(), style = stageText(13, 800), color = StageColors.Muted, maxLines = 1)
-                                        tonight.forEach { t ->
-                                            Row(horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
-                                                Text(timeFmt.format(java.util.Date(t.programme.startMs)), style = stageText(15, 800), color = stageAccent.ink, maxLines = 1)
+                                // Tonight: each line is its own stop. OK on one already on air goes to its channel; on a later one it
+                                // sets (or clears) its reminder, as the classic Tonight row does.
+                                Column(
+                                    Modifier.weight(1f).fillMaxHeight().background(StageColors.Ink.copy(alpha = 0.06f), RoundedCornerShape(22.mpx)).padding(horizontal = 8.mpx, vertical = 10.mpx),
+                                    verticalArrangement = Arrangement.spacedBy(1.mpx),
+                                ) {
+                                    Text(stringResource(R.string.glcn_home_foryou_tonight).uppercase(), style = stageText(13, 800), color = StageColors.Muted, maxLines = 1, modifier = Modifier.padding(start = 10.mpx, bottom = 3.mpx))
+                                    tonight.forEach { t ->
+                                        val set = reminders.any { it.channelId == t.channel.id && it.startMs == t.programme.startMs }
+                                        StageSurface(
+                                            onClick = {
+                                                if (t.programme.startMs <= System.currentTimeMillis()) onPlayChannel(t.channel.id, tonight.map { it.channel })
+                                                else onToggleReminder(t)
+                                            },
+                                            radius = 12.mpx, focusStyle = StageFocus.FX,
+                                            modifier = Modifier.fillMaxWidth().height(34.mpx).onFocusChanged { if (it.hasFocus) focusAt(0, t.programme.imageUrl) },
+                                        ) { _ ->
+                                            Row(Modifier.padding(horizontal = 10.mpx), horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically) {
+                                                Text(
+                                                    timeFmt.format(java.util.Date(t.programme.startMs)), style = stageText(15, 800),
+                                                    color = if (set) stageAccent.onAccent else stageAccent.ink, maxLines = 1,
+                                                    modifier = if (set) Modifier.background(stageAccent.accent, RoundedCornerShape(6.mpx)).padding(horizontal = 6.mpx) else Modifier,
+                                                )
                                                 Text(t.programme.title, style = stageText(15, 600), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                                                 Text(tv.own.owntv.core.live.ProviderTags.parse(t.channel.name).name, style = stageText(13, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 120.mpx))
                                             }
@@ -281,6 +301,7 @@ internal fun ForYouHome(
                                     },
                                 ) {
                                     val pic = x.backdrop ?: x.art
+                                    if (x.match != null) { ForYouMatchFace(x.match); return@StageStill }
                                     // A match has no picture: its two crests (or its competition's mark) stand for it, as in the Dock.
                                     if (pic == null && x.crests != null) Row(
                                         Modifier.fillMaxSize().background(stageAccent.accent.copy(alpha = 0.14f)),
@@ -328,3 +349,37 @@ private const val FY_RING = 12
 private const val FY_MOSAIC_H = 480
 private const val FY_CARD_W = 330
 private const val FY_CARD_H = 186
+
+/**
+ * glcn: a match card of the "For you" Home: the ground's photo when there is one (else a tint), the state in a corner
+ * — red with the minute while live, the kick-off (with its day when it is not today) before — and the two crests,
+ * with the score between them once it has started.
+ */
+@Composable
+private fun ForYouMatchFace(m: Match) {
+    val photo = tv.own.owntv.glcn.venuePhoto(m)
+    val timeFmt = tv.own.owntv.ui.format.rememberSystemTimeFormatter()
+    Box(Modifier.fillMaxSize()) {
+        if (photo != null) tv.own.owntv.glcn.VenueBackdrop(photo, 18.mpx, creditSize = 9f)
+        else Box(Modifier.fillMaxSize().background(stageAccent.accent.copy(alpha = 0.14f)))
+        Box(Modifier.align(Alignment.TopStart).padding(10.mpx)) {
+            if (m.isLive) tv.own.owntv.features.sports.LiveMark(tv.own.owntv.features.sports.clockText(m), 13f)
+            else {
+                val sameDay = java.time.LocalDate.now() == java.time.Instant.ofEpochMilli(m.startMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                val label = (if (sameDay) "" else java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault()).format(java.util.Date(m.startMs)) + " ") + timeFmt(m.startMs)
+                Text(label, style = stageText(13, 800), color = Color.White, maxLines = 1,
+                    modifier = Modifier.background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(8.mpx)).padding(horizontal = 8.mpx, vertical = 2.mpx))
+            }
+        }
+        Row(Modifier.fillMaxSize().padding(top = 18.mpx), horizontalArrangement = Arrangement.spacedBy(14.mpx, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            if (m.competitors.size >= 2) {
+                tv.own.owntv.features.sports.Crest(m.home?.team, 62)
+                if (m.isLive || m.state == MatchState.POST) Text(
+                    tv.own.owntv.features.sports.scoreText(m.sport, m.home?.score) + " – " + tv.own.owntv.features.sports.scoreText(m.sport, m.away?.score),
+                    style = stageText(26, 800), color = StageColors.Text, maxLines = 1,
+                )
+                tv.own.owntv.features.sports.Crest(m.away?.team, 62)
+            } else tv.own.owntv.features.sports.LeagueMark(m, 72)
+        }
+    }
+}
