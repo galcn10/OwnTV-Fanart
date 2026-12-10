@@ -42,6 +42,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.onFocusChanged
@@ -322,7 +324,6 @@ internal fun ForYouHome(
                                 }
                                 }
                             }
-                        }
                     }
                 }
                 itemsIndexed(rows, key = { _, t -> "r" + t.row.name }) { i, t ->
