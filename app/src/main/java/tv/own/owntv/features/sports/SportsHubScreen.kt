@@ -550,6 +550,8 @@ internal fun MatchCard(
         val photo = if (featured) tv.own.owntv.glcn.venuePhoto(m) else null
         if (photo != null) Box(Modifier.fillMaxSize()) {
             VenueBackdrop(photo, r, creditSize = 11f)
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                0f to Color.Black.copy(alpha = 0.45f), 0.3f to Color.Transparent, 0.65f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
             // The focus wash sits under the photo, so the focused card showed nothing: the ring goes over it.
             if (focused) Box(Modifier.fillMaxSize().border(5.mpx, stageAccent.accent, RoundedCornerShape(r)))
         }
@@ -584,7 +586,7 @@ internal fun MatchCard(
                 val soon = m.state == MatchState.PRE && !m.off && left in 1..COUNTDOWN_MINUTES
                 // glcn: a Davis Cup tie says which rubber is on court (Singles 1, Doubles…) where a match has its minute.
                 val davisNow = davisOnCourt(m)
-                if (m.isLive) LiveMark(stringResource(R.string.player_live) + stringResource(R.string.content_epg_bits_separator) + (davisNow?.subtitle ?: clockText(m)), 17f)
+                if (m.isLive) LiveMark((if (featured) stringResource(R.string.player_live) + stringResource(R.string.content_epg_bits_separator) else "") + (davisNow?.subtitle ?: clockText(m)), 17f)
                 else if (soon) {
                     val inText = if (left < 60) stringResource(R.string.glcn_sports_in_minutes, left.toInt()) else stringResource(R.string.glcn_sports_in_hours, (left / 60).toInt(), (left % 60).toInt())
                     Text(inText + stringResource(R.string.content_epg_bits_separator) + right, style = stageText(17, 800), maxLines = 1, overflow = TextOverflow.Ellipsis, color = tv.own.owntv.ui.theme.stageAccent.ink)
@@ -677,7 +679,7 @@ private fun CardFooter(venue: String?, reminded: Boolean, followed: Boolean, cha
         if (surface != null) SurfaceTag(surface)
         // glcn: where to watch it, when that is known, says more than the stadium.
         if (channel != null) tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.LIVE_TV, StageColors.Body, Modifier.size(18.mpx))
-        Text(channel ?: venue.orEmpty(), style = stageText(16, if (channel != null) 700 else 500), color = if (channel != null) StageColors.Body else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(channel ?: venue?.split(", ")?.let { if (it.size >= 3) it.dropLast(1).joinToString(", ") else venue }.orEmpty(), style = stageText(16, if (channel != null) 700 else 500), color = if (channel != null) StageColors.Body else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (reminded) StageTag(stringResource(R.string.sports_reminder_set))
         else if (followed) tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.STAR, Color(0xFFE7C56A), Modifier.size(20.mpx))
     }
@@ -696,7 +698,7 @@ private fun OnChannelsRow(item: GuideSportItem, now: Long, modifier: Modifier, o
         ) {}
         Column(Modifier.weight(1f)) {
             val sep = stringResource(R.string.content_epg_bits_separator)
-            Text(guideSportLabel(item.sport) + sep + item.title, style = stageText(20, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(guideSportEmoji(item.sport) + " " + item.title, style = stageText(20, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 ch.name + sep + stringResource(R.string.content_epg_time_range, timeText(item.startMs), timeText(item.stopMs)),
                 style = stageText(18, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,

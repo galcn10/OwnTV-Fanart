@@ -252,7 +252,7 @@ internal fun ForYouHome(
                                 // The match: the score between its two sides.
                                 Tile(match?.let { m -> { onOpenMatch(m) } } ?: {}, onLongClick = match?.let { m -> holdMatch?.let { h -> { h(m) } } }, modifier = Modifier.weight(1f).fillMaxHeight().then(toMenu).onFocusChanged { if (it.hasFocus) focusAt(0, null) }, picture = null) {
                                     if (match != null) Column(Modifier.fillMaxSize().padding(16.mpx), verticalArrangement = Arrangement.SpaceBetween) {
-                                        Text(if (isNext) stringResource(R.string.glcn_home_foryou_next_match).uppercase() else tv.own.owntv.features.sports.leagueWithBall(match), style = stageText(14, 700), color = if (isNext) stageAccent.ink else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(if (isNext) stringResource(R.string.glcn_home_foryou_next_match).uppercase() else tv.own.owntv.features.sports.leagueWithEmoji(match), style = stageText(14, 700), color = if (isNext) stageAccent.ink else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                             tv.own.owntv.features.sports.Crest(match.home?.team, 54)
                                             val mid = if (match.isLive || match.state == MatchState.POST)

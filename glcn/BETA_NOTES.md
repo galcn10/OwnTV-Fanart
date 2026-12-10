@@ -40,3 +40,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🔲 Sports hub: the wide first card (with the ground photo) now shows its focus ring.
 - ⚽ Sports cards (hub, Home) show the sport's ball or bike before the competition's name.
 - ⬇️ Home "Para ti": ▼ from any top tile (big one, live, next match, new) lands on the first card of the row below.
+- 🎨 Sports cards: sport ball only where there is no competition logo; shorter LIVE label on small cards; darker top and bottom over the ground photo; venue without country; "Sport on your channels now" uses the sport icon.

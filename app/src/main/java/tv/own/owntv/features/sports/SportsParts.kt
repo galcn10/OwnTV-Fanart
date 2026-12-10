@@ -126,7 +126,7 @@ internal fun sportEmoji(sport: Sport): String = when (sport) {
     Sport.HANDBALL -> "🤾"
     Sport.TENNIS -> "🎾"
     Sport.CRICKET -> "🏏"
-    Sport.RACING -> "🏎"
+    Sport.RACING -> "🏁"
     Sport.HOCKEY -> "🏒"
     Sport.FOOTBALL -> "🏈"
     Sport.MMA -> "🥊"
@@ -208,4 +208,31 @@ internal fun isToday(ms: Long): Boolean = Instant.ofEpochMilli(ms).atZone(ZoneId
 internal val Match.off: Boolean get() = state == MatchState.POSTPONED || state == MatchState.CANCELLED
 
 /** glcn: the competition's name with its sport's ball or bike before it, so a card says the sport at a glance. */
-internal fun leagueWithBall(m: Match): String = "${sportEmoji(m.sport)} ${leagueName(m)}"
+@Composable
+internal fun leagueWithBall(m: Match): String = if (leagueMark(m) != null) leagueName(m) else "${sportEmoji(m.sport)} ${leagueName(m)}"
+
+/** glcn: the ball or bike of a guide sport, for the lines of "Sport on your channels now". */
+internal fun guideSportEmoji(sport: GuideSport): String = when (sport) {
+    GuideSport.FOOTBALL -> "⚽"
+    GuideSport.HANDBALL -> "🤾"
+    GuideSport.BASKETBALL -> "🏀"
+    GuideSport.TENNIS -> "🎾"
+    GuideSport.ICE_HOCKEY -> "🏒"
+    GuideSport.MOTORSPORT -> "🏁"
+    GuideSport.DARTS -> "🎯"
+    GuideSport.SNOOKER -> "🎱"
+    GuideSport.CYCLING -> "🚴"
+    GuideSport.CRICKET -> "🏏"
+    GuideSport.COMBAT -> "🥊"
+    GuideSport.AMERICAN_FOOTBALL -> "🏈"
+    GuideSport.BASEBALL -> "⚾"
+    GuideSport.GOLF -> "⛳"
+    GuideSport.RUGBY -> "🏉"
+    GuideSport.VOLLEYBALL -> "🏐"
+    GuideSport.ATHLETICS -> "🏃"
+    GuideSport.WINTER -> "⛷"
+    GuideSport.OTHER -> "🏅"
+}
+
+/** glcn: the competition's name with its sport's ball, where no logo is shown (Home's cards). */
+internal fun leagueWithEmoji(m: Match): String = "${sportEmoji(m.sport)} ${leagueName(m)}"

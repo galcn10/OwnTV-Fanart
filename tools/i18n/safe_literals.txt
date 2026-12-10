@@ -1147,12 +1147,13 @@
 1	technical	app/src/main/java/tv/own/owntv/features/sports/LineupPitch.kt	WB
 1	technical	app/src/main/java/tv/own/owntv/features/sports/ProgrammeMatch.kt	${scoreText(m.sport, home.score)} – ${scoreText(m.sport, away.score)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/ProgrammeMatch.kt	– : –
-4	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	\0
+6	empty	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	#
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	${scoreText(m.sport, home.score)} – ${scoreText(m.sport, away.score)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	${sportEmoji(s)} ${sportLabel(s)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	${x.value}$DAVIS_GAMES${y.value}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	+${followedSports.size - SPORT_CHIPS}
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	,
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	-
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	cricket/all
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	done
@@ -1200,24 +1201,28 @@
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	⚽
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	⚽ ${it.players.firstOrNull().orEmpty().substringAfterLast(' ')} ${it.minute}
 2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	${sportEmoji(m.sport)} ${leagueName(m)}
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	${sportEmoji(m.sport)} ${leagueName(m)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	EEE
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	EEEd
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	⚽
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	⚾
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	⛳
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🎱
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🎾
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏀
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏈
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏉
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏎
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏏
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏐
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏒
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🚴
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🤾
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🥊
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	⚽
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	⚾
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	⛳
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	⛷
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🎯
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🎱
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🎾
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏀
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏁
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏃
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏅
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏈
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏉
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏏
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏐
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🏒
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🚴
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🤾
+2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🥊
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🥍
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsPlayerParts.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsPlayerParts.kt	,
