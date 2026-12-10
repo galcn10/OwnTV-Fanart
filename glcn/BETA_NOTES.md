@@ -32,3 +32,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🎞️ The channel strip over the picture (▼ while watching) now keeps the focus at the left and the cards pass under it, as Home's rows do.
 - 🟩 Line-ups pitch is wider than tall so both pitches fit whole on the match page (keeper to attack).
 - ⏮️ "For you": a row whose first card changes (the channel just watched) returns to its start, so the new one is in view.
+- ⬇️ "For you": ▼ from the large tile goes to the first card of the row below.

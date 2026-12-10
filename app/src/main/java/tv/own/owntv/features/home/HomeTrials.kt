@@ -166,6 +166,8 @@ internal fun ForYouHome(
         }
     }
     val list = rememberLazyListState()
+    // ▼ from the large tile goes to the first card of the row below, not to whichever card lies under the tile's middle.
+    val belowFirst = remember { androidx.compose.ui.focus.FocusRequester() }
     val scope = rememberCoroutineScope()
     var art by remember { mutableStateOf(keep?.backdrop ?: keep?.art) }
     fun focusAt(index: Int, picture: String?) {
@@ -188,7 +190,7 @@ internal fun ForYouHome(
                     Row(Modifier.fillMaxWidth().height(FY_MOSAIC_H.mpx), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
                         // Keep watching, large: two columns by two rows.
                         Tile(
-                            keep?.onClick ?: {}, Modifier.weight(2f).fillMaxHeight().then(toMenu)
+                            keep?.onClick ?: {}, Modifier.weight(2f).fillMaxHeight().then(toMenu).focusProperties { down = belowFirst }
                                 .onFocusChanged { if (it.hasFocus) focusAt(0, keep?.backdrop ?: keep?.art) },
                             picture = keep?.backdrop ?: keep?.art,
                         ) {
@@ -298,7 +300,7 @@ internal fun ForYouHome(
                                 StageStill(
                                     title = x.title, line = x.line, onClick = x.onClick, width = FY_CARD_W.mpx, height = FY_CARD_H.mpx,
                                     titleSize = 17, lineSize = 14, progress = x.progress, lift = false,
-                                    modifier = Modifier.onFocusChanged {
+                                    modifier = (if (i == 0 && j == 0) Modifier.focusRequester(belowFirst) else Modifier).onFocusChanged {
                                         if (it.hasFocus) {
                                             focusAt(i + 1, x.backdrop ?: x.art)
                                             scope.launch { if (tv.own.owntv.glcn.LowRam.on) rowState.scrollToItem(j) else rowState.animateScrollToItem(j) }
