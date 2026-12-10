@@ -52,6 +52,7 @@ import tv.own.owntv.ui.theme.stageText
  * one playing first. OK tunes and closes; ▲ from the cards reaches the groups; Back closes.
  */
 @Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun TvStrip(
     load: suspend () -> List<LiveViewModel.StripGroup>,
     loadNow: suspend (ChannelEntity) -> Pair<EpgProgrammeEntity?, EpgProgrammeEntity?>,
@@ -104,11 +105,14 @@ fun TvStrip(
                     val start = remember(g) { g.channels.indexOfFirst { it.id == currentId }.coerceAtLeast(0) }
                     val rowState = rememberLazyListState(initialFirstVisibleItemIndex = start)
                     androidx.compose.runtime.key(g) {
-                        LazyRow(
+                        // glcn: the focus stays at the left and the cards pass under it (as in Home's rows).
+                        val dens = androidx.compose.ui.platform.LocalDensity.current
+                        val pinSpec = remember(dens) { tv.own.owntv.glcn.WholeCardScroll(with(dens) { 8.mpx.toPx() }, with(dens) { 8.mpx.toPx() }, with(dens) { 20.mpx.toPx() }, fixed = true) }
+                        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides pinSpec) { LazyRow(
                             state = rowState,
-                            contentPadding = PaddingValues(horizontal = 64.mpx),
+                            contentPadding = tv.own.owntv.glcn.pinnedRowPadding(PaddingValues(start = 8.mpx, end = 8.mpx, top = 10.mpx, bottom = 10.mpx)),
                             horizontalArrangement = Arrangement.spacedBy(20.mpx),
-                            modifier = Modifier.fillMaxWidth().focusRestorer().focusGroup(),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 56.mpx).focusRestorer().focusGroup(),
                         ) {
                             itemsIndexed(g.channels, key = { _, c -> c.id }) { i, ch ->
                                 val now by produceState<EpgProgrammeEntity?>(null, ch.id) { value = runCatching { loadNow(ch).first }.getOrNull() }
@@ -121,7 +125,7 @@ fun TvStrip(
                                     modifier = if (i == start) Modifier.focusRequester(cardFocus) else Modifier,
                                 )
                             }
-                        }
+                        } }
                     }
                 }
                 if (groups?.isEmpty() == true) Text(
