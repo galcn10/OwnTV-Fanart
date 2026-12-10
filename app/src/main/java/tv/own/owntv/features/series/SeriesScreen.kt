@@ -298,7 +298,7 @@ private fun SeriesGrid(
     // un-Favourite while on the Favorites category), it's gone from the paged list, so we re-focus the
     // nearest surviving neighbour by position instead of escaping to the category rail.
     var contextSeriesId by remember { mutableStateOf<Long?>(null) }
-    var contextSeriesIndex by remember { mutableStateOf(-1) }
+    var contextSeriesIndex by remember { mutableIntStateOf(-1) }
     val contextFocus = remember { androidx.compose.ui.focus.FocusRequester() }
 
     val selectedIndex = railItems.indexOfFirst { it.key == selectedKey }.coerceAtLeast(0)
@@ -1767,7 +1767,9 @@ private fun EpisodeView(
     // Global external-player toggle: never mount the fullscreen in-app player (it spins up mpv)
     // when playback is handed to an external app.
     val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
-    val goFullscreen: () -> Unit = { if (!externalPlayerOn) onFullscreen() }
+    val goFullscreen: (EpisodeEntity) -> Unit = {
+        if (!externalPlayerOn || tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(it.streamUrl)) onFullscreen()
+    }
     val scope = rememberCoroutineScope()
     // CH+- key paging for the episodes.
     val settingsVm: tv.own.owntv.features.settings.SettingsViewModel = koinViewModel()
@@ -1781,8 +1783,8 @@ private fun EpisodeView(
             val pos = vm.savedPositionMs(ep)
             when {
                 resumeMode == SettingsRepository.ResumeMode.ASK && pos >= 10_000 -> resumePrompt = ep to pos
-                resumeMode == SettingsRepository.ResumeMode.AUTO && pos > 0 -> { vm.playEpisode(ep, pos); goFullscreen() }
-                else -> { vm.playEpisode(ep, 0); goFullscreen() }
+                resumeMode == SettingsRepository.ResumeMode.AUTO && pos > 0 -> { vm.playEpisode(ep, pos); goFullscreen(ep) }
+                else -> { vm.playEpisode(ep, 0); goFullscreen(ep) }
             }
         }
     }
@@ -2164,9 +2166,11 @@ private fun EpisodeView(
         val watched = ep.id in completedIds
         val actions = buildList {
             add(MenuAction("play_start", stringResource(R.string.content_play_from_start), OwnTVIcon.PLAY, group = VodGroupWatch) {
-                contextEpisode = null; vm.playEpisode(ep, 0); goFullscreen()
+                contextEpisode = null
+                vm.playEpisode(ep, 0)
+                goFullscreen(ep)
             })
-            add(MenuAction("play_external", stringResource(R.string.content_play_external_short), OwnTVIcon.EXTERNAL, group = VodGroupWatch) {
+            if (!tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(ep.streamUrl)) add(MenuAction("play_external", stringResource(R.string.content_play_external_short), OwnTVIcon.EXTERNAL, group = VodGroupWatch) {
                 contextEpisode = null; vm.playEpisodeExternal(ep)
             })
             add(MenuAction("download", stringResource(R.string.content_download), OwnTVIcon.DOWNLOADS, group = VodGroupLibrary) {
@@ -2369,8 +2373,8 @@ private fun EpisodeView(
     resumePrompt?.let { (ep, pos) ->
         ResumeDialog(
             positionMs = pos,
-            onResume = { resumePrompt = null; vm.playEpisode(ep, pos); goFullscreen() },
-            onStartOver = { resumePrompt = null; vm.playEpisode(ep, 0); goFullscreen() },
+            onResume = { resumePrompt = null; vm.playEpisode(ep, pos); goFullscreen(ep) },
+            onStartOver = { resumePrompt = null; vm.playEpisode(ep, 0); goFullscreen(ep) },
             onDismiss = { resumePrompt = null },
         )
     }

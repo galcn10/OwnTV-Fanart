@@ -9,7 +9,17 @@
 
 ## v5.2.3 — unreleased
 
+**Database v58**
+
 ### ✨ New features
+- **🎵 Music player with lyrics, album covers, shuffle and repeat**
+- **Local file resume, folder search and file deletion**
+- **📁 Files section for local video and audio, including USB storage**
+- **Grid and List views in Files**, with thumbnails and details for the selected file
+- **Connect to Jellyfin and browse its movie and series libraries**
+- **Jellyfin movie and episode playback with synced resume and watched status**
+- **Jellyfin music, server lyrics, and intro and credits markers**
+- **Local or WebDAV server destinations for movie and episode downloads**
 - **⏭️ Skip intro, recap, end credits and preview, from TheIntroDB**
 - **🎬 Next-episode countdown starts with the end credits**
 - **🔑 Settings › Content & metadata › TheIntroDB, with an optional API key**
@@ -81,6 +91,14 @@
 - **🔐 Pause and rewind works on AES-128 encrypted HLS channels**
 - **📺 Continue chip and "Last channel" no longer show a channel from a deleted playlist**
 - **🏷️ Player: the info line at the top stays on one line (no more "STERE/O")**
+- **📺 "All channels" stays in Live TV while the playlist has channels with no category (#404)**
+- **📺 With "All channels" hidden, switching playlist no longer opens a category of the previous one**
+- **📅 Guides packed as .xz load (#409)**
+- **🔁 LAN auto-sync works while a VPN is on (#408)** (community PR ahXN00/OwnTV_Core#105 by @Nyx787)
+- **🧩 Multiview no longer keeps the full-screen channel playing hidden behind the grid**
+- **⏪ Timeshift: leaving a channel frees the provider's connection at once**
+- **📡 Stalker: a channel the portal gives no link for moves to the next engine**
+- **🧊 A live channel that freezes after playing on ExoPlayer is tried once on mpv**
 
 ## v5.2.2 — 2026-11-09
 

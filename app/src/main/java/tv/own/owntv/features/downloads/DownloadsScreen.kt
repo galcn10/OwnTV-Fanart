@@ -31,6 +31,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -211,7 +213,7 @@ fun DownloadsScreen(
 
     // A deleted row takes its focus with it: move to the row that now sits in its place.
     var actedId by remember { mutableStateOf<Long?>(null) }
-    var actedIndex by remember { mutableStateOf(-1) }
+    var actedIndex by remember { mutableIntStateOf(-1) }
     LaunchedEffect(listIds) {
         val id = actedId ?: return@LaunchedEffect
         if (id in listIds) return@LaunchedEffect
@@ -229,7 +231,7 @@ fun DownloadsScreen(
     // then falls to the tabs. Put it back on that row — only when focus left the list at that very moment.
     var lastFocusedId by remember { mutableStateOf<Long?>(null) }
     var listFocused by remember { mutableStateOf(false) }
-    var listFocusLostAt by remember { mutableStateOf(0L) }
+    var listFocusLostAt by remember { mutableLongStateOf(0L) }
     val focusedGroup = lastFocusedId?.let { id ->
         if (id < DOWNLOAD_KEYS) recordings.firstOrNull { it.id == id }?.status
         else downloads.firstOrNull { dk(it.id) == id }?.let { it.status == DownloadStatus.COMPLETED }
@@ -253,6 +255,7 @@ fun DownloadsScreen(
     }
 
     var showFolderPicker by remember { mutableStateOf(false) }
+    val destination = org.koin.compose.koinInject<tv.own.owntv.core.download.DownloadDestination>()
     val watchChoice by vm.downloadWatchChoice.collectAsStateWithLifecycle()
     val missing by vm.missingFiles.collectAsStateWithLifecycle()
 
@@ -330,7 +333,29 @@ fun DownloadsScreen(
             StageTool(boxed = true,
                 text = stringResource(R.string.settings_download_folder), icon = OwnTVIcon.FOLDER,
                 onClick = { showFolderPicker = true },
-                modifier = Modifier.focusRequester(folderFocus),
+                modifier = Modifier.padding(bottom = 4.mpx).focusRequester(folderFocus),
+            )
+            StageTool(text = stringResource(R.string.download_servers), icon = OwnTVIcon.NETWORK,
+                onClick = destination::manage, modifier = Modifier.padding(bottom = 4.mpx))
+        }
+
+        // Where this tab's files go: the folder in use plus core's fixed subfolder, right under
+        // the Download folder tool that changes it, in the free band above the Recordings card.
+        storage?.let { info ->
+            val sub = when (tab) {
+                DownloadsTab.MOVIES -> MediaFolders.MOVIES
+                DownloadsTab.SERIES -> MediaFolders.SERIES
+                DownloadsTab.RECORDINGS -> MediaFolders.TV
+            }
+            val root = remember(downloadRoot, info.usingFallback) {
+                downloadRoot.takeUnless { info.usingFallback }?.let(StorageAccess::folderLabel)
+                    ?: StorageAccess.defaultRoot(context).absolutePath
+            }
+            Text(
+                root.trimEnd('/') + "/" + sub,
+                style = stageText(16, 500), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                modifier = Modifier.padding(start = fx(1100), top = 178.mpx + warnShift).width(fx(1856) - fx(1100) - 14.mpx),
             )
         }
 
@@ -481,7 +506,8 @@ private fun DownloadItem(
     gone: Boolean = false,
 ) {
     val delete = StageAction(stringResource(R.string.common_delete), OwnTVIcon.TRASH) { onDelete(d) }
-    val actions = if (gone && d.status == DownloadStatus.COMPLETED) listOf(delete) else when (d.status) {
+    val server = tv.own.owntv.core.download.isServerDownload(d.filePath)
+    val actions = if ((gone || server) && d.status == DownloadStatus.COMPLETED) listOf(delete) else when (d.status) {
         DownloadStatus.COMPLETED -> listOf(StageAction(stringResource(R.string.content_downloads_external), OwnTVIcon.EXTERNAL) { wentExternal(); vm.playExternal(d) }, delete)
         DownloadStatus.FAILED -> listOf(StageAction(stringResource(R.string.common_retry), OwnTVIcon.REFRESH) { vm.retry(d) }, delete)
         DownloadStatus.PAUSED -> listOf(StageAction(stringResource(R.string.common_resume), OwnTVIcon.PLAY) { vm.resume(d) }, delete)
@@ -495,7 +521,10 @@ private fun DownloadItem(
         focus = focus,
         actions = actions,
         // OK plays a finished download; on any other row it steps to the row's first action.
-        onClick = if (d.status == DownloadStatus.COMPLETED && !gone) ({ vm.play(d); if (!externalPlayerOn) onFullscreen() else wentExternal() }) else null,
+        onClick = if (d.status == DownloadStatus.COMPLETED && !gone && !server) ({
+            vm.play(d)
+            if (!externalPlayerOn || tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(d.streamUrl)) onFullscreen() else wentExternal()
+        }) else null,
         art = {
             if (!info?.artUrl.isNullOrBlank() || !d.posterUrl.isNullOrBlank()) {
                 AsyncImage(model = info?.artUrl ?: d.posterUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -531,7 +560,9 @@ private fun DownloadStatusText(d: DownloadEntity, live: DownloadActivityTracker.
     // Why it failed, waits or was paused: core's wording, the same on the phone.
     val reason = tv.own.owntv.core.download.DownloadReasons.displayTextOf(d, androidx.compose.ui.platform.LocalResources.current)
     when (d.status) {
-        DownloadStatus.COMPLETED -> StageReady()
+        DownloadStatus.COMPLETED -> if (tv.own.owntv.core.download.isServerDownload(d.filePath)) {
+            StatusLine(stringResource(R.string.settings_metadata_server_label), StageColors.Text)
+        } else StageReady()
         DownloadStatus.FAILED -> StatusLine(
             listOfNotNull(stringResource(R.string.content_downloads_failed_group), reason).joinToString(sep), FailColor,
         )

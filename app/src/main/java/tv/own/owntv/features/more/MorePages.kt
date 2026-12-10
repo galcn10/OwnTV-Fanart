@@ -955,6 +955,9 @@ internal fun AboutPage(vm: MoreCountsViewModel, entry: FocusRequester, onOpenLan
         Text(stringResource(R.string.glcn_wall_credit), style = stageText(14, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 10.mpx))
         // glcn: Trakt's required notice (production access terms).
         Text(stringResource(R.string.glcn_trakt_notice), style = stageText(14, 500), color = StageColors.Dim, modifier = Modifier.padding(top = 4.mpx))
+        // Upstream's credits for the audio service and the contributors.
+        Text(stringResource(R.string.audio_service_credits), style = stageText(14, 500), color = StageColors.Dim, modifier = Modifier.padding(top = 4.mpx))
+        Text(stringResource(R.string.settings_contributions), style = stageText(14, 500), color = StageColors.Dim, modifier = Modifier.padding(top = 4.mpx).widthIn(max = 1100.mpx))
     }
     if (showUpdate) {
         UpdateDialog(onDismiss = { showUpdate = false }, checkOnOpen = true)
