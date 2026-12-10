@@ -37,3 +37,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - ↔️ TV strip (▼ while watching): the focused card now stays at the left and the cards slide under it.
 - 🔄 Upstream (ahXN00) merged: Live TV fixes (All channels rule, Multiview tune), Files section with local/WebDAV/Jellyfin, music player, XZ guides, LAN sync with VPN.
 - 📺 "For you": the page now moves only when needed — a row already whole on screen stays still (only the focus moves).
+- 🔲 Sports hub: the wide first card (with the ground photo) now shows its focus ring.
