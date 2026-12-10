@@ -1,19 +1,24 @@
-run=48613360174 sha=8d76d2a20cc1bd719759ded8137ddc7f1489311b
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:1670:9 No value passed for parameter 'localFile'.
+run=48614579721 sha=5ff179d81db615df720c0fb51414dab7c97f3c4b
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:345:23 'when' expression must be exhaustive. Add an 'else' branch.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:345:29 Unresolved reference 'tab'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:346:17 Unresolved reference 'DownloadsTab'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:347:17 Unresolved reference 'DownloadsTab'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:348:17 Unresolved reference 'DownloadsTab'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt:795:67 No value passed for parameter 'p1'.
 
-> Task :core-src:player-core:compileReleaseKotlin FAILED
-> Task :core-src:core:lintVitalAnalyzeRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796926368452.json
+> Task :app:compileStandardReleaseKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796926735046.json
+
 --
 * What went wrong:
-Execution failed for task ':core-src:player-core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
+Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: NO_VALUE_FOR_PARAMETER
+   > Kotlin compiler: NO_ELSE_IN_WHEN
 --
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':core-src:player-core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 --
-BUILD FAILED in 4m 37s
-96 actionable tasks: 90 executed, 6 from cache
+BUILD FAILED in 3m 58s
+112 actionable tasks: 106 executed, 6 from cache
 Configuration cache entry stored.
