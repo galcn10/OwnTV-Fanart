@@ -168,6 +168,7 @@
     <string name="glcn_rail_label">Label</string>
     <string name="glcn_broadcasts_rights_title">Where to watch in %1$s</string>
     <string name="glcn_broadcasts_free">Free-to-air</string>
+    <string name="glcn_broadcasts_yours">Your list: %1$s</string>
     <string name="glcn_broadcasts_rights_line">%1$s: %2$s</string>
     <string name="glcn_region_south_america">South America</string>
     <string name="glcn_region_central_america">Central America and the Caribbean</string>

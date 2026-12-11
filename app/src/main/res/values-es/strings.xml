@@ -170,6 +170,7 @@
     <string name="glcn_rail_label">Etiqueta</string>
     <string name="glcn_broadcasts_rights_title">Dónde verlo en %1$s</string>
     <string name="glcn_broadcasts_free">En abierto</string>
+    <string name="glcn_broadcasts_yours">En tu lista: %1$s</string>
     <string name="glcn_broadcasts_rights_line">%1$s: %2$s</string>
     <string name="glcn_region_south_america">Sudamérica</string>
     <string name="glcn_region_central_america">Centroamérica y el Caribe</string>

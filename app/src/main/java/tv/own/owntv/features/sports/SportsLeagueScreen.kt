@@ -110,16 +110,16 @@ fun SportsLeagueScreen(vm: SportsViewModel, onOpenMatch: (Match) -> Unit, onBack
             val players = state.ranking?.groups?.singleOrNull()?.takeIf { it.kind == tv.own.owntv.core.sports.model.RankingKind.PLAYERS }
             if (tab == LeagueTab.TABLE && players != null && state.table == null) {
                 // glcn: a tennis tour — the whole ranking, a row each, with photos (lazily: 150 rows).
-                LazyColumn(Modifier.width(960.mpx).fillMaxSize().readByKeys(tableScroll), state = tableScroll, contentPadding = PaddingValues(top = 9.mpx, bottom = 60.mpx)) {
+                LazyColumn(Modifier.width(960.mpx).fillMaxSize().readByKeys(tableScroll), state = tableScroll, contentPadding = PaddingValues(start = 16.mpx, end = 16.mpx, top = 14.mpx, bottom = 28.mpx)) {
                     players.title?.let { t -> item { Text(t, style = stageText(19, 800), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(12.mpx)) } }
                     items(players.rows, key = { it.team.id }) { r -> PlayerRankLine(r) }
                 }
             } else if (tab == LeagueTab.TABLE && state.ranking != null && state.table == null) {
-                LazyColumn(Modifier.width(960.mpx).fillMaxSize().readByKeys(tableScroll), state = tableScroll, contentPadding = PaddingValues(bottom = 60.mpx)) {
+                LazyColumn(Modifier.width(960.mpx).fillMaxSize().readByKeys(tableScroll), state = tableScroll, contentPadding = PaddingValues(start = 16.mpx, end = 16.mpx, top = 14.mpx, bottom = 28.mpx)) {
                     item { RankingColumns(state.ranking) }
                 }
             } else if (tab == LeagueTab.TABLE) {
-                LazyColumn(Modifier.width(960.mpx).fillMaxSize().readByKeys(tableScroll), state = tableScroll, contentPadding = PaddingValues(bottom = 60.mpx)) {
+                LazyColumn(Modifier.width(960.mpx).fillMaxSize().readByKeys(tableScroll), state = tableScroll, contentPadding = PaddingValues(start = 16.mpx, end = 16.mpx, top = 14.mpx, bottom = 28.mpx)) {
                     item { StandingsHeader() }
                     state.table?.groups?.forEach { g ->
                         if ((state.table.groups.size) > 1) item { Text(g.name, style = stageText(19, 800), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(12.mpx)) }

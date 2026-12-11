@@ -417,6 +417,16 @@ class SportsViewModel(
         return config.orderSports(SportsCatalog.sports.filter { s -> keys.any { SportsCatalog.league(it)?.sport == s } })
     }
 
+    /** glcn: bumped when [prefetchChannels] has read the guide, so the cards re-read what was found. */
+    val channelsTick = MutableStateFlow(0)
+
+    /** glcn: the guide's channels for the cards the hub shows (one guide read per kick-off, cached by the reader). */
+    suspend fun prefetchChannels(matches: List<Match>) {
+        val c = config.first()
+        runCatching { watchReader.watchFor(matches.filter { !it.sport.isRace }.take(PREFETCH_MAX)) { SportsMemory.rememberedFor(c, it) } }
+        channelsTick.value = channelsTick.value + 1
+    }
+
     /** [match]'s channels if Find channels already ran for it (the hub's Remind me needs one); never searches. */
     suspend fun channelsFound(match: Match): List<WatchOption> {
         val c = config.first()
@@ -426,6 +436,7 @@ class SportsViewModel(
 
     companion object {
         private const val HOME_ROW_DELAY_MS = 3_000L
+        private const val PREFETCH_MAX = 14
 
         fun reminderKey(startMs: Long, title: String) = "$startMs|$title"
     }

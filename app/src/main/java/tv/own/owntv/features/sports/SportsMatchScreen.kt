@@ -189,7 +189,8 @@ fun SportsMatchScreen(
                 }
             LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(bottom = 84.mpx).focusGroup(), contentPadding = PaddingValues(bottom = 24.mpx)) {
                 item {
-                    ScoreHeader(m, state.summary, hidden = state.config.spoilerFree && !revealed, onReveal = { revealed = true })
+                    ScoreHeader(m, state.summary, hidden = state.config.spoilerFree && !revealed, onReveal = { revealed = true },
+                        yours = (state.search as? ChannelSearch.Found)?.options.orEmpty().map { it.channel.name }.distinct().take(2))
                 }
                 // glcn: a Davis Cup tie under way: the rubber on court, its players and sets, under the tie's score.
                 if (m.leagueSlug == tv.own.owntv.core.sports.BasketDataSource.DAVIS && m.isLive && !(state.config.spoilerFree && !revealed)) {
@@ -519,7 +520,7 @@ internal fun languageName(code: String): String {
  * under it. Spoiler-free: the score is a dash until OK on the header.
  */
 @Composable
-private fun ScoreHeader(m: Match, summary: MatchSummary?, hidden: Boolean, onReveal: () -> Unit) {
+private fun ScoreHeader(m: Match, summary: MatchSummary?, hidden: Boolean, onReveal: () -> Unit, yours: List<String> = emptyList()) {
     val r = 24.mpx
     StageSurface(
         onClick = onReveal,
@@ -584,6 +585,8 @@ private fun ScoreHeader(m: Match, summary: MatchSummary?, hidden: Boolean, onRev
             matchRights(m)?.takeIf { it.second.pay.isNotEmpty() }?.let { (country, rights) ->
                 Text(stringResource(R.string.glcn_broadcasts_rights_line, country, rights.pay.joinToString(" · ")), style = stageText(16, 700), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 6.mpx))
             }
+            // glcn: the channel(s) of the user's own lists that carry it, best first.
+            if (yours.isNotEmpty()) Text(stringResource(R.string.glcn_broadcasts_yours, yours.joinToString(stringResource(R.string.content_epg_bits_separator))), style = stageText(16, 800), color = stageAccent.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.mpx))
             // glcn: tennis — the court's surface.
             if (m.sport == tv.own.owntv.core.sports.model.Sport.TENNIS) tv.own.owntv.glcn.TennisSurface.of(m.leagueName)?.let { sf ->
                 Box(Modifier.fillMaxWidth().padding(top = 12.mpx), contentAlignment = Alignment.Center) { SurfaceTag(sf) }

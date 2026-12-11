@@ -22,18 +22,18 @@ import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
 /** The number columns of a league table: P W D L GD Pts, each 51 wide. */
-private val NumberColumn = 51.mpx
+private val NumberColumn = 60.mpx
 
 /** `# Team P W D L GD Pts`, 16.5 px dim. */
 @Composable
 internal fun StandingsHeader() {
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.mpx, vertical = 6.mpx), verticalAlignment = Alignment.CenterVertically) {
-        Text("#", style = stageText(16.5f, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(42.mpx))
-        Text(stringResource(R.string.sports_table_team), style = stageText(16.5f, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text("#", style = stageText(17.5f, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(48.mpx))
+        Text(stringResource(R.string.sports_table_team), style = stageText(17.5f, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         listOf(
             R.string.sports_table_played, R.string.sports_table_won, R.string.sports_table_drawn,
             R.string.sports_table_lost, R.string.sports_table_difference, R.string.sports_table_points,
-        ).forEach { Text(stringResource(it), style = stageText(16.5f, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.width(NumberColumn)) }
+        ).forEach { Text(stringResource(it), style = stageText(17.5f, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.width(NumberColumn)) }
     }
 }
 
@@ -43,16 +43,16 @@ internal fun StandingsLine(row: StandingsRow, highlight: Boolean) {
     Row(
         Modifier.fillMaxWidth()
             .then(if (highlight) Modifier.background(stageAccent.accent.copy(alpha = 0.14f), RoundedCornerShape(10.mpx)) else Modifier)
-            .padding(horizontal = 12.mpx, vertical = 7.mpx),
+            .padding(horizontal = 12.mpx, vertical = 9.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(row.rank.toString(), style = stageText(19, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(42.mpx))
+        Text(row.rank.toString(), style = stageText(21, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(48.mpx))
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
-            Crest(row.team, 30)
-            Text(row.team.shortName, style = stageText(19, if (highlight) 800 else 600), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Crest(row.team, 34)
+            Text(row.team.shortName, style = stageText(21, if (highlight) 800 else 600), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         listOf(row.played.toString(), row.won.toString(), row.drawn.toString(), row.lost.toString(), row.difference, row.points.toString()).forEachIndexed { i, v ->
-            Text(v, style = stageText(19, if (i == 5) 800 else 500), color = if (i == 5) StageColors.Text else StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.width(NumberColumn))
+            Text(v, style = stageText(21, if (i == 5) 800 else 500), color = if (i == 5) StageColors.Text else StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.width(NumberColumn))
         }
     }
 }

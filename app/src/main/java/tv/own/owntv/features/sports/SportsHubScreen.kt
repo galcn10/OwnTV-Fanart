@@ -172,6 +172,8 @@ fun SportsHubScreen(
         .sortedWith(compareBy<Match>({ config.rankOf(it.sport, it.feed).first }, { config.rankOf(it.sport, it.feed).second }, { !it.isMine() }, { it.startMs }))
     val soon = state.board.matches.filter { it.state == MatchState.PRE && it.startMs > now && it.passes() }
         .sortedWith(compareBy<Match>({ config.rankOf(it.sport, it.feed).first }, { config.rankOf(it.sport, it.feed).second }, { it.startMs })).take(12)
+    // glcn: the guide's channel for the cards on show (cached; the cards read it back), so each says where it is on.
+    androidx.compose.runtime.LaunchedEffect(live.map { it.key }, soon.take(14).map { it.key }) { vm.prefetchChannels(live + soon) }
     // glcn: what has finished and is still on the board, the latest first — a day with nothing live is not an empty page.
     val done = state.board.matches.filter { it.state == MatchState.POST && it.passes() }
         .sortedWith(compareBy<Match>({ !it.isMine() }, { -it.startMs })).take(DONE_MAX)
@@ -899,7 +901,8 @@ private const val COUNTDOWN_MINUTES = 180L
 /** glcn: the channel a match was already found on — read from what its page found, never searched for here. */
 @Composable
 internal fun cardChannel(vm: SportsViewModel, m: Match): String? {
-    val name by androidx.compose.runtime.produceState<String?>(null, m.key) {
+    val tick by vm.channelsTick.collectAsStateWithLifecycle()
+    val name by androidx.compose.runtime.produceState<String?>(null, m.key, tick) {
         value = runCatching { vm.channelsFound(m).firstOrNull()?.channel?.name }.getOrNull()
     }
     return name
