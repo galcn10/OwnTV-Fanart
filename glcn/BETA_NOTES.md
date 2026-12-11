@@ -55,3 +55,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🧾 The playlist pill with several lists chosen now reads "Movistar +1" instead of every name one after another.
 - 🕐 Top right: the date steps aside when the top bar leaves no room for it (after "Last channel"), and the Guide keeps the hour alone.
 - 🏅 Sports: one line drawing per sport in place of the emoji, in the colour of the words beside it, on the cards and on the hub's filter chips.
+- 🚴 Sports drawings for the rest: cycling, baseball, cricket, rugby (also league and Aussie rules), volleyball, snooker and lacrosse, so no sport falls back to the generic one.

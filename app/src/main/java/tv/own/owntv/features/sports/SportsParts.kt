@@ -121,7 +121,7 @@ internal fun sportLabel(sport: Sport): String = stringResource(
 
 /**
  * glcn: the sport's line drawing, from the same Material Symbols set as the category icons - one weight, one
- * colour, so a row of sports reads as one set. A sport with no drawing of its own takes the generic one; the
+ * colour, so a row of sports reads as one set. Every sport has its own; the
  * emoji below are kept for notifications and other places that can only carry text.
  */
 internal fun sportGlyph(sport: Sport): String = when (sport) {
@@ -134,8 +134,13 @@ internal fun sportGlyph(sport: Sport): String = when (sport) {
     Sport.FOOTBALL -> "football"
     Sport.MMA -> "combat"
     Sport.GOLF -> "golf"
-    Sport.CRICKET, Sport.BASEBALL, Sport.RUGBY, Sport.RUGBY_LEAGUE, Sport.AUSSIE_RULES,
-    Sport.VOLLEYBALL, Sport.LACROSSE, Sport.CYCLING, Sport.SNOOKER -> "sports"
+    Sport.CRICKET -> "cricket"
+    Sport.BASEBALL -> "baseball"
+    Sport.RUGBY, Sport.RUGBY_LEAGUE, Sport.AUSSIE_RULES -> "rugby"
+    Sport.VOLLEYBALL -> "volleyball"
+    Sport.LACROSSE -> "lacrosse"
+    Sport.CYCLING -> "cycling"
+    Sport.SNOOKER -> "snooker"
 }
 
 /** The chip emoji per sport. */
