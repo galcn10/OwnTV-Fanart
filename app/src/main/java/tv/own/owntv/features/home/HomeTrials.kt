@@ -135,6 +135,11 @@ internal fun ForYouHome(
     val keepTab = tabs.firstOrNull { it.row == HomeRow.HERO && it.items.isNotEmpty() }
         ?: tabs.firstOrNull { it.row == HomeRow.TRENDING && it.items.isNotEmpty() }
     val keep = keepTab?.items?.firstOrNull()
+    // glcn: a Keep watching card names the very episode left half-watched, so OK carries on with it; the
+    // title's page is one long OK away. Only that row — everywhere else OK still opens the page first.
+    val keepResumes = keepTab?.row == HomeRow.HERO && keep?.onPlay != null
+    val keepClick: () -> Unit = (if (keepResumes) keep?.onPlay else keep?.onClick) ?: {}
+    val keepHold: (() -> Unit)? = if (keepResumes) keep?.onClick else null
     val liveTab = tabs.firstOrNull { (it.row == HomeRow.RECENT_CHANNELS || it.row == HomeRow.FAVORITE_CHANNELS) && it.items.isNotEmpty() }
     val live = liveTab?.items?.firstOrNull()
     // Tonight: one line per programme (the same one on several channels shows once), by start.
@@ -236,9 +241,10 @@ internal fun ForYouHome(
                     Row(Modifier.fillMaxWidth().height(FY_MOSAIC_H.mpx), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
                         // Keep watching, large: two columns by two rows.
                         Tile(
-                            keep?.onClick ?: {}, Modifier.weight(2f).fillMaxHeight().then(toMenu).then(downFirst)
+                            keepClick, Modifier.weight(2f).fillMaxHeight().then(toMenu).then(downFirst)
                                 .onFocusChanged { if (it.hasFocus) focusAt(0, keep?.backdrop ?: keep?.art) },
                             picture = keep?.backdrop ?: keep?.art,
+                            onLongClick = keepHold,
                         ) {
                             Column(Modifier.align(Alignment.BottomStart).padding(26.mpx), verticalArrangement = Arrangement.spacedBy(8.mpx)) {
                                 Text(HomeRow.HERO.displayTitle().uppercase(), style = stageText(15, 800), color = Color.White, maxLines = 1,
@@ -344,8 +350,13 @@ internal fun ForYouHome(
                             contentPadding = PaddingValues(start = FY_RING.mpx, top = FY_RING.mpx, bottom = FY_RING.mpx, end = 1200.mpx),
                         ) {
                             itemsIndexed(t.items, key = { _, x -> x.key }) { j, x ->
+                                // glcn: on Keep watching OK carries on with the episode; a long OK opens its page.
+                                val resumes = t.row == HomeRow.HERO && x.onPlay != null
+                                val cardClick: () -> Unit = (if (resumes) x.onPlay else null) ?: x.onClick
+                                val cardHold: (() -> Unit)? = x.match?.let { m -> holdMatch?.let { h -> { h(m) } } }
+                                    ?: (if (resumes) ({ x.onClick() }) else null)
                                 StageStill(
-                                    title = x.title, line = x.line, onClick = x.onClick, onLongClick = x.match?.let { m -> holdMatch?.let { h -> { h(m) } } }, width = FY_CARD_W.mpx, height = FY_CARD_H.mpx,
+                                    title = x.title, line = x.line, onClick = cardClick, onLongClick = cardHold, width = FY_CARD_W.mpx, height = FY_CARD_H.mpx,
                                     titleSize = 17, lineSize = 14, progress = x.progress, lift = false,
                                     modifier = (if (i == 0 && j == 0) Modifier.focusRequester(belowFirst) else Modifier).onFocusChanged {
                                         if (it.hasFocus) {

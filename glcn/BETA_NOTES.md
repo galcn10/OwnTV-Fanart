@@ -51,3 +51,7 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🎾 WTA Finals 2026 now show Indian Wells and an outdoor hard court (no longer Riyadh, indoor).
 - 📸 Photos for riders (cycling, Dakar, WRC), snooker players and tennis players outside the rankings (Next Gen, qualifying), found on Wikimedia Commons through Wikidata; no photo keeps the initials.
 - 📐 League table: the page now ends above the screen edge, so the focused table frame no longer runs off the bottom. Ranked tennis players with accents or other-language names (Jódar, Shelton) now find their photo; La Rosaleda has its photo.
+- ▶️ Keep watching: OK carries on with the very episode the card names, on Home's large tile and on the row; a long OK still opens the title's page.
+- 🧾 The playlist pill with several lists chosen now reads "Movistar +1" instead of every name one after another.
+- 🕐 Top right: the date steps aside when the top bar leaves no room for it (after "Last channel"), and the Guide keeps the hour alone.
+- 🏅 Sports: one line drawing per sport in place of the emoji, in the colour of the words beside it, on the cards and on the hub's filter chips.

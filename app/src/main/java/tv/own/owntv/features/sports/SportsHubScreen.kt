@@ -215,7 +215,7 @@ fun SportsHubScreen(
                     item { SportsChip(stringResource(R.string.content_epg_all), chips.isEmpty(), Modifier.focusRequester(chipFocus)) { chips = emptySet(); leagues = emptySet() } }
                     item { SportsChip(stringResource(R.string.sports_my_teams), HubChip.MyTeams in chips, icon = OwnTVIcon.STAR) { toggle(HubChip.MyTeams) } }
                     items(shownSports, key = { it.name }) { s ->
-                        SportsChip("${sportEmoji(s)} ${sportLabel(s)}", HubChip.One(s) in chips) { toggle(HubChip.One(s)) }
+                        SportsChip(sportLabel(s), HubChip.One(s) in chips, glyph = sportGlyph(s)) { toggle(HubChip.One(s)) }
                     }
                     if (!showAllSports && followedSports.size > SPORT_CHIPS) {
                         item { SportsChip("+${followedSports.size - SPORT_CHIPS}", false, dim = true) { showAllSports = true } }
@@ -472,6 +472,8 @@ internal fun SportsChip(
     on: Boolean,
     modifier: Modifier = Modifier,
     icon: OwnTVIcon? = null,
+    /** glcn: a line drawing before the text, in the chip's own colour - the sports chips use it. */
+    glyph: String? = null,
     dim: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
@@ -500,6 +502,7 @@ internal fun SportsChip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) tv.own.owntv.ui.components.OwnTVIcon(icon, color, Modifier.size(20.mpx))
+            if (glyph != null) tv.own.owntv.glcn.CategoryIconShape(glyph, color, Modifier.size(22.mpx))
             if (text.isNotEmpty()) Text(text, style = stageText(19.5f, 600), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -574,10 +577,10 @@ internal fun MatchCard(
         Column(Modifier.fillMaxSize().padding(horizontal = 20.mpx, vertical = 16.mpx)) {
             // League line · minute (red while live) or kick-off.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LeagueMark(m, LEAGUE_MARK, Modifier.padding(end = 10.mpx))
+                LeagueLead(m, LEAGUE_MARK)
                 val day = if (m.isLive) null else dayOf(m.startMs, locale)
                 // glcn: tennis — what the tournament is played on, after its name.
-                val league = listOfNotNull(leagueWithBall(m), m.subtitle?.takeIf { featured && !m.sport.isRace }, day).joinToString(stringResource(R.string.content_epg_bits_separator))
+                val league = listOfNotNull(leagueName(m), m.subtitle?.takeIf { featured && !m.sport.isRace }, day).joinToString(stringResource(R.string.content_epg_bits_separator))
                 Text(league, style = stageText(16.5f, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 val right = when {
                     m.off -> m.statusText
@@ -918,7 +921,12 @@ private const val DONE_MAX = 12
 
 /** glcn: what stands before a competition's name on a card: its logo, or its sport's ball where it has none. */
 @Composable
-internal fun LeagueLead(m: Match, size: Int) {
+internal fun LeagueLead(m: Match, size: Int, tint: Color = StageColors.Muted) {
     if (leagueMark(m) != null) LeagueMark(m, size, Modifier.padding(end = 6.mpx))
-    else Text(sportEmoji(m.sport) + " ", style = stageText(size * 0.8f, 400), maxLines = 1)
+    // glcn: one line drawing per sport in place of the emoji - the coloured faces (handball above all) sat oddly
+    // beside the competition logos, which are flat marks; this is the same weight and colour as the words it leads.
+    else tv.own.owntv.glcn.CategoryIconShape(
+        tv.own.owntv.features.sports.sportGlyph(m.sport), tint,
+        Modifier.padding(end = 6.mpx).size((size * 0.86f).mpx),
+    )
 }

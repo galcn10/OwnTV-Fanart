@@ -1037,7 +1037,12 @@ fun OwnTVShell(
     // chosen playlist's name otherwise. With a single playlist there's nothing to switch, so just its name.
     val playlistLabel = when {
         playlists.size <= 1 -> sourceSummary ?: noSourceLabel
-        activePlaylistSet.isNotEmpty() -> playlists.filter { it.id in activePlaylistSet }.joinToString(", ") { it.name }
+        // glcn: several lists chosen - the first one's name and how many more ("Movistar +1"), so the pill stays
+        // short whatever the names are; every name is still in the picker the pill opens.
+        activePlaylistSet.isNotEmpty() -> playlists.filter { it.id in activePlaylistSet }.let { chosen ->
+            val first = chosen.firstOrNull()?.name ?: (sourceSummary ?: noSourceLabel)
+            if (chosen.size > 1) stringResource(R.string.glcn_playlist_more, first, chosen.size - 1) else first
+        }
         activePlaylistId <= 0L -> stringResource(R.string.content_all_playlists)
         else -> playlists.firstOrNull { it.id == activePlaylistId }?.name ?: (sourceSummary ?: noSourceLabel)
     }
@@ -2204,6 +2209,14 @@ Column(
                     with(clusterDensity) { ((pl.left - bar.right) - 28.mpx.toPx()).toDp() }
                 } else null
             }
+            // glcn: the Guide keeps the hour alone - its grid is busy enough without the date and the weather over it.
+            val clusterLiveView by liveVm.liveView.collectAsStateWithLifecycle()
+            val onGuide = selectedSection == MainSection.EPG ||
+                (selectedSection == MainSection.LIVE_TV && clusterLiveView == tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE)
+            // glcn: what the screen leaves to the right of the top bar - the clock judges the date's fit by it.
+            val headerRoom: Float? = topBarBounds
+                ?.takeIf { navStyle == tv.own.owntv.core.settings.SettingsRepository.NavStyle.TOP }
+                ?.let { androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width - it.right }
             if (showRecentDrop) tv.own.owntv.features.shell.components.RecentChannelsDrop(
                 load = { liveVm.historyChannels() },
                 loadNow = { liveVm.nowFull(it) },
@@ -2212,6 +2225,8 @@ Column(
             )
             tv.own.owntv.features.shell.components.StageStatusCluster(
                 continueMaxWidth = continueMax,
+                timeOnly = onGuide,
+                headerRoomPx = headerRoom,
                 // Not on Sports: its header runs to the top right, and in a long language the pill
                 // covered its tabs.
                 continuePill = continueTarget?.takeIf { selectedSection != MainSection.SPORTS }?.let { target ->
