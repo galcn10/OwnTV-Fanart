@@ -49,3 +49,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🕒 Top right: clock, date and weather on one line at the height of the pills, in a see-through glass chip (the picture behind shows), and a weather symbol that reads on the light theme.
 - 🎾 Tennis cards and headers: when there is no photo of the tournament ground, a drawn court in the colour of its surface (hard, clay, grass, indoor) is used instead of a stadium from somewhere else. Next Gen ATP Finals now in Reggio Calabria.
 - 🎾 WTA Finals 2026 now show Indian Wells and an outdoor hard court (no longer Riyadh, indoor).
+- 📸 Photos for riders (cycling, Dakar, WRC), snooker players and tennis players outside the rankings (Next Gen, qualifying), found on Wikimedia Commons through Wikidata; no photo keeps the initials.
