@@ -1,5 +1,6 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.glcn.CourtBackdrop
 import tv.own.owntv.glcn.VenueBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -550,8 +551,9 @@ internal fun MatchCard(
     ) { focused ->
         // glcn: a featured card shows the ground it is played at, when owntv-sports-data has a photo of it.
         val photo = if (featured) tv.own.owntv.glcn.venuePhoto(m) else null
-        if (photo != null) Box(Modifier.fillMaxSize()) {
-            VenueBackdrop(photo, r, creditSize = 11f)
+        val court = if (featured && photo == null) tv.own.owntv.glcn.courtOf(m) else null
+        if (photo != null || court != null) Box(Modifier.fillMaxSize()) {
+            if (photo != null) VenueBackdrop(photo, r, creditSize = 11f) else if (court != null) CourtBackdrop(court, r)
             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(r)).background(androidx.compose.ui.graphics.Brush.verticalGradient(
                 0f to Color.Black.copy(alpha = 0.45f), 0.3f to Color.Transparent, 0.65f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
             // The focus wash sits under the photo, so the focused card showed nothing: the ring goes over it.

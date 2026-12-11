@@ -1,6 +1,7 @@
 package tv.own.owntv.features.sports
 
 import tv.own.owntv.glcn.VenueBackdrop
+import tv.own.owntv.glcn.CourtBackdrop
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import tv.own.owntv.core.sports.model.isRace
@@ -535,9 +536,10 @@ private fun ScoreHeader(m: Match, summary: MatchSummary?, hidden: Boolean, onRev
     ) { _ ->
       // glcn: the stadium, arena or circuit behind the header, when owntv-sports-data has a photo of it.
       val photo = tv.own.owntv.glcn.venuePhoto(m)
+      val court = if (photo == null) tv.own.owntv.glcn.courtOf(m) else null
       Box(Modifier.fillMaxWidth()) {
-        if (photo != null) VenueBackdrop(photo, r)
-        Column(Modifier.fillMaxWidth().padding(horizontal = 33.mpx, vertical = 27.mpx).padding(bottom = if (photo != null) 12.mpx else 0.mpx)) {
+        if (photo != null) VenueBackdrop(photo, r) else if (court != null) CourtBackdrop(court, r)
+        Column(Modifier.fillMaxWidth().padding(horizontal = 33.mpx, vertical = 27.mpx).padding(bottom = if (photo != null || court != null) 12.mpx else 0.mpx)) {
             if (m.sport.isRace) { RaceHeaderContent(m, hidden); return@Column }
             val home = m.home
             val away = m.away

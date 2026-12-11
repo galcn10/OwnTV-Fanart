@@ -64,6 +64,7 @@ import tv.own.owntv.core.model.HomeRow
 import tv.own.owntv.core.sports.model.Match
 import tv.own.owntv.core.sports.model.MatchState
 import tv.own.owntv.glcn.VenueBackdrop
+import tv.own.owntv.glcn.CourtBackdrop
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageProgress
 import tv.own.owntv.ui.stage.StageStill
@@ -420,7 +421,9 @@ private fun ForYouMatchFace(m: Match) {
     val photo = tv.own.owntv.glcn.venuePhoto(m)
     val timeFmt = tv.own.owntv.ui.format.rememberSystemTimeFormatter()
     Box(Modifier.fillMaxSize()) {
+        val court = if (photo == null) tv.own.owntv.glcn.courtOf(m) else null
         if (photo != null) VenueBackdrop(photo, 18.mpx, creditSize = 9f)
+        else if (court != null) CourtBackdrop(court, 18.mpx)
         else Box(Modifier.fillMaxSize().background(stageAccent.accent.copy(alpha = 0.14f)))
         Box(Modifier.align(Alignment.TopStart).padding(10.mpx)) {
             if (m.isLive) tv.own.owntv.features.sports.LiveMark(tv.own.owntv.features.sports.clockText(m), 13f)
