@@ -50,3 +50,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🎾 Tennis cards and headers: when there is no photo of the tournament ground, a drawn court in the colour of its surface (hard, clay, grass, indoor) is used instead of a stadium from somewhere else. Next Gen ATP Finals now in Reggio Calabria.
 - 🎾 WTA Finals 2026 now show Indian Wells and an outdoor hard court (no longer Riyadh, indoor).
 - 📸 Photos for riders (cycling, Dakar, WRC), snooker players and tennis players outside the rankings (Next Gen, qualifying), found on Wikimedia Commons through Wikidata; no photo keeps the initials.
+- 📐 League table: the page now ends above the screen edge, so the focused table frame no longer runs off the bottom. Ranked tennis players with accents or other-language names (Jódar, Shelton) now find their photo; La Rosaleda has its photo.

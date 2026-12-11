@@ -98,7 +98,7 @@ fun SportsLeagueScreen(vm: SportsViewModel, onOpenMatch: (Match) -> Unit, onBack
                 )
             }
         }
-        Row(Modifier.fillMaxSize().padding(top = 21.mpx), horizontalArrangement = Arrangement.spacedBy(42.mpx)) {
+        Row(Modifier.fillMaxSize().padding(top = 21.mpx, bottom = 42.mpx), horizontalArrangement = Arrangement.spacedBy(42.mpx)) {
             val matches = when (tab) {
                 LeagueTab.TABLE -> state.matches
                 // glcn: the season around now (the calendar), not only today's and tomorrow's board.
