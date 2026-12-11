@@ -89,11 +89,11 @@ fun StageStatusCluster(
     Row(
         modifier.padding(end = 64.mpx, top = 34.mpx),
         horizontalArrangement = Arrangement.spacedBy(22.mpx),
-        // The pills' top lines up with the top of the clock's digits, not with the block's middle.
-        verticalAlignment = Alignment.Top,
+        // glcn: one line — the pills and the clock share a middle, and the clock is no taller than they are.
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         // Top, not centred: a taller audio bar (focused / open) must not push the playlist pill down.
-        Row(Modifier.padding(top = 6.mpx), horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.Top) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
             when {
                 audioBar != null -> audioBar()
                 continuePill != null && (continueMaxWidth == null || continueMaxWidth.value >= 150f) -> StagePill(
@@ -177,16 +177,17 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
     val light = LocalStagePalette.current.isLight
     val rim = StageColors.Ink.copy(alpha = 0.07f)
     val shadow = if (light) null else with(LocalDensity.current) { Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 1.mpx.toPx()), 3.mpx.toPx()) }
-    Column(
-        horizontalAlignment = Alignment.End,
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.mpx),
         // Unclipped (the GradientTextures glows clip to the node, which drew a hard box); a few hundred
         // pixels, so a brush is fine here. Drawn as a circle squashed to an oval around the block.
         modifier = Modifier.drawBehind {
             // glcn: one glass chip around the clock, date and weather in both themes — over a bright backdrop the
             // date and weather lines were lost (the soft dark glow was not enough). Drawn outside the block's bounds,
             // so the layout stays exactly the same and nothing beside it moves.
-            val dx = 16.mpx.toPx()
-            val dy = 10.mpx.toPx()
+            val dx = 18.mpx.toPx()
+            val dy = 7.mpx.toPx()
             val cr = androidx.compose.ui.geometry.CornerRadius(18.mpx.toPx())
             val tl = Offset(-dx, -dy)
             val sz = androidx.compose.ui.geometry.Size(size.width + 2 * dx, size.height + 2 * dy)
@@ -201,21 +202,16 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
     ) {
         Text(
             time,
-            style = stageText(40, 700, (-0.5).mpxSp).copy(fontFeatureSettings = "tnum", shadow = shadow, lineHeight = 40.mpxSp),
+            style = stageText(34, 700, (-0.5).mpxSp).copy(fontFeatureSettings = "tnum", shadow = shadow, lineHeight = 36.mpxSp),
             color = timeColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Row(
-            Modifier.padding(top = 6.mpx),
-            horizontalArrangement = Arrangement.spacedBy(10.mpx),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val sub: TextStyle = stageText(17, 500).copy(shadow = shadow)
+        Column(verticalArrangement = Arrangement.spacedBy(1.mpx)) {
+            val sub: TextStyle = stageText(15, 500).copy(shadow = shadow)
             Text(date, style = sub, color = dateColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (weatherInfo != null) {
-                Text("·", style = sub, color = StageColors.Muted.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                WeatherConditionIcon(weatherInfo, Modifier.size(17.mpx))
+            if (weatherInfo != null) Row(horizontalArrangement = Arrangement.spacedBy(6.mpx), verticalAlignment = Alignment.CenterVertically) {
+                WeatherConditionIcon(weatherInfo, Modifier.size(20.mpx))
                 val degrees = if (fahrenheit) (weatherInfo.temperatureC * 9 / 5 + 32).toInt() else weatherInfo.temperatureC.toInt()
                 Text(
                     if (weatherInfo.city.isNotBlank()) {
@@ -236,7 +232,7 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
 /** glcn: how bright the date and weather under the clock are in the dark theme. */
 private const val CLOCK_SUB_ALPHA = 0.88f
 /** glcn: the light theme's chip behind the clock — nearly solid, so a bright picture or a video's own text behind never shows through. */
-private const val CLOCK_CHIP_ALPHA = 0.94f
+private const val CLOCK_CHIP_ALPHA = 0.68f
 
 /** glcn: the dark theme's chip behind the clock, date and weather. */
-private const val CLOCK_DARK_CHIP_ALPHA = 0.55f
+private const val CLOCK_DARK_CHIP_ALPHA = 0.5f

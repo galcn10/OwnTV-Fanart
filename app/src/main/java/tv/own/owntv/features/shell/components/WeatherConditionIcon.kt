@@ -16,9 +16,11 @@ import tv.own.owntv.core.weather.WeatherInfo
 @Composable
 internal fun WeatherConditionIcon(info: WeatherInfo, modifier: Modifier = Modifier) {
     val key = info.symbolKey()
-    val sunC = Color(0xFFFFD166); val moonC = Color(0xFFDDF8FF)
-    val cloudC = Color(0xFFDDEFE9); val rainC = Color(0xFF76A7FF)
-    val snowC = Color(0xFFF0FCFF); val fogC = Color(0xFFDDF8FF)
+    // glcn: on the light theme's pale chip the pale symbols vanished: darker tones there.
+    val light = tv.own.owntv.ui.theme.LocalStagePalette.current.isLight
+    val sunC = Color(0xFFFFD166); val moonC = if (light) Color(0xFF7E92B8) else Color(0xFFDDF8FF)
+    val cloudC = if (light) Color(0xFF9DB3BF) else Color(0xFFDDEFE9); val rainC = Color(0xFF76A7FF)
+    val snowC = if (light) Color(0xFF8FB4C9) else Color(0xFFF0FCFF); val fogC = if (light) Color(0xFF9DB3BF) else Color(0xFFDDF8FF)
     val thunderC = Color(0xFFFFD166)
 
     Canvas(modifier) {

@@ -46,3 +46,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🧩 Home "Para ti": the match tile shows the ground, crests, score, sides and competition logo; with nothing new, the live tile fills the column (no empty tile); ▼ always lands on the first card of the row below, even after the row was moved.
 - 🏷️ Quality badges (4K, Dolby Vision, 5.1…) are smaller and tidier next to their text and on posters.
 - 📺 Sports: each card says the channel from your lists where it is on (guide read once for the cards on show); the match page shows "In your list: …" under the rights line. Standings table: roomier rows, bigger text, inner margins.
+- 🕒 Top right: clock, date and weather on one line at the height of the pills, in a see-through glass chip (the picture behind shows), and a weather symbol that reads on the light theme.
