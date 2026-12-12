@@ -479,6 +479,10 @@ class EpgViewModel(
     suspend fun dayProgrammes(channel: ChannelEntity, dayStart: Long, dayEnd: Long = dayStart + DAY_MS): List<EpgProgrammeEntity> =
         guideReader.row(channel, custom.value, epgOffset.value, dayStart, dayEnd, withText = true)
 
+    /** glcn: whether the stored guide has any programme for [channel] in the span - the day page lists a day ahead only if so. */
+    suspend fun hasProgrammesOn(channel: ChannelEntity, dayStart: Long, dayEnd: Long): Boolean =
+        guideReader.row(channel, custom.value, epgOffset.value, dayStart, dayEnd, withText = false).isNotEmpty()
+
     /** The whole programme — synopsis and details — for the programme block (the grid load drops both). */
     suspend fun programmeFull(programmeId: Long): EpgProgrammeEntity? =
         runCatching { epgDao.programmeById(programmeId) }.getOrNull()

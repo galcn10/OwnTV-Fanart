@@ -103,8 +103,11 @@ internal fun pageActions(time: ProgrammeTime): List<PageAction> = when (time) {
 
 private const val DAY_MS = 24L * 60 * 60 * 1000
 
-/** The guide never runs further ahead than tomorrow on this page. */
-private const val NEWEST_DAY = 1
+/**
+ * glcn: how far ahead the page may look: a week. It used to stop at tomorrow whatever the guide held; now the list
+ * runs as far as this channel's stored guide does (see [EpgViewModel.hasProgrammesOn]), never past this.
+ */
+private const val MAX_AHEAD_DAY = 7
 
 /**
  * The oldest day the page offers, as an offset from today (0 or less). A catch-up channel goes back as far
@@ -121,10 +124,10 @@ internal fun oldestDay(channel: ChannelEntity): Int {
 /** Local midnight of the day [offset] days from [today]; the noon step keeps a 23 or 25 hour day from slipping a date. */
 private fun dayStartAt(today: Long, offset: Int): Long = localMidnight(today + offset * DAY_MS + DAY_MS / 2)
 
-/** The time the page's days cover for [channel]: from the start of its oldest day to the end of tomorrow. */
+/** The time the page's days cover for [channel]: from the start of its oldest day to the end of the last day ahead it may show. */
 internal fun archivePageSpan(channel: ChannelEntity, nowMs: Long): LongRange {
     val today = localMidnight(nowMs)
-    return dayStartAt(today, oldestDay(channel)) until dayStartAt(today, NEWEST_DAY + 1)
+    return dayStartAt(today, oldestDay(channel)) until dayStartAt(today, MAX_AHEAD_DAY + 1)
 }
 
 /** One line of the page's list: a group heading or a programme. */
@@ -162,8 +165,8 @@ internal fun ProgrammeDayPage(
     val oldest = remember(channel.id) { oldestDay(channel) }
     var day by remember {
         mutableIntStateOf(
-            focusStartMs?.let { Math.round((localMidnight(it) - today).toDouble() / DAY_MS).toInt() }?.coerceIn(oldest, NEWEST_DAY)
-                ?: startDay.coerceIn(oldest, NEWEST_DAY),
+            focusStartMs?.let { Math.round((localMidnight(it) - today).toDouble() / DAY_MS).toInt() }?.coerceIn(oldest, MAX_AHEAD_DAY)
+                ?: startDay.coerceIn(oldest, MAX_AHEAD_DAY),
         )
     }
     var wanted by remember { mutableStateOf(focusStartMs) }
@@ -195,7 +198,15 @@ internal fun ProgrammeDayPage(
     var action by remember { mutableIntStateOf(0) }
     // The days panel holds the remote when the page opens on a day rather than on a programme.
     var onDays by remember { mutableStateOf(focusStartMs == null && startDay != 0) }
-    val dayOrder = remember(oldest) { dayPanelOrder(oldest) }
+    // glcn: the last day ahead this channel's guide has programmes for (tomorrow at least, as before). The page opened
+    // on a later day, from a reminder or the Guide, keeps that day in the list even before this is read.
+    val newest by produceState(1, channel.id, archiveRevision) {
+        value = (MAX_AHEAD_DAY downTo 2).firstOrNull { d ->
+            runCatching { vm.hasProgrammesOn(channel, dayStartAt(today, d), dayStartAt(today, d + 1)) }.getOrDefault(false)
+        } ?: 1
+    }
+    val newestShown = maxOf(newest, day)
+    val dayOrder = remember(oldest, newestShown) { dayPanelOrder(oldest, newestShown) }
     LaunchedEffect(loaded) {
         if (loaded == null) return@LaunchedEffect
         index = openingIndex(list, wanted, now); wanted = null; inActions = false
@@ -356,8 +367,8 @@ private fun PageHeader(channel: ChannelEntity) {
     }
 }
 
-/** The panel's days top to bottom, newest first: tomorrow, today, then back to the oldest the archive holds. */
-internal fun dayPanelOrder(oldest: Int): List<Int> = listOf(NEWEST_DAY) + (0 downTo oldest)
+/** The panel's days top to bottom, newest first: the last day ahead, back through tomorrow and today, to the oldest the archive holds. */
+internal fun dayPanelOrder(oldest: Int, newest: Int = 1): List<Int> = (newest.coerceIn(1, MAX_AHEAD_DAY) downTo 1).toList() + (0 downTo oldest)
 
 /** The days of the archive, one per line; the chosen one stays in view and lights up while the panel holds the remote. */
 @Composable
@@ -389,7 +400,7 @@ private fun DayPanel(days: List<Int>, day: Int, today: Long, focused: Boolean, m
                 when (d) {
                     0 -> todayLabel
                     -1 -> yesterdayLabel
-                    NEWEST_DAY -> tomorrowLabel
+                    1 -> tomorrowLabel
                     else -> weekdayDate(dayStartAt(today, d) + DAY_MS / 2)
                 },
                 style = stageText(18, 700), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis,
