@@ -171,7 +171,9 @@ fun DownloadsScreen(
     // glcn: the quick menu (what to show), the order of each group, and list or covers.
     var filter by rememberSaveable { mutableStateOf(DlFilter.ALL) }
     var sort by rememberSaveable { mutableStateOf(DlSort.RECENT) }
-    var grid by rememberSaveable { mutableStateOf(false) }
+    // Covers is the way in; the choice is kept from one visit to the next.
+    val viewPrefs = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("glcn_downloads_view", android.content.Context.MODE_PRIVATE)
+    var grid by rememberSaveable { mutableStateOf(viewPrefs.getBoolean("covers", true)) }
     LaunchedEffect(sort) { ReceiverLibrary.order = sort.ordinal; ReceiverLibrary.resort() }
     fun shows(f: DlFilter) = filter == DlFilter.ALL || filter == f
 
@@ -336,14 +338,16 @@ fun DownloadsScreen(
                     id, m.title,
                     listOfNotNull(m.channel.takeIf { it.isNotBlank() }, pluralStringResource(R.plurals.recording_minutes, minutes, minutes), m.bytes.takeIf { it > 0 }?.let { fileSize(it) })
                         .joinToString(stringResource(R.string.content_epg_bits_separator)),
-                    null, null,
+                    null, null, channel = m.channel,
                     play = { ReceiverLibrary.playUrl(m)?.let { recVm.player.play(it, title = m.title, isLive = false, httpHeaders = ReceiverLibrary.playHeaders()); onFullscreen() } },
                     delete = { confirmDelete = PendingDelete(id, m.title, recording = true) { scope.launch { ReceiverLibrary.delete(m) } } },
                 ))
             }
         }
     }
-    val showGrid = grid && cards.isNotEmpty()
+    // Something still downloading needs its progress and buttons, which only the list has.
+    val busyDownloading = shows(DlFilter.DOWNLOADING) && downloading.isNotEmpty()
+    val showGrid = grid && cards.isNotEmpty() && !busyDownloading
 
     BoxWithConstraints(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
         // Horizontal geometry is a fraction of the 1920 design width, so every zoom reflows.
@@ -424,7 +428,7 @@ fun DownloadsScreen(
         if (allIds.isNotEmpty()) DownloadsTabs(
             counts = counts, filter = filter, onFilter = { filter = it },
             sort = sort, onSort = { sort = sort.next() },
-            grid = grid, onGrid = { grid = !grid },
+            grid = grid, onGrid = { grid = !grid; viewPrefs.edit().putBoolean("covers", grid).apply() },
             modifier = Modifier.padding(start = contentStart + 8.mpx, top = 128.mpx + warnShift),
         )
 

@@ -121,7 +121,9 @@
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	/files/
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	/storage/emulated/0/
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	content://
+2	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	covers
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	d_${it.id}
+1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	glcn_downloads_view
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	hdr_$labelRes
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	jm
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	primary
@@ -1987,7 +1989,6 @@
 2	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverLibrary.kt	·
 10	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	$h:
-1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	${resp.code} en ${System.currentTimeMillis() - t0} ms (${range ?: "sin rango"})
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	127.0.0.1
 2	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	:
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	Accept-Ranges
@@ -2005,23 +2006,13 @@
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	HTTP/1.1 ${r.code} ${r.message.ifBlank { "OK" }}
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	Host: ${url.host}:${url.port} Accept-Encoding: identity Connection: close
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	OK
-1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	OkHttp falló: ${client.lastError}; pruebo directo
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	Range: $range
-1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	cortado tras $sent B: ${e.javaClass.simpleName} ${e.message.orEmpty().take(60)}
-1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	directo cortado: ${e.javaClass.simpleName}
-1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	directo falló: ${e.javaClass.simpleName} ${e.message.orEmpty().take(60)}
-1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	directo: $code (${range ?: "sin rango"})
-1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	directo: fin tras $sent B
-1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	directo: respuesta ilegible (${sb.take(60)})
-1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	error ${e.javaClass.simpleName} ${e.message.orEmpty().take(80)}
 2	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	file
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	http://127.0.0.1${parts[1]}
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	http://127.0.0.1:${port()}/f
-1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	lectura del receptor falló tras $total B: ${e.javaClass.simpleName} ${e.message.orEmpty().take(60)}
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	range:
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	receiver-proxy
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	receiver-proxy-accept
-2	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	sin rango
 4	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverStore.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverStore.kt	:
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverStore.kt	AES/GCM/NoPadding

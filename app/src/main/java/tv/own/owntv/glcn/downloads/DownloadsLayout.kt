@@ -4,6 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import tv.own.owntv.ui.theme.mpxSp
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,6 +58,8 @@ class DlCard(
     val channelLogo: String?,
     val play: (() -> Unit)?,
     val delete: () -> Unit,
+    /** The channel's name, shown on the card when there is no picture and no logo. */
+    val channel: String? = null,
 )
 
 /**
@@ -83,7 +92,7 @@ fun DownloadsTabs(
             icon = OwnTVIcon.SORT, onClick = onSort,
         )
         StageTool(
-            text = stringResource(if (grid) R.string.glcn_dl_view_list else R.string.glcn_dl_view_grid),
+            text = stringResource(if (grid) R.string.glcn_dl_view_grid else R.string.glcn_dl_view_list),
             icon = OwnTVIcon.LIST_GRID, onClick = onGrid,
         )
     }
@@ -154,7 +163,13 @@ fun DownloadsGrid(
                     Box(Modifier.fillMaxSize().background(stageStillBack).padding(18.mpx), contentAlignment = Alignment.Center) {
                         if (!c.channelLogo.isNullOrBlank()) {
                             AsyncImage(model = c.channelLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth())
-                        } else OwnTVIcon(OwnTVIcon.REC, StageColors.Muted, Modifier.size(56.mpx))
+                        } else Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.mpx)) {
+                            OwnTVIcon(OwnTVIcon.REC, StageColors.Muted, Modifier.size(56.mpx))
+                            if (!c.channel.isNullOrBlank()) BasicText(
+                                c.channel, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                style = TextStyle(color = StageColors.Muted, fontSize = 17.mpxSp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center),
+                            )
+                        }
                     }
                 }
             }

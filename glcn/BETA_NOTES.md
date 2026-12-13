@@ -70,3 +70,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 📊 Match stats get more room and thicker bars, and the venue's country is shown in the app's language.
 - 🔧 Playing a recording from the receiver goes through a small local relay inside the app (127.0.0.1), so both players read it the same way the app's own client does.
 - 🔧 The receiver relay falls back to a plain, forgiving read of the receiver's answer when the app's HTTP client refuses it.
+- 🖼️ Downloads opens on covers and remembers your choice; the view button names the view you are in, a receiver recording with no picture shows its channel's name, and the list is used while something is still downloading.
