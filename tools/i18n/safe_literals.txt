@@ -1881,7 +1881,6 @@
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	(
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	-
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	w342
-1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	(en directo)
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	acb
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	alcaraz
@@ -1920,6 +1919,21 @@
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	mundial
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	nadal
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	nba
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	open de
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	premier
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	previo carrera
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	rally
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	roland garros
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	sinner
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	sport
+2	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	sprint
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	supercopa
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	teledeporte
+3	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	tenis
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	us open
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	vamos
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	wimbledon
+2	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	wta
 1	technical	app/src/main/java/tv/own/owntv/glcn/ratings/MdbListClient.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/glcn/ratings/MdbListClient.kt	%
 1	technical	app/src/main/java/tv/own/owntv/glcn/ratings/MdbListClient.kt	%.1f

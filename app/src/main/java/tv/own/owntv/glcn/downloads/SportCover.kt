@@ -35,7 +35,7 @@ enum class CoverSport(@StringRes val label: Int, val tint: Color) {
 }
 
 private fun plain(s: String): String =
-    Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+    Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).filter { it.category != CharCategory.NON_SPACING_MARK }
 
 private val SPORT_CHANNELS = listOf("eurosport", "dazn", "campeon", "laliga", "deportes", "vamos", "teledeporte", "sport", "gol ", "f1", "motogp", "golf", "tenis")
 private val F1_WORDS = listOf("f1", "formula 1", "gp de", "libres", "previo carrera", "clasificacion", "sprint")
