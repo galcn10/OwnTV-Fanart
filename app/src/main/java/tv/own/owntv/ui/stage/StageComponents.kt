@@ -337,7 +337,7 @@ private fun Modifier.stageClickable(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) = if (onLongClick != null) {
-    combinedClickable(interaction, null, enabled, onLongClick = onLongClick, onClick = onClick)
+    combinedClickable(interaction, null, enabled, onLongClick = { tv.own.owntv.glcn.LongOkGuard.arm(); onLongClick() }, onClick = onClick)
 } else {
     clickable(interaction, null, enabled, onClick = onClick)
 }

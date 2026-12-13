@@ -255,6 +255,7 @@ open class MainActivity : ComponentActivity() {
         tv.own.owntv.ui.stage.FocusMotion.onKey(event) // glcn: which way the focus went, for the card's lean
         // glcn: the sleep timer's last minute (any key = more time) and its black screen (any key = back).
         if (tv.own.owntv.glcn.SleepWatch.onKey(event)) return true
+        if (tv.own.owntv.glcn.LongOkGuard.onKey(event)) return true // glcn: a long OK that opened a page does not press on it
         if (tv.own.owntv.glcn.BackHold.onKey(event)) return true
         return super.dispatchKeyEvent(event)
     }
