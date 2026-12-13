@@ -76,7 +76,7 @@ private fun ReceiverForm(onDismiss: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); runCatching { first.requestFocus() } }
 
-    fun current() = ReceiverStore.Config(address.trim(), "", user.trim(), password)
+    fun current() = ReceiverStore.Config(address = address.trim(), user = user.trim(), password = password)
 
     StagePopup(
         onDismiss = onDismiss,
