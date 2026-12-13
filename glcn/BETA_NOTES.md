@@ -69,5 +69,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🏆 Tables: a coloured bar before each place marks its zone (promotion, play-off, relegation) when the feed notes it, and the column headings read on the highlighted panel.
 - 📊 Match stats get more room and thicker bars, and the venue's country is shown in the app's language.
 - 🔧 Playing a recording from the receiver goes through a small local relay inside the app (127.0.0.1), so both players read it the same way the app's own client does.
-- 🔍 Beta only: the local relay shows short on-screen notes (answer code, time, bytes) while a receiver recording loads, to find why it does not play.
 - 🔧 The receiver relay falls back to a plain, forgiving read of the receiver's answer when the app's HTTP client refuses it.

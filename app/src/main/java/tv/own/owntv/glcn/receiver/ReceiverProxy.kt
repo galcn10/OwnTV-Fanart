@@ -7,9 +7,6 @@ import java.io.OutputStream
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
-import android.os.Handler
-import android.os.Looper
-import android.widget.Toast
 import java.util.concurrent.Executors
 
 /**
@@ -58,39 +55,26 @@ object ReceiverProxy {
                 val file = "http://127.0.0.1${parts[1]}".toHttpUrlOrNull()?.queryParameter("file")
                 val out = sock.getOutputStream()
                 if (file == null) { out.write(status(400, "Bad Request")); return }
-                val t0 = System.currentTimeMillis()
                 val client = OpenWebifClient(ReceiverStore.config)
                 val resp = client.openFile(file, range)
                 if (resp == null) {
-                    note("OkHttp falló: ${client.lastError}; pruebo directo")
                     if (!rawServe(client, file, range, method, out)) out.write(status(502, "Bad Gateway"))
                     return
                 }
-                note("${resp.code} en ${System.currentTimeMillis() - t0} ms (${range ?: "sin rango"})")
-                var sent = 0L
                 resp.use { r ->
                     val sb = StringBuilder("HTTP/1.1 ${r.code} ${r.message.ifBlank { "OK" }}\r\n")
                     for (h in KEEP) r.header(h)?.let { sb.append(h).append(": ").append(it).append("\r\n") }
                     sb.append("Connection: close\r\n\r\n")
                     out.write(sb.toString().toByteArray())
                     try {
-                        if (method != "HEAD") sent = copy(r.body.byteStream(), out)
+                        if (method != "HEAD") copy(r.body.byteStream(), out)
                         out.flush()
-                    } catch (e: IOException) {
-                        note("cortado tras $sent B: ${e.javaClass.simpleName} ${e.message.orEmpty().take(60)}")
+                    } catch (_: IOException) {
+                        // the player closed or the receiver dropped: nothing more to send
                     }
                 }
             } catch (e: Exception) {
-                note("error ${e.javaClass.simpleName} ${e.message.orEmpty().take(80)}")
             }
-        }
-    }
-
-    /** A short on-screen line about the relay, for the beta (the players give no hint of why they fail). */
-    private fun note(text: String) {
-        val ctx = ReceiverStore.context() ?: return
-        Handler(Looper.getMainLooper()).post {
-            Toast.makeText(ctx, ctx.getString(tv.own.owntv.R.string.glcn_relay_note, text), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -120,7 +104,7 @@ object ReceiverProxy {
                 }
                 val lines = sb.toString().split("\n").map { it.trimEnd('\r') }
                 val code = lines.firstOrNull()?.split(" ")?.getOrNull(1)?.toIntOrNull()
-                if (code == null) { note("directo: respuesta ilegible (${sb.take(60)})"); return false }
+                if (code == null) return false
                 val head = StringBuilder("HTTP/1.1 $code OK\r\n")
                 for (h in KEEP) {
                     lines.drop(1).firstOrNull { it.startsWith("$h:", ignoreCase = true) }
@@ -128,16 +112,13 @@ object ReceiverProxy {
                 }
                 head.append("Connection: close\r\n\r\n")
                 out.write(head.toString().toByteArray())
-                note("directo: $code (${range ?: "sin rango"})")
                 if (method != "HEAD") {
-                    val sent = try { copy(ins, out) } catch (e: IOException) { note("directo cortado: ${e.javaClass.simpleName}"); throw e }
-                    note("directo: fin tras $sent B")
+                    copy(ins, out)
                 }
                 out.flush()
             }
             true
         } catch (e: Exception) {
-            note("directo falló: ${e.javaClass.simpleName} ${e.message.orEmpty().take(60)}")
             false
         }
     }
@@ -151,7 +132,7 @@ object ReceiverProxy {
         val buf = ByteArray(64 * 1024)
         var total = 0L
         while (true) {
-            val n = try { from.read(buf) } catch (e: IOException) { note("lectura del receptor falló tras $total B: ${e.javaClass.simpleName} ${e.message.orEmpty().take(60)}"); throw e }
+            val n = from.read(buf)
             if (n < 0) break
             to.write(buf, 0, n)
             total += n
