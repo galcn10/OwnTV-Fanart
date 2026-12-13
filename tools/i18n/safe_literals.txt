@@ -1282,6 +1282,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsSettingsScreen.kt	US
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsSettingsScreen.kt	cricket/all
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	#
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	$from–$to
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	ascend
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	ascenso
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	champions

@@ -124,6 +124,7 @@ fun SportsLeagueScreen(vm: SportsViewModel, onOpenMatch: (Match) -> Unit, onBack
                     state.table?.groups?.forEach { g ->
                         if ((state.table.groups.size) > 1) item { Text(g.name, style = stageText(19, 800), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(12.mpx)) }
                         items(g.rows) { r -> StandingsLine(r, highlight = r.team.id in myTeams) }
+                        item { ZoneLegend(g.rows) }
                     }
                 }
             }

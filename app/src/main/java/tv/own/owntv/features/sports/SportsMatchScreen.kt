@@ -742,6 +742,7 @@ private fun TablePreview(table: StandingsTable?, m: Match, onOpenLeague: (Match)
         Column(Modifier.fillMaxWidth().padding(18.mpx)) {
             StandingsHeader()
             group.rows.forEach { row -> StandingsLine(row, highlight = m.competitors.any { it.team.id == row.team.id }) }
+            ZoneLegend(group.rows)
         }
     }
 }

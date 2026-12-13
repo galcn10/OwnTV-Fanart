@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -71,5 +74,40 @@ internal fun zoneInk(note: String?): Color? {
         "play-off" in n || "playoff" in n || "play off" in n || "promoci" in n || "europa" in n || "conference" in n -> Color(0xFFFFB74D)
         "ascenso" in n || "promotion" in n || "champions" in n || "libertadores" in n || "ascend" in n -> Color(0xFF66BB6A)
         else -> Color(0xFF64B5F6)
+    }
+}
+
+/**
+ * glcn: what the coloured bars of a table mean — one entry per run of places the feed gives the same note
+ * ("1–4 · Champions League"), in the bar's colour, so the colours are never a guess.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ZoneLegend(rows: List<StandingsRow>, modifier: Modifier = Modifier) {
+    val runs = remember(rows) {
+        val out = ArrayList<Triple<Int, Int, String>>()
+        rows.sortedBy { it.rank }.forEach { r ->
+            val n = r.note?.trim()?.takeIf { it.isNotEmpty() } ?: return@forEach
+            val last = out.lastOrNull()
+            if (last != null && last.third == n && last.second == r.rank - 1) out[out.lastIndex] = Triple(last.first, r.rank, n)
+            else out += Triple(r.rank, r.rank, n)
+        }
+        out
+    }
+    if (runs.isEmpty()) return
+    FlowRow(
+        modifier.fillMaxWidth().padding(horizontal = 12.mpx, vertical = 12.mpx),
+        horizontalArrangement = Arrangement.spacedBy(22.mpx), verticalArrangement = Arrangement.spacedBy(8.mpx),
+    ) {
+        runs.forEach { (from, to, note) ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(5.mpx, 20.mpx).background(zoneInk(note) ?: Color.Transparent, RoundedCornerShape(3.mpx)))
+                val places = if (from == to) from.toString() else "$from–$to"
+                Text(
+                    places + stringResource(R.string.content_epg_bits_separator) + note,
+                    style = stageText(17, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }
