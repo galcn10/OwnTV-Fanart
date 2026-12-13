@@ -249,4 +249,23 @@
     <string name="sports_tab_broadcasts">Emisión</string>
     <string name="glcn_home_foryou_pick">Recomendado</string>
     <string name="glcn_home_foryou_next_match">Próximo partido</string>
+    <string name="glcn_rx_title">Grabar en un receptor</string>
+    <string name="glcn_rx_desc">Graba en el disco de un receptor Enigma2 (VU+, Dreambox…) a través de su OpenWebif. Desactivado hasta que pongas una dirección.</string>
+    <string name="glcn_rx_address">Dirección del receptor</string>
+    <string name="glcn_rx_play">Dirección de reproducción (opcional)</string>
+    <string name="glcn_rx_user">Usuario</string>
+    <string name="glcn_rx_pass">Contraseña</string>
+    <string name="glcn_rx_test">Probar conexión</string>
+    <string name="glcn_rx_ok">Conectado a %1$s</string>
+    <string name="glcn_rx_fail">No se pudo conectar. Revisa la dirección, el usuario y la contraseña.</string>
+    <string name="glcn_rx_target">Grabar en</string>
+    <string name="glcn_rx_target_device">Este dispositivo</string>
+    <string name="glcn_rx_target_receiver">Receptor</string>
+    <string name="glcn_rx_sent">Grabación enviada al receptor</string>
+    <string name="glcn_rx_nochannel">El receptor no tiene ningún canal llamado %1$s</string>
+    <string name="glcn_rx_error">El receptor no aceptó la grabación</string>
+    <string name="glcn_rx_section">En el receptor</string>
+    <string name="glcn_rx_free">%1$s libres</string>
+    <string name="glcn_rx_empty">No hay grabaciones en el receptor</string>
+    <string name="glcn_rx_delete">Borrar del receptor</string>
 </resources>

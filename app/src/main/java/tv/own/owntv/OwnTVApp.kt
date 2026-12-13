@@ -140,6 +140,8 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         tv.own.owntv.glcn.TopBarPref.init(this)
         tv.own.owntv.glcn.RailPref.init(this)
         tv.own.owntv.glcn.PacePref.init(this)
+        tv.own.owntv.glcn.receiver.ReceiverStore.init(this)
+        tv.own.owntv.glcn.receiver.ReceiverRecorder.init(this)
         tv.own.owntv.glcn.MenuOkPref.init(this)
         tv.own.owntv.glcn.ListFocusPref.init(this)
         // This app's own releases, which the in-app updater asks about. Core defaults to exactly

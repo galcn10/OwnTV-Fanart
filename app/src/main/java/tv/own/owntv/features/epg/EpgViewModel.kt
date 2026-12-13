@@ -180,6 +180,12 @@ class EpgViewModel(
                 return@launch
             }
             val window = recordings.windowFor(programme.startMs, programme.stopMs)
+            if (tv.own.owntv.glcn.receiver.ReceiverStore.toReceiver) {
+                tv.own.owntv.glcn.receiver.ReceiverRecorder.record(
+                    channel.name, programme.title, programme.description, window.first, window.last,
+                )
+                return@launch
+            }
             recordings.schedule(
                 tv.own.owntv.core.database.entity.RecordingEntity(
                     profileId = pid,

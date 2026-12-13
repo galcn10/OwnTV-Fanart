@@ -344,6 +344,11 @@ class LiveViewModel(
     fun scheduleRecording(channel: ChannelEntity, startMs: Long, stopMs: Long, onScheduled: (Long) -> Unit) {
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
+            if (tv.own.owntv.glcn.receiver.ReceiverStore.toReceiver) {
+                val w = RecordingSchedule.manualWindow(startMs, stopMs, System.currentTimeMillis()) ?: return@launch
+                if (tv.own.owntv.glcn.receiver.ReceiverRecorder.record(channel.name, channel.name, null, w.first, w.last)) onScheduled(startMs)
+                return@launch
+            }
             recordings.scheduleManual(pid, channel, startMs, stopMs)?.let { onScheduled(it.programmeStartMs) }
         }
     }

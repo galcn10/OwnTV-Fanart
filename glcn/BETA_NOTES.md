@@ -57,3 +57,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🏅 Sports: one line drawing per sport in place of the emoji, in the colour of the words beside it, on the cards and on the hub's filter chips.
 - 🚴 Sports drawings for the rest: cycling, baseball, cricket, rugby (also league and Aussie rules), volleyball, snooker and lacrosse, so no sport falls back to the generic one.
 - 📅 Programme details: the day list now runs up to a week ahead, as far as the channel's guide has programmes (it stopped at tomorrow).
+- 📡 Record on a receiver: in Settings › Watching & recording you can now enter the address of an Enigma2 receiver (VU+, Dreambox…) with its OpenWebif user and password, test the connection, and choose "Record to: this device / receiver". Recordings scheduled from the guide or with "Schedule recording…" are then sent to the receiver's disk. Off until an address is saved; the password is stored encrypted.

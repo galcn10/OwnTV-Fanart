@@ -250,4 +250,23 @@
     <string name="glcn_home_foryou_pick">Recommended</string>
     <string name="glcn_home_foryou_next_match">Next match</string>
     <string name="sports_tab_broadcasts">Broadcasts</string>
+    <string name="glcn_rx_title">Record on a receiver</string>
+    <string name="glcn_rx_desc">Record on the disk of an Enigma2 receiver (VU+, Dreambox…) through its OpenWebif. Off until you enter an address.</string>
+    <string name="glcn_rx_address">Receiver address</string>
+    <string name="glcn_rx_play">Playback address (optional)</string>
+    <string name="glcn_rx_user">User</string>
+    <string name="glcn_rx_pass">Password</string>
+    <string name="glcn_rx_test">Test connection</string>
+    <string name="glcn_rx_ok">Connected to %1$s</string>
+    <string name="glcn_rx_fail">Could not connect. Check the address, user and password.</string>
+    <string name="glcn_rx_target">Record to</string>
+    <string name="glcn_rx_target_device">This device</string>
+    <string name="glcn_rx_target_receiver">Receiver</string>
+    <string name="glcn_rx_sent">Recording sent to the receiver</string>
+    <string name="glcn_rx_nochannel">The receiver has no channel called %1$s</string>
+    <string name="glcn_rx_error">The receiver did not accept the recording</string>
+    <string name="glcn_rx_section">On the receiver</string>
+    <string name="glcn_rx_free">%1$s free</string>
+    <string name="glcn_rx_empty">No recordings on the receiver</string>
+    <string name="glcn_rx_delete">Delete from the receiver</string>
 </resources>
