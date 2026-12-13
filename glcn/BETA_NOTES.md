@@ -73,3 +73,5 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🖼️ Downloads opens on covers and remembers your choice; the view button names the view you are in, a receiver recording with no picture shows its channel's name, and the list is used while something is still downloading.
 - 🏟️ Downloads covers: sports captures (tennis, F1, football, basketball, motor) no longer pick a film poster by mistake; they get a cover of their own with the sport's colour, its name and the channel.
 - 🧹 The receiver's "Playback address" setting is gone: recordings always play from the connection address, so an old value can no longer break playback.
+- ⭐ The MDBList scores (IMDb, Rotten Tomatoes, Metacritic, Letterboxd) also show on every film and series page, under the details line.
+- 🎞️ Downloads covers: episodes, documentaries and other captures get a cover too (same look as sport, by kind), the tennis events (Wimbledon, US Open, Six Kings Slam…) are recognised, and the M+ Campeones channel no longer turns a film into sport.

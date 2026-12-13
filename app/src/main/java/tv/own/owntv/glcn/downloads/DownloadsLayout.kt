@@ -147,7 +147,7 @@ fun DownloadsGrid(
     ) {
         items(cards, key = { it.id }) { c ->
             val sport = if (c.art == null) coverSportOf(c.title, c.channel) else null
-            val found = if (c.art == null) rememberFilmPoster(c.title, enabled = sport == null) else null
+            val found = if (c.art == null) rememberFilmPoster(c.title, enabled = sport == null || sport == CoverSport.OTHER || sport == CoverSport.DOCUMENTARY) else null
             val picture = c.art ?: found
             StagePoster(
                 title = c.title,
@@ -160,7 +160,7 @@ fun DownloadsGrid(
             ) {
                 if (picture != null) {
                     AsyncImage(model = picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                } else if (sport != null && c.channelLogo.isNullOrBlank()) {
+                } else if (sport != null && (sport.sport || c.channelLogo.isNullOrBlank())) {
                     SportCover(sport, c.channel)
                 } else {
                     Box(Modifier.fillMaxSize().background(stageStillBack).padding(18.mpx), contentAlignment = Alignment.Center) {

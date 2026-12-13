@@ -449,6 +449,11 @@ internal fun VodHero(info: VodTitleInfo, modifier: Modifier = Modifier, showCast
             modifier = Modifier.padding(top = 18.mpx, bottom = 12.mpx),
             trailing = { PlatformBadgeChip(info.tmdbId, info.isTv) },
         )
+        // glcn: IMDb, Rotten Tomatoes, Metacritic and Letterboxd scores, once the person has put their MDBList key in Settings.
+        tv.own.owntv.glcn.ratings.MdbRatingsRow(
+            info.tmdbId, info.isTv, StageColors.Text, StageColors.Text.copy(alpha = 0.10f),
+            Modifier.padding(bottom = 12.mpx),
+        )
         info.plot?.takeIf { it.isNotBlank() }?.let {
             Text(
                 it, style = stageText(19.5f, 400).copy(lineHeight = (19.5f * 1.55f).mpxSp), color = StageColors.Body,

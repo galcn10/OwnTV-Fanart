@@ -284,6 +284,9 @@
     <string name="glcn_cover_basket">Baloncesto</string>
     <string name="glcn_cover_football">Fútbol</string>
     <string name="glcn_cover_sport">Deporte</string>
+    <string name="glcn_cover_series">Serie</string>
+    <string name="glcn_cover_doc">Documental</string>
+    <string name="glcn_cover_other">Grabación</string>
     <string name="glcn_dl_view_list">Vista: lista</string>
     <string name="glcn_dl_view_grid">Vista: carátulas</string>
 </resources>
