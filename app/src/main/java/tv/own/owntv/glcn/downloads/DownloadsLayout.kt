@@ -114,8 +114,9 @@ fun DlSort.next(): DlSort = DlSort.entries[(ordinal + 1) % DlSort.entries.size]
 fun rememberFilmPoster(title: String): String? {
     val clean = title.trim()
     val skip = clean.startsWith("(") || clean.contains(" - ") || clean.length < 3
+    val resolver: ProgrammeArtResolver = org.koin.compose.koinInject()
     return produceState<String?>(null, clean) {
-        value = if (skip) null else runCatching { ProgrammeArtResolver.filmFor(clean, null) }.getOrNull()
+        value = if (skip) null else runCatching { resolver.filmFor(clean, null) }.getOrNull()
             ?.posterPath?.let { MetadataImages.poster(it, "w342") }
     }.value
 }
