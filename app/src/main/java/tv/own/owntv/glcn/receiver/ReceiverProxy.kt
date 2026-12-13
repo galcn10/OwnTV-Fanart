@@ -59,8 +59,13 @@ object ReceiverProxy {
                 val out = sock.getOutputStream()
                 if (file == null) { out.write(status(400, "Bad Request")); return }
                 val t0 = System.currentTimeMillis()
-                val resp = OpenWebifClient(ReceiverStore.config).openFile(file, range)
-                if (resp == null) { note("sin respuesta del receptor"); out.write(status(502, "Bad Gateway")); return }
+                val client = OpenWebifClient(ReceiverStore.config)
+                val resp = client.openFile(file, range)
+                if (resp == null) {
+                    note("OkHttp falló: ${client.lastError}; pruebo directo")
+                    if (!rawServe(client, file, range, method, out)) out.write(status(502, "Bad Gateway"))
+                    return
+                }
                 note("${resp.code} en ${System.currentTimeMillis() - t0} ms (${range ?: "sin rango"})")
                 var sent = 0L
                 resp.use { r ->
@@ -86,6 +91,54 @@ object ReceiverProxy {
         val ctx = ReceiverStore.context() ?: return
         Handler(Looper.getMainLooper()).post {
             Toast.makeText(ctx, ctx.getString(tv.own.owntv.R.string.glcn_relay_note, text), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /**
+     * The receiver's answer read by hand, forgiving of whatever its HTTP server does that stricter clients refuse:
+     * only the status and the four headers a player needs are kept, then the body is passed through untouched.
+     */
+    private fun rawServe(client: OpenWebifClient, file: String, range: String?, method: String, out: OutputStream): Boolean {
+        val (url, auth) = client.fileTarget(file) ?: return false
+        return try {
+            Socket().use { up ->
+                up.connect(java.net.InetSocketAddress(url.host, url.port), 6_000)
+                up.soTimeout = 40_000
+                val req = StringBuilder("GET ${url.encodedPath}?${url.encodedQuery} HTTP/1.1\r\n")
+                req.append("Host: ${url.host}:${url.port}\r\nAccept-Encoding: identity\r\nConnection: close\r\n")
+                if (!range.isNullOrBlank()) req.append("Range: $range\r\n")
+                if (auth != null) req.append("Authorization: $auth\r\n")
+                req.append("\r\n")
+                up.getOutputStream().apply { write(req.toString().toByteArray()); flush() }
+                val ins = BufferedInputStream(up.getInputStream())
+                val sb = StringBuilder()
+                while (sb.length < 32_768) {
+                    val b = ins.read()
+                    if (b < 0) break
+                    sb.append(b.toChar())
+                    if (sb.endsWith("\r\n\r\n") || sb.endsWith("\n\n")) break
+                }
+                val lines = sb.toString().split("\n").map { it.trimEnd('\r') }
+                val code = lines.firstOrNull()?.split(" ")?.getOrNull(1)?.toIntOrNull()
+                if (code == null) { note("directo: respuesta ilegible (${sb.take(60)})"); return false }
+                val head = StringBuilder("HTTP/1.1 $code OK\r\n")
+                for (h in KEEP) {
+                    lines.drop(1).firstOrNull { it.startsWith("$h:", ignoreCase = true) }
+                        ?.substringAfter(':')?.trim()?.let { head.append(h).append(": ").append(it).append("\r\n") }
+                }
+                head.append("Connection: close\r\n\r\n")
+                out.write(head.toString().toByteArray())
+                note("directo: $code (${range ?: "sin rango"})")
+                if (method != "HEAD") {
+                    val sent = try { copy(ins, out) } catch (e: IOException) { note("directo cortado: ${e.javaClass.simpleName}"); throw e }
+                    note("directo: fin tras $sent B")
+                }
+                out.flush()
+            }
+            true
+        } catch (e: Exception) {
+            note("directo falló: ${e.javaClass.simpleName} ${e.message.orEmpty().take(60)}")
+            false
         }
     }
 

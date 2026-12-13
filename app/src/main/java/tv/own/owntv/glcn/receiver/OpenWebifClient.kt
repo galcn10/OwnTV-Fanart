@@ -132,6 +132,17 @@ class OpenWebifClient(private val config: ReceiverStore.Config, client: OkHttpCl
 
     private val streamHttp = http.newBuilder().readTimeout(40, TimeUnit.SECONDS).build()
 
+    /** Why the last [openFile] failed, for the beta's on-screen note. */
+    @Volatile var lastError: String = ""
+
+    /** The `/file` address for [file] and the credentials header value (null when none), for a plain-socket read. */
+    fun fileTarget(file: String): Pair<HttpUrl, String?>? {
+        val b = playBase ?: return null
+        val url = b.newBuilder().encodedPath("/file").addQueryParameter("file", file).build()
+        val auth = if (config.user.isBlank()) null else Credentials.basic(config.user, config.password)
+        return url to auth
+    }
+
     /** Opens [file] on the receiver for a stream, with the credentials and the player's [range]; the caller closes it. */
     fun openFile(file: String, range: String?): okhttp3.Response? = runCatching {
         val b = playBase ?: return null
@@ -141,7 +152,7 @@ class OpenWebifClient(private val config: ReceiverStore.Config, client: OkHttpCl
             if (config.user.isNotBlank()) header("Authorization", Credentials.basic(config.user, config.password))
         }.build()
         streamHttp.newCall(req).execute()
-    }.getOrNull()
+    }.onFailure { lastError = it.javaClass.simpleName + " " + it.message.orEmpty().take(70) }.getOrNull()
 
     /** The credentials as the player's header block (`Key: Value`), empty when the receiver needs none. */
     fun playHeaders(): String? =
