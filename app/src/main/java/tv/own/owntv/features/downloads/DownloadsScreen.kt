@@ -64,6 +64,8 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
+import tv.own.owntv.glcn.receiver.ReceiverLibrary
+import tv.own.owntv.glcn.receiver.receiverItems
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.database.entity.DownloadEntity
 import tv.own.owntv.core.database.entity.RecordingEntity
@@ -159,6 +161,7 @@ fun DownloadsScreen(
     val recMissing by recVm.missingFiles.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { tv.own.owntv.glcn.receiver.ReceiverLibrary.refresh() }
 
     // glcn: one page instead of three tabs (two of them usually empty, and the page opened on Recordings): what is
     // coming down now, then the recordings, the films and the episodes — a group with nothing in it is not shown.
@@ -175,7 +178,7 @@ fun DownloadsScreen(
     val seriesOnTv = remember(series) { series.filter { it.status == DownloadStatus.COMPLETED } }
     // The ids in the list, top to bottom, for focus: entry, restore after playing, the neighbour after a delete.
     // A download and a recording can share a number, so a download's is moved out of the recordings' range ([dk]).
-    val listIds: List<Long> = downloading.map { dk(it.id) } + recordingIdsInOrder(recordings, seriesRules) + moviesOnTv.map { dk(it.id) } + seriesOnTv.map { dk(it.id) }
+    val listIds: List<Long> = downloading.map { dk(it.id) } + recordingIdsInOrder(recordings, seriesRules) + tv.own.owntv.glcn.receiver.ReceiverLibrary.rowIds() + moviesOnTv.map { dk(it.id) } + seriesOnTv.map { dk(it.id) }
 
     val rowFocus = remember { HashMap<Long, FocusRequester>() }
     fun focusOf(id: Long) = rowFocus.getOrPut(id) { FocusRequester() }
@@ -393,6 +396,13 @@ fun DownloadsScreen(
                         onDelete = { r -> confirmDelete = PendingDelete(r.id, r.title, recording = true) { recVm.delete(r) } },
                         onStopSeries = { rule -> acted(tv.own.owntv.features.recordings.seriesRowId(rule)); recVm.stopSeries(rule) },
                         missing = recMissing,
+                    )
+                    receiverItems(
+                        focusOf = ::focusOf,
+                        onFocused = rowFocused,
+                        onPlay = { m -> ReceiverLibrary.playUrl(m)?.let { recVm.player.play(it, title = m.title, isLive = false); onFullscreen() } },
+                        onDeleteMovie = { id, m -> confirmDelete = PendingDelete(id, m.title, recording = true) { scope.launch { ReceiverLibrary.delete(m) } } },
+                        onCancelTimer = { id, t -> acted(id); scope.launch { ReceiverLibrary.cancel(t) } },
                     )
                     downloadGroup(R.string.common_nav_movies, moviesOnTv, first = false) { d ->
                         DownloadItem(d, details[d.id], null, downloading, vm, onFullscreen, externalPlayerOn, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)

@@ -124,11 +124,10 @@ class OpenWebifClient(private val config: ReceiverStore.Config, client: OkHttpCl
     fun deleteMovie(m: ReceiverMovie): Result<Unit> = getJson("/api/moviedelete", "sRef" to m.sRef)
         .mapCatching { o -> check(o.optBoolean("result")) { "refused" } }
 
-    /** The URL a player opens for [m], with the credentials inside it so a bare player needs nothing else. */
+    /** The URL a player opens for [m] (the receiver's streaming port; no credentials inside it). */
     fun playUrl(m: ReceiverMovie): String? {
         val b = playBase ?: return null
         return b.newBuilder().encodedPath("/file").addQueryParameter("file", m.file)
-            .apply { if (config.user.isNotBlank()) username(config.user).password(config.password) }
             .build().toString()
     }
 
