@@ -1628,6 +1628,7 @@
 1	technical	app/src/main/java/tv/own/owntv/glcn/GroupsReport.kt	--- live groups ---
 1	technical	app/src/main/java/tv/own/owntv/glcn/GroupsReport.kt	[${src.name}] ${cats.size} groups
 1	technical	app/src/main/java/tv/own/owntv/glcn/GroupsReport.kt	|
+1	technical	app/src/main/java/tv/own/owntv/glcn/GuideInk.kt	·
 1	preference-key	app/src/main/java/tv/own/owntv/glcn/HiddenCategories.kt	glcn_hidden_categories
 1	preference-key	app/src/main/java/tv/own/owntv/glcn/HiddenCategories.kt	keys
 1	preference-key	app/src/main/java/tv/own/owntv/glcn/HiddenCategories.kt	playlist:$id

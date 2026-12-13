@@ -75,3 +75,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🧹 The receiver's "Playback address" setting is gone: recordings always play from the connection address, so an old value can no longer break playback.
 - ⭐ The MDBList scores (IMDb, Rotten Tomatoes, Metacritic, Letterboxd) also show on every film and series page, under the details line.
 - 🎞️ Downloads covers: episodes, documentaries and other captures get a cover too (same look as sport, by kind), the tennis events (Wimbledon, US Open, Six Kings Slam…) are recognised, and the M+ Campeones channel no longer turns a film into sport.
+- 🔧 A film the guide names twice ("Title · Title") shows its name once in the channel banner and the guide.

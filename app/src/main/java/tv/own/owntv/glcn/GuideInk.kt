@@ -24,7 +24,8 @@ import tv.own.owntv.ui.theme.stageAccent
 class GuideInk(val season: Color, val episode: Color, val label: Color) {
 
     /** [text] tinted, or as it is when it is only a name. [alpha] dims the tints with the rest of a faded title. */
-    fun title(text: String, alpha: Float = 1f): AnnotatedString {
+    fun title(raw: String, alpha: Float = 1f): AnnotatedString {
+        val text = sameTwice(raw)
         val parts = GuideText.title(text) ?: return AnnotatedString(text)
         val spans = ArrayList<AnnotatedString.Range<SpanStyle>>(2)
         if (parts.seasonFrom >= 0) spans += AnnotatedString.Range(SpanStyle(color = season.copy(alpha = alpha)), parts.seasonFrom, parts.seasonTo)
@@ -38,6 +39,15 @@ class GuideInk(val season: Color, val episode: Color, val label: Color) {
         val style = SpanStyle(color = label)
         return AnnotatedString(text, List(at.size / 2) { AnnotatedString.Range(style, at[it * 2], at[it * 2 + 1]) })
     }
+}
+
+/** "A · A" — a film the guide names twice, in the title and again as its episode — reads as "A". */
+private fun sameTwice(text: String): String {
+    val at = text.indexOf(" · ")
+    if (at <= 0) return text
+    fun key(s: String) = s.filter { it.isLetterOrDigit() }.lowercase()
+    val first = text.substring(0, at)
+    return if (key(first).isNotEmpty() && key(first) == key(text.substring(at + 3))) first else text
 }
 
 /** The tints for the guide [sourceId] (0 or unknown: the theme's). */
