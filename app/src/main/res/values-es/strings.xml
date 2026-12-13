@@ -272,4 +272,13 @@
     <string name="glcn_mdb_help">Muestra las notas de IMDb, Rotten Tomatoes, Metacritic y Letterboxd en la ficha de un título. Saca una clave gratis en mdblist.com (Preferencias › API) y pégala aquí. Déjala vacía para desactivarlo.</string>
     <string name="glcn_mdb_placeholder">Clave de la API de MDBList</string>
     <string name="glcn_sports_bench">Suplentes: %1$s</string>
+    <string name="glcn_dl_all">Todo</string>
+    <string name="glcn_dl_downloading">Descargando</string>
+    <string name="glcn_dl_recordings">Grabaciones</string>
+    <string name="glcn_dl_sort">Orden: %1$s</string>
+    <string name="glcn_dl_sort_recent">Recientes</string>
+    <string name="glcn_dl_sort_name">Nombre</string>
+    <string name="glcn_dl_sort_size">Tamaño</string>
+    <string name="glcn_dl_view_list">Vista: lista</string>
+    <string name="glcn_dl_view_grid">Vista: carátulas</string>
 </resources>

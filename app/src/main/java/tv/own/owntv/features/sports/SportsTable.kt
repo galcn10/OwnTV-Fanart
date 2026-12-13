@@ -1,5 +1,8 @@
 package tv.own.owntv.features.sports
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -28,12 +31,12 @@ private val NumberColumn = 60.mpx
 @Composable
 internal fun StandingsHeader() {
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.mpx, vertical = 6.mpx), verticalAlignment = Alignment.CenterVertically) {
-        Text("#", style = stageText(17.5f, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(48.mpx))
-        Text(stringResource(R.string.sports_table_team), style = stageText(17.5f, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text("#", style = stageText(17.5f, 800), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(48.mpx))
+        Text(stringResource(R.string.sports_table_team), style = stageText(17.5f, 800), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         listOf(
             R.string.sports_table_played, R.string.sports_table_won, R.string.sports_table_drawn,
             R.string.sports_table_lost, R.string.sports_table_difference, R.string.sports_table_points,
-        ).forEach { Text(stringResource(it), style = stageText(17.5f, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.width(NumberColumn)) }
+        ).forEach { Text(stringResource(it), style = stageText(17.5f, 800), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.width(NumberColumn)) }
     }
 }
 
@@ -46,7 +49,10 @@ internal fun StandingsLine(row: StandingsRow, highlight: Boolean) {
             .padding(horizontal = 12.mpx, vertical = 9.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(row.rank.toString(), style = stageText(21, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(48.mpx))
+        // glcn: the zone ESPN notes for the place (promotion, play-off, relegation…) as a small bar before the rank.
+        val zone = zoneInk(row.note)
+        Box(Modifier.padding(end = 8.mpx).size(5.mpx, 30.mpx).background(zone ?: Color.Transparent, RoundedCornerShape(3.mpx)))
+        Text(row.rank.toString(), style = stageText(21, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(40.mpx))
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
             Crest(row.team, 34)
             Text(row.team.shortName, style = stageText(21, if (highlight) 800 else 600), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -54,5 +60,16 @@ internal fun StandingsLine(row: StandingsRow, highlight: Boolean) {
         listOf(row.played.toString(), row.won.toString(), row.drawn.toString(), row.lost.toString(), row.difference, row.points.toString()).forEachIndexed { i, v ->
             Text(v, style = stageText(21, if (i == 5) 800 else 500), color = if (i == 5) StageColors.Text else StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.width(NumberColumn))
         }
+    }
+}
+
+/** glcn: the colour of a table zone from ESPN's own note on it; null when the note says nothing we can colour. */
+internal fun zoneInk(note: String?): Color? {
+    val n = note?.lowercase() ?: return null
+    return when {
+        "descenso" in n || "relegat" in n || "descend" in n -> Color(0xFFEF5350)
+        "play-off" in n || "playoff" in n || "play off" in n || "promoci" in n || "europa" in n || "conference" in n -> Color(0xFFFFB74D)
+        "ascenso" in n || "promotion" in n || "champions" in n || "libertadores" in n || "ascend" in n -> Color(0xFF66BB6A)
+        else -> Color(0xFF64B5F6)
     }
 }

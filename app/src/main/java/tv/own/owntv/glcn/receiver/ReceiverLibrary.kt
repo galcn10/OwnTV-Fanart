@@ -41,6 +41,15 @@ object ReceiverLibrary {
     var disk by mutableStateOf<ReceiverDisk?>(null)
         private set
 
+    /** 0 newest first, 1 by name, 2 biggest first — Downloads' order, applied to what the receiver holds. */
+    var order = 0
+    private fun sorted(l: List<ReceiverMovie>) = when (order) {
+        1 -> l.sortedBy { it.title.lowercase() }
+        2 -> l.sortedByDescending { it.bytes }
+        else -> l.sortedByDescending { it.startSec }
+    }
+    fun resort() { movies = sorted(movies) }
+
     /** Row ids sit far below any recording's (which are positive) and any series rule's (small negatives). */
     private const val BASE = -1_000_000L
     fun movieId(index: Int): Long = BASE - index
@@ -58,7 +67,7 @@ object ReceiverLibrary {
             val t = client.timers().getOrNull()
             val d = client.disk().getOrNull()
             withContext(Dispatchers.Main) {
-                if (m != null) movies = m
+                if (m != null) movies = sorted(m)
                 if (t != null) timers = t.filter { !it.disabled && it.endSec * 1000 > System.currentTimeMillis() }.sortedBy { it.beginSec }
                 disk = d
             }

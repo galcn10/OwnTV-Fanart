@@ -273,4 +273,13 @@
     <string name="glcn_mdb_help">Shows IMDb, Rotten Tomatoes, Metacritic and Letterboxd scores on a title\'s page. Get a free key at mdblist.com (Preferences › API) and paste it here. Leave it empty to turn it off.</string>
     <string name="glcn_mdb_placeholder">MDBList API key</string>
     <string name="glcn_sports_bench">Bench: %1$s</string>
+    <string name="glcn_dl_all">All</string>
+    <string name="glcn_dl_downloading">Downloading</string>
+    <string name="glcn_dl_recordings">Recordings</string>
+    <string name="glcn_dl_sort">Order: %1$s</string>
+    <string name="glcn_dl_sort_recent">Newest</string>
+    <string name="glcn_dl_sort_name">Name</string>
+    <string name="glcn_dl_sort_size">Size</string>
+    <string name="glcn_dl_view_list">View: list</string>
+    <string name="glcn_dl_view_grid">View: covers</string>
 </resources>

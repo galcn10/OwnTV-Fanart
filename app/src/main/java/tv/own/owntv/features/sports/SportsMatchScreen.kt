@@ -692,15 +692,15 @@ private fun StatRow(label: String, home: String, away: String) {
     val a = away.trimEnd('%').toFloatOrNull() ?: 0f
     val share = if (h + a > 0f) h / (h + a) else 0.5f
     val accent = stageAccent.accent
-    Column(Modifier.fillMaxWidth().padding(horizontal = 18.mpx, vertical = 10.mpx)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 18.mpx, vertical = 13.mpx)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(home, style = stageText(20, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(90.mpx))
             Text(label, style = stageText(18, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             Text(away, style = stageText(20, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.width(90.mpx))
         }
-        Row(Modifier.fillMaxWidth().padding(top = 6.mpx).height(6.mpx), horizontalArrangement = Arrangement.spacedBy(6.mpx)) {
-            Box(Modifier.weight(share.coerceIn(0.01f, 0.99f)).fillMaxSize().background(accent, RoundedCornerShape(3.mpx)))
-            Box(Modifier.weight((1f - share).coerceIn(0.01f, 0.99f)).fillMaxSize().background(StageColors.Ink.copy(alpha = 0.18f), RoundedCornerShape(3.mpx)))
+        Row(Modifier.fillMaxWidth().padding(top = 11.mpx).height(10.mpx), horizontalArrangement = Arrangement.spacedBy(6.mpx)) {
+            Box(Modifier.weight(share.coerceIn(0.01f, 0.99f)).fillMaxSize().background(accent, RoundedCornerShape(5.mpx)))
+            Box(Modifier.weight((1f - share).coerceIn(0.01f, 0.99f)).fillMaxSize().background(StageColors.Ink.copy(alpha = 0.18f), RoundedCornerShape(5.mpx)))
         }
     }
 }

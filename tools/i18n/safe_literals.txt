@@ -1146,16 +1146,17 @@
 1	technical	app/src/main/java/tv/own/owntv/features/sports/LineupPitch.kt	WB
 1	technical	app/src/main/java/tv/own/owntv/features/sports/ProgrammeMatch.kt	${scoreText(m.sport, home.score)} – ${scoreText(m.sport, away.score)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/ProgrammeMatch.kt	– : –
-6	empty	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	\0
+7	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	#
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	${scoreText(m.sport, home.score)} – ${scoreText(m.sport, away.score)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	${x.value}$DAVIS_GAMES${y.value}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	+${followedSports.size - SPORT_CHIPS}
-2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	,
+3	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	,
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	-
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	cricket/all
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	done
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	empty
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	en
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	head
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	live
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	none
@@ -1279,6 +1280,20 @@
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsSettingsScreen.kt	US
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsSettingsScreen.kt	cricket/all
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	#
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	ascend
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	ascenso
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	champions
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	conference
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	descend
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	descenso
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	europa
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	libertadores
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	play off
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	play-off
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	playoff
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	promoci
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	promotion
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsTable.kt	relegat
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsViewModel.kt	$startMs|$title
 2	empty	app/src/main/java/tv/own/owntv/features/subtitles/FolderSubtitleViewModel.kt	\0
 1	json	app/src/main/java/tv/own/owntv/features/subtitles/SubtitleSearchViewModel.kt	ai_translated
@@ -1861,6 +1876,9 @@
 1	technical	app/src/main/java/tv/own/owntv/glcn/Wallpapers.kt	✓
 1	technical	app/src/main/java/tv/own/owntv/glcn/WindowLook.kt	glcn_window_look
 1	technical	app/src/main/java/tv/own/owntv/glcn/WindowLook.kt	previous
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	(
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	-
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	w342
 1	technical	app/src/main/java/tv/own/owntv/glcn/ratings/MdbListClient.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/glcn/ratings/MdbListClient.kt	%
 1	technical	app/src/main/java/tv/own/owntv/glcn/ratings/MdbListClient.kt	%.1f

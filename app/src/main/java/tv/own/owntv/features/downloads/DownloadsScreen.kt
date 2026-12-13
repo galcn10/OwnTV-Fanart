@@ -65,6 +65,12 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.glcn.receiver.ReceiverLibrary
+import tv.own.owntv.glcn.downloads.DlCard
+import tv.own.owntv.glcn.downloads.DlFilter
+import tv.own.owntv.glcn.downloads.DlSort
+import tv.own.owntv.glcn.downloads.DownloadsGrid
+import tv.own.owntv.glcn.downloads.DownloadsTabs
+import tv.own.owntv.glcn.downloads.next
 import tv.own.owntv.glcn.receiver.receiverItems
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.database.entity.DownloadEntity
@@ -162,6 +168,12 @@ fun DownloadsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { tv.own.owntv.glcn.receiver.ReceiverLibrary.refresh() }
+    // glcn: the quick menu (what to show), the order of each group, and list or covers.
+    var filter by rememberSaveable { mutableStateOf(DlFilter.ALL) }
+    var sort by rememberSaveable { mutableStateOf(DlSort.RECENT) }
+    var grid by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(sort) { ReceiverLibrary.order = sort.ordinal; ReceiverLibrary.resort() }
+    fun shows(f: DlFilter) = filter == DlFilter.ALL || filter == f
 
     // glcn: one page instead of three tabs (two of them usually empty, and the page opened on Recordings): what is
     // coming down now, then the recordings, the films and the episodes — a group with nothing in it is not shown.
@@ -174,11 +186,35 @@ fun DownloadsScreen(
         downloads.filter { it.status != DownloadStatus.COMPLETED }
             .sortedWith(compareBy<DownloadEntity> { it.status != DownloadStatus.RUNNING }.thenBy { it.createdAt })
     }
-    val moviesOnTv = remember(movies) { movies.filter { it.status == DownloadStatus.COMPLETED } }
-    val seriesOnTv = remember(series) { series.filter { it.status == DownloadStatus.COMPLETED } }
+    fun orderOf(l: List<DownloadEntity>): List<DownloadEntity> = when (sort) {
+        DlSort.RECENT -> l.sortedByDescending { it.createdAt }
+        DlSort.NAME -> l.sortedBy { it.title.lowercase() }
+        DlSort.SIZE -> l.sortedByDescending { it.totalBytes }
+    }
+    val moviesOnTv = remember(movies, sort) { orderOf(movies.filter { it.status == DownloadStatus.COMPLETED }) }
+    val seriesOnTv = remember(series, sort) { orderOf(series.filter { it.status == DownloadStatus.COMPLETED }) }
+    val recordingsSorted = remember(recordings, sort) {
+        when (sort) {
+            DlSort.RECENT -> recordings.sortedByDescending { it.startMs }
+            DlSort.NAME -> recordings.sortedBy { it.title.lowercase() }
+            DlSort.SIZE -> recordings.sortedByDescending { it.bytes }
+        }
+    }
     // The ids in the list, top to bottom, for focus: entry, restore after playing, the neighbour after a delete.
     // A download and a recording can share a number, so a download's is moved out of the recordings' range ([dk]).
-    val listIds: List<Long> = downloading.map { dk(it.id) } + recordingIdsInOrder(recordings, seriesRules) + tv.own.owntv.glcn.receiver.ReceiverLibrary.rowIds() + moviesOnTv.map { dk(it.id) } + seriesOnTv.map { dk(it.id) }
+    val allIds: List<Long> = downloading.map { dk(it.id) } + recordingIdsInOrder(recordings, seriesRules) + tv.own.owntv.glcn.receiver.ReceiverLibrary.rowIds() + moviesOnTv.map { dk(it.id) } + seriesOnTv.map { dk(it.id) }
+    val listIds: List<Long> = (if (shows(DlFilter.DOWNLOADING)) downloading.map { dk(it.id) } else emptyList()) +
+        (if (shows(DlFilter.RECORDINGS)) recordingIdsInOrder(recordings, seriesRules) else emptyList()) +
+        (if (shows(DlFilter.RECEIVER)) tv.own.owntv.glcn.receiver.ReceiverLibrary.rowIds() else emptyList()) +
+        (if (shows(DlFilter.MOVIES)) moviesOnTv.map { dk(it.id) } else emptyList()) +
+        (if (shows(DlFilter.SERIES)) seriesOnTv.map { dk(it.id) } else emptyList())
+    val receiverCount = if (tv.own.owntv.glcn.receiver.ReceiverStore.config.configured) ReceiverLibrary.movies.size + ReceiverLibrary.timers.size else 0
+    val counts = mapOf(
+        DlFilter.DOWNLOADING to downloading.size, DlFilter.RECORDINGS to recordings.size, DlFilter.RECEIVER to receiverCount,
+        DlFilter.MOVIES to moviesOnTv.size, DlFilter.SERIES to seriesOnTv.size,
+    )
+    // A kind that has emptied (the last one deleted) is no longer a tab: back to everything.
+    LaunchedEffect(counts[filter]) { if (filter != DlFilter.ALL && (counts[filter] ?: 0) == 0) filter = DlFilter.ALL }
 
     val rowFocus = remember { HashMap<Long, FocusRequester>() }
     fun focusOf(id: Long) = rowFocus.getOrPut(id) { FocusRequester() }
@@ -263,9 +299,51 @@ fun DownloadsScreen(
     val missing by vm.missingFiles.collectAsStateWithLifecycle()
 
     // glcn: the focused download's wide picture behind the page, as in Movies — this was the one section with no art.
-    val focusedArt = lastFocusedId?.takeIf { listFocused && it >= DOWNLOAD_KEYS }?.let { id ->
+    val focusedArt = lastFocusedId?.takeIf { !grid && listFocused && it >= DOWNLOAD_KEYS }?.let { id ->
         downloads.firstOrNull { dk(it.id) == id }?.let { d -> details[d.id]?.artUrl ?: d.posterUrl }
     }?.takeIf { it.isNotBlank() }
+
+    val askDelete: (DownloadEntity) -> Unit = { d ->
+        confirmDelete = PendingDelete(dk(d.id), details[d.id]?.title ?: d.title, recording = false) { vm.delete(d) }
+    }
+    // glcn: the covers view — what is finished and can be played, a card each.
+    val cards: List<DlCard> = if (!grid) emptyList() else buildList {
+        val finished = (if (shows(DlFilter.MOVIES)) moviesOnTv else emptyList()) + (if (shows(DlFilter.SERIES)) seriesOnTv else emptyList())
+        for (d in finished) {
+            val info = details[d.id]
+            val unplayable = d.filePath in missing || tv.own.owntv.core.download.isServerDownload(d.filePath)
+            add(DlCard(
+                dk(d.id), info?.title ?: d.title, downloadLine(d, info), info?.artUrl ?: d.posterUrl, null,
+                play = if (!unplayable) ({
+                    vm.play(d)
+                    if (!externalPlayerOn || tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(d.streamUrl)) onFullscreen() else wentExternal()
+                }) else null,
+                delete = { askDelete(d) },
+            ))
+        }
+        if (shows(DlFilter.RECORDINGS)) for (r in recordingsSorted.filter { it.status == RecordingStatus.COMPLETED }) {
+            add(DlCard(
+                r.id, r.title, r.channelName + stringResource(R.string.content_epg_bits_separator) + recordingWhen(r.startMs), null, r.channelIconUrl,
+                play = if (r.filePath !in recMissing) ({ recVm.play(r); if (!recExternal) onFullscreen() else wentExternal() }) else null,
+                delete = { confirmDelete = PendingDelete(r.id, r.title, recording = true) { recVm.delete(r) } },
+            ))
+        }
+        if (shows(DlFilter.RECEIVER) && tv.own.owntv.glcn.receiver.ReceiverStore.config.configured) {
+            ReceiverLibrary.movies.forEachIndexed { i, m ->
+                val id = ReceiverLibrary.movieId(i)
+                val minutes = (m.lengthSec / 60).toInt().coerceAtLeast(1)
+                add(DlCard(
+                    id, m.title,
+                    listOfNotNull(m.channel.takeIf { it.isNotBlank() }, pluralStringResource(R.plurals.recording_minutes, minutes, minutes), m.bytes.takeIf { it > 0 }?.let { fileSize(it) })
+                        .joinToString(stringResource(R.string.content_epg_bits_separator)),
+                    null, null,
+                    play = { ReceiverLibrary.playUrl(m)?.let { recVm.player.play(it, title = m.title, isLive = false, httpHeaders = ReceiverLibrary.playHeaders()); onFullscreen() } },
+                    delete = { confirmDelete = PendingDelete(id, m.title, recording = true) { scope.launch { ReceiverLibrary.delete(m) } } },
+                ))
+            }
+        }
+    }
+    val showGrid = grid && cards.isNotEmpty()
 
     BoxWithConstraints(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
         // Horizontal geometry is a fraction of the 1920 design width, so every zoom reflows.
@@ -342,6 +420,14 @@ fun DownloadsScreen(
                 onClick = destination::manage, modifier = Modifier.padding(bottom = 4.mpx))
         }
 
+        // glcn: the quick menu under the title: a tab for each kind with its count, the order and the view.
+        if (allIds.isNotEmpty()) DownloadsTabs(
+            counts = counts, filter = filter, onFilter = { filter = it },
+            sort = sort, onSort = { sort = sort.next() },
+            grid = grid, onGrid = { grid = !grid },
+            modifier = Modifier.padding(start = contentStart + 8.mpx, top = 128.mpx + warnShift),
+        )
+
         // The list: 1110 wide from the content edge, laid out wider by the focused row's glow and padded back.
         val glowRoom = 24.mpx
         val glowWide = Modifier.layout { measurable, constraints ->
@@ -349,7 +435,7 @@ fun DownloadsScreen(
             val placeable = measurable.measure(constraints.copy(minWidth = constraints.minWidth + extra * 2, maxWidth = constraints.maxWidth + extra * 2))
             layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(-extra, 0) }
         }
-        if (listIds.isEmpty()) {
+        if (allIds.isEmpty()) {
             // glcn: nothing at all — said once, in the middle of the page, with the one thing there is to do.
             Column(
                 Modifier.align(Alignment.Center).width(fx(900)),
@@ -365,8 +451,12 @@ fun DownloadsScreen(
                     height = 58.mpx, textSize = 20, modifier = Modifier.padding(top = 26.mpx),
                 )
             }
-        } else Box(Modifier.padding(start = contentStart, top = 150.mpx + warnShift).width(fx(1260) - contentStart).fillMaxSize()) {
-            CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
+        } else Box(Modifier.padding(start = contentStart, top = 196.mpx + warnShift).width((if (showGrid) fx(1860) else fx(1260)) - contentStart).fillMaxSize()) {
+            if (showGrid) DownloadsGrid(cards, ::focusOf, rowFocused, Modifier.onFocusChanged {
+                if (listFocused && !it.hasFocus) listFocusLostAt = System.currentTimeMillis()
+                listFocused = it.hasFocus
+            })
+            else CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
                 LazyColumn(
                     state = listState,
                     contentPadding = PaddingValues(start = glowRoom, end = glowRoom, bottom = 40.mpx),
@@ -377,15 +467,12 @@ fun DownloadsScreen(
                         }
                         .focusGroup(),
                 ) {
-                    val askDelete: (DownloadEntity) -> Unit = { d ->
-                        confirmDelete = PendingDelete(dk(d.id), details[d.id]?.title ?: d.title, recording = false) { vm.delete(d) }
-                    }
                     val downloadFocused: (Long) -> Unit = { rowFocused(dk(it)) }
-                    downloadGroup(R.string.content_downloads_group_downloading, downloading, first = true) { d ->
+                    if (shows(DlFilter.DOWNLOADING)) downloadGroup(R.string.content_downloads_group_downloading, downloading, first = true) { d ->
                         DownloadItem(d, details[d.id], active?.takeIf { it.id == d.id }, downloading, vm, onFullscreen, externalPlayerOn, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
                     }
-                    recordingItems(
-                        recordings = recordings,
+                    if (shows(DlFilter.RECORDINGS)) recordingItems(
+                        recordings = recordingsSorted,
                         seriesRules = seriesRules,
                         focusOf = ::focusOf,
                         onFocused = rowFocused,
@@ -397,17 +484,17 @@ fun DownloadsScreen(
                         onStopSeries = { rule -> acted(tv.own.owntv.features.recordings.seriesRowId(rule)); recVm.stopSeries(rule) },
                         missing = recMissing,
                     )
-                    receiverItems(
+                    if (shows(DlFilter.RECEIVER)) receiverItems(
                         focusOf = ::focusOf,
                         onFocused = rowFocused,
                         onPlay = { m -> ReceiverLibrary.playUrl(m)?.let { recVm.player.play(it, title = m.title, isLive = false, httpHeaders = ReceiverLibrary.playHeaders()); onFullscreen() } },
                         onDeleteMovie = { id, m -> confirmDelete = PendingDelete(id, m.title, recording = true) { scope.launch { ReceiverLibrary.delete(m) } } },
                         onCancelTimer = { id, t -> acted(id); scope.launch { ReceiverLibrary.cancel(t) } },
                     )
-                    downloadGroup(R.string.common_nav_movies, moviesOnTv, first = false) { d ->
+                    if (shows(DlFilter.MOVIES)) downloadGroup(R.string.common_nav_movies, moviesOnTv, first = false) { d ->
                         DownloadItem(d, details[d.id], null, downloading, vm, onFullscreen, externalPlayerOn, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
                     }
-                    downloadGroup(R.string.common_nav_series, seriesOnTv, first = false) { d ->
+                    if (shows(DlFilter.SERIES)) downloadGroup(R.string.common_nav_series, seriesOnTv, first = false) { d ->
                         DownloadItem(d, details[d.id], null, downloading, vm, onFullscreen, externalPlayerOn, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
                     }
                 }
@@ -415,9 +502,9 @@ fun DownloadsScreen(
         }
 
         // The recordings card keeps its corner while there are recordings and no download's picture is up there.
-        if (recordings.isNotEmpty() && focusedArt == null) RecordingsCard(
+        if (!showGrid && recordings.isNotEmpty() && focusedArt == null) RecordingsCard(
             recordings = recordings, recorded = recorded, onOpenGuide = onOpenGuide,
-            modifier = Modifier.padding(start = fx(1330), top = 176.mpx + warnShift).width(fx(526)),
+            modifier = Modifier.padding(start = fx(1330), top = 222.mpx + warnShift).width(fx(526)),
         )
     }
 

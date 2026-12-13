@@ -807,7 +807,28 @@ private const val DAVIS_GAMES = "-"
 @Composable
 internal fun venueText(m: Match): String? {
     val read by tv.own.owntv.core.sports.Venues.version.collectAsStateWithLifecycle()
-    return if (read < 0) null else tv.own.owntv.core.sports.Venues.of(m)
+    val place = if (read < 0) null else tv.own.owntv.core.sports.Venues.of(m)
+    // glcn: ESPN writes the country in English ("…, Córdoba, Spain"): said in the app's language.
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    return place?.let { localisedCountry(it, locale) }
+}
+
+private val countryNames = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
+
+/** The last ", Country" of a venue line turned from English into [locale]'s name for that country. */
+internal fun localisedCountry(place: String, locale: java.util.Locale): String {
+    if (locale.language == "en") return place
+    val at = place.lastIndexOf(", ")
+    if (at < 0) return place
+    val names = countryNames.getOrPut(locale.toLanguageTag()) {
+        java.util.Locale.getISOCountries().associate { iso ->
+            val l = java.util.Locale("", iso)
+            l.getDisplayCountry(java.util.Locale.ENGLISH) to l.getDisplayCountry(locale)
+        }
+    }
+    val country = place.substring(at + 2)
+    val local = names[country]?.takeIf { it.isNotBlank() } ?: return place
+    return place.substring(0, at + 2) + local
 }
 
 /** glcn: the competition's logo — the tournament's own (tennis), the feed's (for a dark ground under a dark style), or ours. */
