@@ -54,7 +54,7 @@ internal fun ReceiverSettingsRows() {
             title = stringResource(R.string.glcn_rx_target),
             value = SettingValue.Segmented(options, if (ReceiverStore.target == ReceiverStore.Target.RECEIVER) 1 else 0),
             onClick = {
-                ReceiverStore.setTarget(
+                ReceiverStore.chooseTarget(
                     if (ReceiverStore.target == ReceiverStore.Target.RECEIVER) ReceiverStore.Target.DEVICE
                     else ReceiverStore.Target.RECEIVER,
                 )

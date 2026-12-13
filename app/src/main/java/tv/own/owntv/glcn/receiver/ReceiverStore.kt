@@ -61,10 +61,10 @@ object ReceiverStore {
                 if (value.configured) putString(KEY_CONFIG, encrypt(encode(value))) else remove(KEY_CONFIG)
             }
         }
-        if (!value.configured) setTarget(Target.DEVICE)
+        if (!value.configured) chooseTarget(Target.DEVICE)
     }
 
-    fun setTarget(value: Target) {
+    fun chooseTarget(value: Target) {
         target = if (config.configured) value else Target.DEVICE
         app?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit { putString(KEY_TARGET, target.name) }
     }
