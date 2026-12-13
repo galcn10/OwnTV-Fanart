@@ -279,6 +279,12 @@
     <string name="glcn_dl_sort_recent">Recientes</string>
     <string name="glcn_dl_sort_name">Nombre</string>
     <string name="glcn_dl_sort_size">Tamaño</string>
+    <string name="glcn_cover_f1">Fórmula 1</string>
+    <string name="glcn_cover_motor">Motor</string>
+    <string name="glcn_cover_tennis">Tenis</string>
+    <string name="glcn_cover_basket">Baloncesto</string>
+    <string name="glcn_cover_football">Fútbol</string>
+    <string name="glcn_cover_sport">Deporte</string>
     <string name="glcn_dl_view_list">Vista: lista</string>
     <string name="glcn_dl_view_grid">Vista: carátulas</string>
 </resources>

@@ -325,7 +325,7 @@ fun DownloadsScreen(
         }
         if (shows(DlFilter.RECORDINGS)) for (r in recordingsSorted.filter { it.status == RecordingStatus.COMPLETED }) {
             add(DlCard(
-                r.id, r.title, r.channelName + stringResource(R.string.content_epg_bits_separator) + recordingWhen(r.startMs), null, r.channelIconUrl,
+                r.id, r.title, r.channelName + stringResource(R.string.content_epg_bits_separator) + recordingWhen(r.startMs), null, r.channelIconUrl, channel = r.channelName,
                 play = if (r.filePath !in recMissing) ({ recVm.play(r); if (!recExternal) onFullscreen() else wentExternal() }) else null,
                 delete = { confirmDelete = PendingDelete(r.id, r.title, recording = true) { recVm.delete(r) } },
             ))

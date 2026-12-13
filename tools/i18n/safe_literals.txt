@@ -1881,6 +1881,45 @@
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	(
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	-
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	w342
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	(en directo)
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	acb
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	alcaraz
+2	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	atp
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	baloncesto
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	campeon
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	champions
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	cincinn
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	clasificacion
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	conference league
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	copa davis
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	copa del rey
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	dakar
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	dazn
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	deportes
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	djokovic
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	eurobasket
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	eurocopa
+2	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	euroliga
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	europa league
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	eurosport
+3	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	f1
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	formula 1
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	futbol
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	gol
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	golf
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	gp de
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	jornada
+2	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	laliga
+2	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	libres
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	masters 1000
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	moto2
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	moto3
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	motociclismo
+2	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	motogp
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	mundial
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	nadal
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	nba
 1	technical	app/src/main/java/tv/own/owntv/glcn/ratings/MdbListClient.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/glcn/ratings/MdbListClient.kt	%
 1	technical	app/src/main/java/tv/own/owntv/glcn/ratings/MdbListClient.kt	%.1f

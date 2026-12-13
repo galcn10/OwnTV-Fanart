@@ -120,9 +120,9 @@ fun DlSort.next(): DlSort = DlSort.entries[(ordinal + 1) % DlSort.entries.size]
  * "(EN DIRECTO) …" or "A - B - Competition") are not looked up: a wrong film is worse than the channel's logo.
  */
 @Composable
-fun rememberFilmPoster(title: String): String? {
+fun rememberFilmPoster(title: String, enabled: Boolean = true): String? {
     val clean = title.trim()
-    val skip = clean.startsWith("(") || clean.contains(" - ") || clean.length < 3
+    val skip = !enabled || clean.startsWith("(") || clean.contains(" - ") || clean.length < 3
     val resolver: ProgrammeArtResolver = org.koin.compose.koinInject()
     return produceState<String?>(null, clean) {
         value = if (skip) null else runCatching { resolver.filmFor(clean, null) }.getOrNull()
@@ -146,7 +146,8 @@ fun DownloadsGrid(
         verticalArrangement = Arrangement.spacedBy(26.mpx),
     ) {
         items(cards, key = { it.id }) { c ->
-            val found = if (c.art == null) rememberFilmPoster(c.title) else null
+            val sport = if (c.art == null) coverSportOf(c.title, c.channel) else null
+            val found = if (c.art == null) rememberFilmPoster(c.title, enabled = sport == null) else null
             val picture = c.art ?: found
             StagePoster(
                 title = c.title,
@@ -159,6 +160,8 @@ fun DownloadsGrid(
             ) {
                 if (picture != null) {
                     AsyncImage(model = picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                } else if (sport != null && c.channelLogo.isNullOrBlank()) {
+                    SportCover(sport, c.channel)
                 } else {
                     Box(Modifier.fillMaxSize().background(stageStillBack).padding(18.mpx), contentAlignment = Alignment.Center) {
                         if (!c.channelLogo.isNullOrBlank()) {

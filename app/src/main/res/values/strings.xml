@@ -280,6 +280,12 @@
     <string name="glcn_dl_sort_recent">Newest</string>
     <string name="glcn_dl_sort_name">Name</string>
     <string name="glcn_dl_sort_size">Size</string>
+    <string name="glcn_cover_f1">Formula 1</string>
+    <string name="glcn_cover_motor">Motor</string>
+    <string name="glcn_cover_tennis">Tennis</string>
+    <string name="glcn_cover_basket">Basketball</string>
+    <string name="glcn_cover_football">Football</string>
+    <string name="glcn_cover_sport">Sport</string>
     <string name="glcn_dl_view_list">View: list</string>
     <string name="glcn_dl_view_grid">View: covers</string>
 </resources>
