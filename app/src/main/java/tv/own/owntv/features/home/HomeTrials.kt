@@ -48,6 +48,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -411,7 +412,15 @@ private fun Tile(onClick: () -> Unit, modifier: Modifier, picture: String?, onLo
             }
             content()
             // The focus fill sits under the picture, so a tile with one showed no focus: the ring goes over it.
-            if (focused) Box(Modifier.fillMaxSize().border(5.mpx, stageAccent.accent, RoundedCornerShape(22.mpx)))
+            if (focused) {
+                // A style with a second accent (Brasa) rings in its gradient, as the other cards do.
+                val a = stageAccent
+                val second = if (a.ownSecond) a.second else tv.own.owntv.glcn.EmberFocus.second
+                val ring: Brush = if (second == null) SolidColor(a.accent) else Brush.horizontalGradient(
+                    if (a.ownSecond) tv.own.owntv.glcn.EmberFocus.stops(a.accent, second) else tv.own.owntv.glcn.EmberFocus.sweepOf(a.accent, second),
+                )
+                Box(Modifier.fillMaxSize().border(5.mpx, ring, RoundedCornerShape(22.mpx)))
+            }
         }
     }
 }
