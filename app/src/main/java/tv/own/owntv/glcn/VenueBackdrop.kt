@@ -44,10 +44,10 @@ fun venuePhoto(m: Match): Venues.VenuePhoto? {
  * licence in a corner, as Commons asks. Nothing when there is no photo: the box looks as it always did.
  */
 @Composable
-fun BoxScope.VenueBackdrop(photo: Venues.VenuePhoto, radius: Dp, creditSize: Float = 12f) {
+fun BoxScope.VenueBackdrop(photo: Venues.VenuePhoto, radius: Dp, creditSize: Float = 12f, wash: Float = 0f) {
     val pal = LocalStagePalette.current
-    val top = if (pal.isLight) 0.66f else 0.52f
-    val bottom = if (pal.isLight) 0.88f else 0.84f
+    val top = (if (pal.isLight) 0.66f else 0.52f) + wash
+    val bottom = (if (pal.isLight) 0.88f else 0.84f) + wash / 2
     Box(Modifier.matchParentSize().clip(RoundedCornerShape(radius))) {
         coil3.compose.AsyncImage(
             model = photo.url, contentDescription = null, contentScale = ContentScale.Crop,

@@ -1,5 +1,8 @@
 package tv.own.owntv.features.sports
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import tv.own.owntv.glcn.VenueBackdrop
 import tv.own.owntv.glcn.CourtBackdrop
 import androidx.compose.foundation.rememberScrollState
@@ -88,6 +91,11 @@ private enum class MatchTab { TIMELINE, WEEKEND, STATS, LINEUPS, TABLE, DRAW, FO
 internal val TierGuide = Color(0xFF9FE07E)
 internal val TierEvent = Color(0xFF7FD3FF)
 internal val TierPick = Color(0xFFE7C56A)
+
+/** glcn: the tier colours are pastels for a dark page; on a light one they are darkened so the text reads. */
+@Composable
+internal fun tierInk(c: Color): Color =
+    if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) androidx.compose.ui.graphics.lerp(c, Color.Black, 0.5f) else c
 
 /**
  * A match. Left: the crumb, the score header, the tabs and their content, all
@@ -218,9 +226,20 @@ fun SportsMatchScreen(
                     }
                 }
                 item {
+                    // glcn: the tabs sit closer so more of them fit, and the end fades while some are still out of sight.
+                    val tabScroll = rememberScrollState()
                     Row(
-                        Modifier.fillMaxWidth().padding(top = 21.mpx).horizontalScroll(rememberScrollState()).focusRestorer().focusGroup(),
-                        horizontalArrangement = Arrangement.spacedBy(8.mpx),
+                        Modifier.fillMaxWidth().padding(top = 21.mpx)
+                            .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                            .drawWithContent {
+                                drawContent()
+                                if (tabScroll.canScrollForward) drawRect(
+                                    Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - 72.mpx.toPx(), endX = size.width),
+                                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                                )
+                            }
+                            .horizontalScroll(tabScroll).focusRestorer().focusGroup(),
+                        horizontalArrangement = Arrangement.spacedBy(2.mpx),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         val tabs = MatchTab.entries.filter {
@@ -332,6 +351,7 @@ fun SportsMatchScreen(
                     items(shown, key = { it.channel.id }) { o ->
                         ChannelRow(
                             o, m,
+                            playing = previewOn && o.channel.id == video?.channel?.id,
                             onClick = { play(o) },
                             onHold = { vm.rememberChannel(m, o.channel) },
                             modifier = Modifier
@@ -492,7 +512,7 @@ private fun Form(m: Match, summary: MatchSummary?) {
                 form[c.team.id].orEmpty().forEach { g ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
                         val (letter, color) = when (g.result) {
-                            "W" -> stringResource(R.string.sports_table_won) to TierGuide
+                            "W" -> stringResource(R.string.sports_table_won) to tierInk(TierGuide)
                             "L" -> stringResource(R.string.sports_table_lost) to SportsLive
                             else -> stringResource(R.string.sports_table_drawn) to StageColors.Muted
                         }
@@ -538,7 +558,7 @@ private fun ScoreHeader(m: Match, summary: MatchSummary?, hidden: Boolean, onRev
       val photo = tv.own.owntv.glcn.venuePhoto(m)
       val court = if (photo == null) tv.own.owntv.glcn.courtOf(m) else null
       Box(Modifier.fillMaxWidth()) {
-        if (photo != null) VenueBackdrop(photo, r) else if (court != null) CourtBackdrop(court, r)
+        if (photo != null) VenueBackdrop(photo, r, wash = 0.08f) else if (court != null) CourtBackdrop(court, r)
         Column(Modifier.fillMaxWidth().padding(horizontal = 33.mpx, vertical = 27.mpx).padding(bottom = if (photo != null || court != null) 12.mpx else 0.mpx)) {
             if (m.sport.isRace) { RaceHeaderContent(m, hidden); return@Column }
             val home = m.home
@@ -697,6 +717,13 @@ private fun Lineups(m: Match, summary: MatchSummary?) {
                 // glcn: the eleven on a pitch when the formation and the positions add up; otherwise the list below.
                 if (l != null && tv.own.owntv.features.sports.pitchRows(l) != null) {
                     LineupPitch(l)
+                    // glcn: the bench, in a line or two under the pitch.
+                    if (l.bench.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.glcn_sports_bench, l.bench.joinToString(stringResource(R.string.content_epg_bits_separator)) { listOfNotNull(it.jersey, it.name.trim().substringAfterLast(' ')).joinToString(" ") }),
+                            style = stageText(15, 500), color = StageColors.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.mpx),
+                        )
+                    }
                     return@Column
                 }
                 l?.starters?.forEach { p ->
@@ -769,10 +796,9 @@ internal fun ChannelRow(o: WatchOption, m: Match, onClick: () -> Unit, onHold: (
                 qualityTag(o.facets.qualityRank)?.let { StageTag(it) }
             }
             val (color, icon, text) = when {
-                playing -> Triple(StageColors.Muted, null, stringResource(R.string.sports_playing_now))
-                o.tier == WatchTier.GUIDE -> Triple(TierGuide, OwnTVIcon.EPG, o.guideTitle?.let { stringResource(R.string.sports_reason_guide, it) } ?: stringResource(R.string.sports_confirmed))
-                o.tier == WatchTier.EVENT -> Triple(TierEvent, OwnTVIcon.LIVE_TV, stringResource(R.string.sports_reason_event))
-                o.tier == WatchTier.REMEMBERED -> Triple(TierPick, OwnTVIcon.STAR, stringResource(R.string.sports_reason_pick, leagueName(m)))
+                o.tier == WatchTier.GUIDE -> Triple(tierInk(TierGuide), OwnTVIcon.EPG, o.guideTitle?.let { stringResource(R.string.sports_reason_guide, it) } ?: stringResource(R.string.sports_confirmed))
+                o.tier == WatchTier.EVENT -> Triple(tierInk(TierEvent), OwnTVIcon.LIVE_TV, stringResource(R.string.sports_reason_event))
+                o.tier == WatchTier.REMEMBERED -> Triple(tierInk(TierPick), OwnTVIcon.STAR, stringResource(R.string.sports_reason_pick, leagueName(m)))
                 else -> Triple(StageColors.Muted, null, stringResource(R.string.sports_reason_likely, leagueName(m)))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.mpx), verticalAlignment = Alignment.CenterVertically) {

@@ -63,3 +63,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🎬 Receiver recordings now play through the receiver's own file service (the same address as the connection), sending the password to the player. The playback address is only needed if it differs.
 - 🎞️ Programme info: films the guide names "Title · Original title" are now looked up again, so their year and rating (★) show up instead of being treated like a series episode.
 - ⭐ Film scores from MDBList (IMDb, Rotten Tomatoes, Metacritic, Letterboxd) as chips in the programme info screen. Paste your own free MDBList key in Settings › Metadata; the key is stored encrypted and nothing shows without it.
+- 🎨 Match page polish: the tabs sit closer and fade at the edge while more remain, line-ups get a flatter pitch with readable names and the bench, the header wash is a bit stronger, channel reasons read on light themes, and the channel on the preview shows a tick.
