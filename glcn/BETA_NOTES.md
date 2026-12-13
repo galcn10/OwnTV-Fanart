@@ -68,3 +68,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🗂️ Downloads: a quick menu of tabs with counts (Everything, Downloading, Recordings, On the receiver, Movies, Series), a sort button (newest, name, size) and a covers view with posters; recordings look up a poster like the guide does.
 - 🏆 Tables: a coloured bar before each place marks its zone (promotion, play-off, relegation) when the feed notes it, and the column headings read on the highlighted panel.
 - 📊 Match stats get more room and thicker bars, and the venue's country is shown in the app's language.
+- 🔧 Playing a recording from the receiver goes through a small local relay inside the app (127.0.0.1), so both players read it the same way the app's own client does.

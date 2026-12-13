@@ -84,10 +84,11 @@ object ReceiverLibrary {
         refresh()
     }
 
-    fun playUrl(movie: ReceiverMovie): String? = OpenWebifClient(ReceiverStore.config).playUrl(movie)
+    /** A local address the app itself serves the recording from, so the players never talk to the receiver directly. */
+    fun playUrl(movie: ReceiverMovie): String? = ReceiverProxy.urlFor(movie)
 
-    /** The credentials for the player, so it can open the file without them being inside the address. */
-    fun playHeaders(): String? = OpenWebifClient(ReceiverStore.config).playHeaders()
+    /** Nothing to send: the local address needs no credentials (the proxy adds them). */
+    fun playHeaders(): String? = null
 }
 
 /** The "On the receiver" group of the Recordings tab: what it will record, then what it has recorded. */

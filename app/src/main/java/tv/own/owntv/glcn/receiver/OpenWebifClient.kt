@@ -130,6 +130,19 @@ class OpenWebifClient(private val config: ReceiverStore.Config, client: OkHttpCl
             .build().toString()
     }
 
+    private val streamHttp = http.newBuilder().readTimeout(40, TimeUnit.SECONDS).build()
+
+    /** Opens [file] on the receiver for a stream, with the credentials and the player's [range]; the caller closes it. */
+    fun openFile(file: String, range: String?): okhttp3.Response? = runCatching {
+        val b = playBase ?: return null
+        val url = b.newBuilder().encodedPath("/file").addQueryParameter("file", file).build()
+        val req = Request.Builder().url(url).header("Accept-Encoding", "identity").apply {
+            if (!range.isNullOrBlank()) header("Range", range)
+            if (config.user.isNotBlank()) header("Authorization", Credentials.basic(config.user, config.password))
+        }.build()
+        streamHttp.newCall(req).execute()
+    }.getOrNull()
+
     /** The credentials as the player's header block (`Key: Value`), empty when the receiver needs none. */
     fun playHeaders(): String? =
         if (config.user.isBlank()) null else "Authorization: " + Credentials.basic(config.user, config.password)
