@@ -1086,8 +1086,13 @@ fun StagePoster(
         Spacer(Modifier.height(12.mpx))
         // glcn: the focused card's name rises into place under it; the others rest a little lower.
         val titleRise by androidx.compose.animation.core.animateFloatAsState(if (focused) 0f else 1f, ownTvTween(260), label = "posterTitle")
+        // glcn: "Del Revés (2015)" with 2015 already on the line below: the year is said once.
+        val shownTitle = remember(title, line) {
+            val y = line?.take(4)?.takeIf { it.length == 4 && it.all(Char::isDigit) }
+            if (y != null && title.endsWith(y + CLOSE_PAREN) && title.dropLast(5).endsWith(OPEN_PAREN) && title.dropLast(6).endsWith(SPACE)) title.dropLast(7) else title
+        }
         Text(
-            title,
+            shownTitle,
             modifier = Modifier.graphicsLayer { translationY = titleRise * POSTER_TITLE_DROP.toPx() },
             style = if (line != null) stageText(18, 700) else stageText(if (compact) 15.5f else 17f, if (focused) 700 else 600),
             color = if (focused || line != null) stageTone(Color.White, StageColors.Text) else StageColors.Muted,
@@ -1503,3 +1508,7 @@ private const val STILL_POP = 1.08f
 fun stageBadgeDisc(accent: Color): Color = if (accent.luminance() > WATCHED_PALE) BADGE_DARK else accent
 
 private val BADGE_DARK = Color(0xF0111820)
+
+private const val OPEN_PAREN = '('
+private const val CLOSE_PAREN = ')'
+private const val SPACE = ' '
