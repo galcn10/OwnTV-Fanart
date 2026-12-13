@@ -77,3 +77,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🎞️ Downloads covers: episodes, documentaries and other captures get a cover too (same look as sport, by kind), the tennis events (Wimbledon, US Open, Six Kings Slam…) are recognised, and the M+ Campeones channel no longer turns a film into sport.
 - 🔧 A film the guide names twice ("Title · Title") shows its name once in the channel banner and the guide.
 - 🎨 League tables explain their colour bars: a line under the table names each zone ("1–4 · Champions League") in the bar's colour.
+- 🏠 Home layout "For you" is no longer a trial: it is in the layout picker and the first-run setup with its description, and the "Beta" wording is gone.

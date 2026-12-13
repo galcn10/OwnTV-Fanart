@@ -283,7 +283,7 @@ fun LumenHome(
         }
     }
     if (state.isLoading) return
-    if (tv.own.owntv.BuildConfig.GLCN_BETA) when (layout) {
+    when (layout) {
         HOME_LAYOUT_FOR_YOU, HOME_LAYOUT_FOR_YOU_OLD -> { ForYouHome(state, tabs, matches, nextMatch, reminders, vm::toggleTonightReminder, onPlayChannel, onOpenMatch, onChildFocused, entry, contentStart, modifier, sportsVm, menuFocus); return }
     }
 

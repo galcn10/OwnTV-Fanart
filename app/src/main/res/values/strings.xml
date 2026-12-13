@@ -173,7 +173,7 @@
     <string name="glcn_region_south_america">South America</string>
     <string name="glcn_region_central_america">Central America and the Caribbean</string>
     <string name="glcn_home_backdrop_foryou">For you</string>
-    <string name="glcn_setup_home_foryou">Beta. A mosaic: keep watching large, a live channel, a match, what is new and tonight; your rows below.</string>
+    <string name="glcn_setup_home_foryou">A mosaic: keep watching large, a live channel, a match, what is new and tonight; your rows below.</string>
     <string name="glcn_home_foryou_new">New in your playlists</string>
     <string name="glcn_home_foryou_tonight">Tonight</string>
     <string name="glcn_home_foryou_no_match">No matches today</string>

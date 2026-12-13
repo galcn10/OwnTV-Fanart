@@ -42,20 +42,18 @@ import tv.own.owntv.ui.theme.stageAccent
 fun HomeLayoutPicker(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(80); runCatching { first.requestFocus() } }
-    // glcn (beta): a layout on trial after the four — For you.
-    val trial = tv.own.owntv.BuildConfig.GLCN_BETA
     val names = listOf(
         R.string.glcn_home_backdrop_classic, R.string.glcn_home_backdrop_cinema,
         R.string.glcn_home_backdrop_panel, R.string.glcn_home_backdrop_dock,
-    ) + if (trial) listOf(R.string.glcn_home_backdrop_foryou) else emptyList()
+    ) + listOf(R.string.glcn_home_backdrop_foryou)
     val lines = listOf(
         R.string.glcn_setup_home_classic, R.string.glcn_setup_home_cinema,
         R.string.glcn_setup_home_panel, R.string.glcn_setup_home_dock,
-    ) + if (trial) listOf(R.string.glcn_setup_home_foryou) else emptyList()
+    ) + listOf(R.string.glcn_setup_home_foryou)
     StagePopup(onDismiss = onDismiss, title = stringResource(R.string.glcn_home_backdrop_title), width = 1620.mpx) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
             names.forEachIndexed { mode, name ->
-                val picked = mode == current
+                val picked = mode == (if (current == 5) 4 else current)
                 StageSurface(
                     onClick = { onPick(mode); onDismiss() },
                     radius = 22.mpx,
@@ -71,7 +69,7 @@ fun HomeLayoutPicker(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit)
                         )
                         Text(
                             stringResource(lines[mode]),
-                            style = stageText(15, 500), color = if (focused) stageAccent.onAccent.copy(alpha = 0.9f) else StageColors.Dim, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                            style = stageText(15, 500), color = if (focused) stageAccent.onAccent.copy(alpha = 0.9f) else StageColors.Dim, maxLines = 5, overflow = TextOverflow.Ellipsis,
                             textAlign = TextAlign.Start,
                         )
                     }

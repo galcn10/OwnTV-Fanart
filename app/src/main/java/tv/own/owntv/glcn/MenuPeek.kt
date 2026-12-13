@@ -64,8 +64,8 @@ object MenuPeek {
 
     fun clear() { section = null }
 
-    /** glcn (beta): Home layouts 4 and 5 (Now and next, For you) are drawn by LumenHome, as the Dock (3) is. */
-    fun trialHome(layout: Int): Boolean = tv.own.owntv.BuildConfig.GLCN_BETA && layout in 4..5
+    /** glcn: Home layouts 4 and 5 (For you, and the older number it was saved under) are drawn by LumenHome, as the Dock (3) is. */
+    fun trialHome(layout: Int): Boolean = layout in 4..5
 
     private val PEEKABLE = setOf(MainSection.LIVE_TV, MainSection.EPG, MainSection.SPORTS, MainSection.MOVIES, MainSection.SERIES)
 }
