@@ -27,7 +27,7 @@ object ReceiverStore {
     data class Config(
         /** OpenWebif, as the app reaches it: `host:port` or a full `http://host:port`. */
         val address: String = "",
-        /** Where a recording is played from (the receiver's streaming port); blank = same host, port 8001. */
+        /** Where a recording is played from; blank = the same address as above. */
         val playAddress: String = "",
         val user: String = "",
         val password: String = "",

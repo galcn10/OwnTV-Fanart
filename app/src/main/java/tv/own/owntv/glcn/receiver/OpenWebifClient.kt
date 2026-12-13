@@ -46,9 +46,8 @@ class OpenWebifClient(private val config: ReceiverStore.Config, client: OkHttpCl
 
     private val base: HttpUrl? = normalise(config.address)
 
-    /** The receiver's streaming base, for playing a recording: same host on 8001 unless an address was given. */
-    private val playBase: HttpUrl? = config.playAddress.takeIf { it.isNotBlank() }?.let(::normalise)
-        ?: base?.newBuilder()?.port(8001)?.build()
+    /** Where a recording is played from: the playback address if one was given, else the same one as the API. */
+    private val playBase: HttpUrl? = config.playAddress.takeIf { it.isNotBlank() }?.let(::normalise) ?: base
 
     /** Answers with the receiver's name, proving address and password both work. */
     fun ping(): Result<String> = getJson("/api/about").mapCatching { o ->
@@ -124,12 +123,16 @@ class OpenWebifClient(private val config: ReceiverStore.Config, client: OkHttpCl
     fun deleteMovie(m: ReceiverMovie): Result<Unit> = getJson("/api/moviedelete", "sRef" to m.sRef)
         .mapCatching { o -> check(o.optBoolean("result")) { "refused" } }
 
-    /** The URL a player opens for [m] (the receiver's streaming port; no credentials inside it). */
+    /** The URL a player opens for [m] (OpenWebif's /file, which sends the whole file and accepts ranges). */
     fun playUrl(m: ReceiverMovie): String? {
         val b = playBase ?: return null
         return b.newBuilder().encodedPath("/file").addQueryParameter("file", m.file)
             .build().toString()
     }
+
+    /** The credentials as the player's header block (`Key: Value`), empty when the receiver needs none. */
+    fun playHeaders(): String? =
+        if (config.user.isBlank()) null else "Authorization: " + Credentials.basic(config.user, config.password)
 
     /** The headers that carry the credentials, for a player that takes headers instead. */
     fun authHeader(): Map<String, String> =

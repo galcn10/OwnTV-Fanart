@@ -114,7 +114,7 @@ private fun ReceiverForm(onDismiss: () -> Unit) {
             )
             StageFieldRow(
                 icon = OwnTVIcon.PLAY, label = stringResource(R.string.glcn_rx_play), value = play,
-                onValueChange = { play = it }, placeholder = "192.168.1.50:8001",
+                onValueChange = { play = it }, placeholder = "192.168.1.50:88",
                 keyboardType = KeyboardType.Uri, modifier = Modifier.fillMaxWidth(),
             )
             StageFieldRow(

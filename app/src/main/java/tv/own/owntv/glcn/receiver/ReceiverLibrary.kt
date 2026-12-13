@@ -76,6 +76,9 @@ object ReceiverLibrary {
     }
 
     fun playUrl(movie: ReceiverMovie): String? = OpenWebifClient(ReceiverStore.config).playUrl(movie)
+
+    /** The credentials for the player, so it can open the file without them being inside the address. */
+    fun playHeaders(): String? = OpenWebifClient(ReceiverStore.config).playHeaders()
 }
 
 /** The "On the receiver" group of the Recordings tab: what it will record, then what it has recorded. */

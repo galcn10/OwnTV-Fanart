@@ -400,7 +400,7 @@ fun DownloadsScreen(
                     receiverItems(
                         focusOf = ::focusOf,
                         onFocused = rowFocused,
-                        onPlay = { m -> ReceiverLibrary.playUrl(m)?.let { recVm.player.play(it, title = m.title, isLive = false); onFullscreen() } },
+                        onPlay = { m -> ReceiverLibrary.playUrl(m)?.let { recVm.player.play(it, title = m.title, isLive = false, httpHeaders = ReceiverLibrary.playHeaders()); onFullscreen() } },
                         onDeleteMovie = { id, m -> confirmDelete = PendingDelete(id, m.title, recording = true) { scope.launch { ReceiverLibrary.delete(m) } } },
                         onCancelTimer = { id, t -> acted(id); scope.launch { ReceiverLibrary.cancel(t) } },
                     )
