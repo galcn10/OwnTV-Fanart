@@ -269,6 +269,7 @@
     <string name="glcn_rx_free">%1$s free</string>
     <string name="glcn_rx_empty">No recordings on the receiver</string>
     <string name="glcn_rx_delete">Delete from the receiver</string>
+    <string name="glcn_relay_note">Relay: %1$s</string>
     <string name="glcn_mdb_title">Scores from MDBList</string>
     <string name="glcn_mdb_help">Shows IMDb, Rotten Tomatoes, Metacritic and Letterboxd scores on a title\'s page. Get a free key at mdblist.com (Preferences › API) and paste it here. Leave it empty to turn it off.</string>
     <string name="glcn_mdb_placeholder">MDBList API key</string>

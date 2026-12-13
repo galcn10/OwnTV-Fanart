@@ -41,6 +41,9 @@ object ReceiverStore {
         private set
     private var app: Context? = null
 
+    /** The application context, once [init] has run. */
+    fun context(): Context? = app
+
     fun init(context: Context) {
         app = context.applicationContext
         val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)

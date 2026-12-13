@@ -7,6 +7,9 @@ import java.io.OutputStream
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
 import java.util.concurrent.Executors
 
 /**
@@ -42,7 +45,7 @@ object ReceiverProxy {
 
     private fun serve(c: Socket) {
         c.use { sock ->
-            runCatching {
+            try {
                 sock.soTimeout = 30_000
                 val ins = BufferedInputStream(sock.getInputStream())
                 val head = readHead(ins) ?: return
@@ -55,17 +58,34 @@ object ReceiverProxy {
                 val file = "http://127.0.0.1${parts[1]}".toHttpUrlOrNull()?.queryParameter("file")
                 val out = sock.getOutputStream()
                 if (file == null) { out.write(status(400, "Bad Request")); return }
+                val t0 = System.currentTimeMillis()
                 val resp = OpenWebifClient(ReceiverStore.config).openFile(file, range)
-                if (resp == null) { out.write(status(502, "Bad Gateway")); return }
+                if (resp == null) { note("sin respuesta del receptor"); out.write(status(502, "Bad Gateway")); return }
+                note("${resp.code} en ${System.currentTimeMillis() - t0} ms (${range ?: "sin rango"})")
+                var sent = 0L
                 resp.use { r ->
                     val sb = StringBuilder("HTTP/1.1 ${r.code} ${r.message.ifBlank { "OK" }}\r\n")
                     for (h in KEEP) r.header(h)?.let { sb.append(h).append(": ").append(it).append("\r\n") }
                     sb.append("Connection: close\r\n\r\n")
                     out.write(sb.toString().toByteArray())
-                    if (method != "HEAD") copy(r.body.byteStream(), out)
-                    out.flush()
+                    try {
+                        if (method != "HEAD") sent = copy(r.body.byteStream(), out)
+                        out.flush()
+                    } catch (e: IOException) {
+                        note("cortado tras $sent B: ${e.javaClass.simpleName} ${e.message.orEmpty().take(60)}")
+                    }
                 }
+            } catch (e: Exception) {
+                note("error ${e.javaClass.simpleName} ${e.message.orEmpty().take(80)}")
             }
+        }
+    }
+
+    /** A short on-screen line about the relay, for the beta (the players give no hint of why they fail). */
+    private fun note(text: String) {
+        val ctx = ReceiverStore.context() ?: return
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(ctx, ctx.getString(tv.own.owntv.R.string.glcn_relay_note, text), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -74,13 +94,16 @@ object ReceiverProxy {
     private fun status(code: Int, text: String): ByteArray =
         "HTTP/1.1 $code $text\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray()
 
-    private fun copy(from: java.io.InputStream, to: OutputStream) {
+    private fun copy(from: java.io.InputStream, to: OutputStream): Long {
         val buf = ByteArray(64 * 1024)
+        var total = 0L
         while (true) {
-            val n = from.read(buf)
+            val n = try { from.read(buf) } catch (e: IOException) { note("lectura del receptor falló tras $total B: ${e.javaClass.simpleName} ${e.message.orEmpty().take(60)}"); throw e }
             if (n < 0) break
             to.write(buf, 0, n)
+            total += n
         }
+        return total
     }
 
     /** The request's lines up to the blank one, or null when the connection ended or the head is absurdly long. */

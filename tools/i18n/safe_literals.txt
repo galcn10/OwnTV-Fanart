@@ -1986,6 +1986,7 @@
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverLibrary.kt	rx_hdr
 2	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverLibrary.kt	·
 4	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	${resp.code} en ${System.currentTimeMillis() - t0} ms (${range ?: "sin rango"})
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	127.0.0.1
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	:
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	Accept-Ranges
@@ -1999,12 +2000,17 @@
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	HTTP/1.1 $code $text Content-Length: 0 Connection: close
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	HTTP/1.1 ${r.code} ${r.message.ifBlank { "OK" }}
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	OK
+1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	cortado tras $sent B: ${e.javaClass.simpleName} ${e.message.orEmpty().take(60)}
+1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	error ${e.javaClass.simpleName} ${e.message.orEmpty().take(80)}
 2	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	file
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	http://127.0.0.1${parts[1]}
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	http://127.0.0.1:${port()}/f
+1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	lectura del receptor falló tras $total B: ${e.javaClass.simpleName} ${e.message.orEmpty().take(60)}
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	range:
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	receiver-proxy
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	receiver-proxy-accept
+1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	sin rango
+1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverProxy.kt	sin respuesta del receptor
 4	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverStore.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverStore.kt	:
 1	technical	app/src/main/java/tv/own/owntv/glcn/receiver/ReceiverStore.kt	AES/GCM/NoPadding

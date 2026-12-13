@@ -268,6 +268,7 @@
     <string name="glcn_rx_free">%1$s libres</string>
     <string name="glcn_rx_empty">No hay grabaciones en el receptor</string>
     <string name="glcn_rx_delete">Borrar del receptor</string>
+    <string name="glcn_relay_note">Relé: %1$s</string>
     <string name="glcn_mdb_title">Notas de MDBList</string>
     <string name="glcn_mdb_help">Muestra las notas de IMDb, Rotten Tomatoes, Metacritic y Letterboxd en la ficha de un título. Saca una clave gratis en mdblist.com (Preferencias › API) y pégala aquí. Déjala vacía para desactivarlo.</string>
     <string name="glcn_mdb_placeholder">Clave de la API de MDBList</string>
