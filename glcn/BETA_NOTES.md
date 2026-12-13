@@ -61,3 +61,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 📼 Recordings tab: when a receiver is set up, a new "On the receiver" group lists what it will record and what is on its disk (with the free space). OK plays a recording, and each row can be cancelled or deleted from the receiver.
 - 🌍 Style and theme names now follow the app's language (Ember, Dawn, Sunset, Snow… in English; Brasa, Alba, Atardecer, Nieve… in Spanish). Ría, Lumen and Aurora keep their names everywhere.
 - 🎬 Receiver recordings now play through the receiver's own file service (the same address as the connection), sending the password to the player. The playback address is only needed if it differs.
+- 🎞️ Programme info: films the guide names "Title · Original title" are now looked up again, so their year and rating (★) show up instead of being treated like a series episode.
