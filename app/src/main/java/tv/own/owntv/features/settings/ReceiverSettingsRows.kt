@@ -68,7 +68,6 @@ internal fun ReceiverSettingsRows() {
 private fun ReceiverForm(onDismiss: () -> Unit) {
     val start = ReceiverStore.config
     var address by remember { mutableStateOf(start.address) }
-    var play by remember { mutableStateOf(start.playAddress) }
     var user by remember { mutableStateOf(start.user) }
     var password by remember { mutableStateOf(start.password) }
     var connectedTo by remember { mutableStateOf<String?>(null) }
@@ -77,7 +76,7 @@ private fun ReceiverForm(onDismiss: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); runCatching { first.requestFocus() } }
 
-    fun current() = ReceiverStore.Config(address.trim(), play.trim(), user.trim(), password)
+    fun current() = ReceiverStore.Config(address.trim(), "", user.trim(), password)
 
     StagePopup(
         onDismiss = onDismiss,
@@ -111,11 +110,6 @@ private fun ReceiverForm(onDismiss: () -> Unit) {
                 icon = OwnTVIcon.NETWORK, label = stringResource(R.string.glcn_rx_address), value = address,
                 onValueChange = { address = it }, placeholder = "192.168.1.50:88",
                 keyboardType = KeyboardType.Uri, modifier = Modifier.fillMaxWidth().focusRequester(first),
-            )
-            StageFieldRow(
-                icon = OwnTVIcon.PLAY, label = stringResource(R.string.glcn_rx_play), value = play,
-                onValueChange = { play = it }, placeholder = "192.168.1.50:88",
-                keyboardType = KeyboardType.Uri, modifier = Modifier.fillMaxWidth(),
             )
             StageFieldRow(
                 icon = OwnTVIcon.PERSON, label = stringResource(R.string.glcn_rx_user), value = user,

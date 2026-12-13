@@ -253,7 +253,6 @@
     <string name="glcn_rx_title">Record on a receiver</string>
     <string name="glcn_rx_desc">Record on the disk of an Enigma2 receiver (VU+, Dreambox…) through its OpenWebif. Off until you enter an address.</string>
     <string name="glcn_rx_address">Receiver address</string>
-    <string name="glcn_rx_play">Playback address (optional)</string>
     <string name="glcn_rx_user">User</string>
     <string name="glcn_rx_pass">Password</string>
     <string name="glcn_rx_test">Test connection</string>

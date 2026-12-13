@@ -60,7 +60,7 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 📡 Record on a receiver: in Settings › Watching & recording you can now enter the address of an Enigma2 receiver (VU+, Dreambox…) with its OpenWebif user and password, test the connection, and choose "Record to: this device / receiver". Recordings scheduled from the guide or with "Schedule recording…" are then sent to the receiver's disk. Off until an address is saved; the password is stored encrypted.
 - 📼 Recordings tab: when a receiver is set up, a new "On the receiver" group lists what it will record and what is on its disk (with the free space). OK plays a recording, and each row can be cancelled or deleted from the receiver.
 - 🌍 Style and theme names now follow the app's language (Ember, Dawn, Sunset, Snow… in English; Brasa, Alba, Atardecer, Nieve… in Spanish). Ría, Lumen and Aurora keep their names everywhere.
-- 🎬 Receiver recordings now play through the receiver's own file service (the same address as the connection), sending the password to the player. The playback address is only needed if it differs.
+- 🎬 Receiver recordings now play through the receiver's own file service (the same address as the connection), sending the password to the player.
 - 🎞️ Programme info: films the guide names "Title · Original title" are now looked up again, so their year and rating (★) show up instead of being treated like a series episode.
 - ⭐ Film scores from MDBList (IMDb, Rotten Tomatoes, Metacritic, Letterboxd) as chips in the programme info screen. Paste your own free MDBList key in Settings › Metadata; the key is stored encrypted and nothing shows without it.
 - 🎨 Match page polish: the tabs sit closer and fade at the edge while more remain, line-ups get a flatter pitch with readable names and the bench, the header wash is a bit stronger, channel reasons read on light themes, and the channel on the preview shows a tick.
@@ -72,3 +72,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🔧 The receiver relay falls back to a plain, forgiving read of the receiver's answer when the app's HTTP client refuses it.
 - 🖼️ Downloads opens on covers and remembers your choice; the view button names the view you are in, a receiver recording with no picture shows its channel's name, and the list is used while something is still downloading.
 - 🏟️ Downloads covers: sports captures (tennis, F1, football, basketball, motor) no longer pick a film poster by mistake; they get a cover of their own with the sport's colour, its name and the channel.
+- 🧹 The receiver's "Playback address" setting is gone: recordings always play from the connection address, so an old value can no longer break playback.

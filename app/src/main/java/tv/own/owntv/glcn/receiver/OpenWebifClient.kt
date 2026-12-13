@@ -46,8 +46,8 @@ class OpenWebifClient(private val config: ReceiverStore.Config, client: OkHttpCl
 
     private val base: HttpUrl? = normalise(config.address)
 
-    /** Where a recording is played from: the playback address if one was given, else the same one as the API. */
-    private val playBase: HttpUrl? = config.playAddress.takeIf { it.isNotBlank() }?.let(::normalise) ?: base
+    /** Where a recording is played from: always the API's own address (its /file service), whatever an old setting says. */
+    private val playBase: HttpUrl? = base
 
     /** Answers with the receiver's name, proving address and password both work. */
     fun ping(): Result<String> = getJson("/api/about").mapCatching { o ->
