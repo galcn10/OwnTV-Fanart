@@ -272,6 +272,15 @@
     <string name="glcn_mdb_style_title">Aspecto de las notas</string>
     <string name="glcn_mdb_style_desc">Muestra las notas de IMDb, Rotten Tomatoes, Metacritic y Letterboxd con su nombre o con su símbolo.</string>
     <string name="glcn_mdb_style_icons">Símbolos</string>
+    <string name="glcn_livekeys_title">Mando en TV en directo</string>
+    <string name="glcn_livekeys_desc">Da una función a ▲ ▼ ◀ ▶ y OK mientras ves un canal a pantalla completa, pulsando o manteniendo. En menús y listas las flechas siguen navegando.</string>
+    <string name="glcn_livekeys_strip">Tira de canales</string>
+    <string name="glcn_livekeys_history">Canales recientes</string>
+    <string name="glcn_livekeys_hold">Al mantener</string>
+    <string name="glcn_livekeys_press">Al pulsar</string>
+    <string name="glcn_livekeys_hold_line">Mantener: %1$s</string>
+    <string name="glcn_livekeys_hint">OK en una tarjeta cambia lo que hace al pulsar; OK mantenido, lo que hace al mantener.</string>
+    <string name="glcn_livekeys_reset">Restablecer botones</string>
     <string name="glcn_mdb_style_logos">Logos</string>
     <string name="glcn_mdb_style_text">Texto</string>
     <string name="glcn_mdb_placeholder">Clave de la API de MDBList</string>

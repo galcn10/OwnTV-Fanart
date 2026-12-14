@@ -143,6 +143,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         tv.own.owntv.glcn.receiver.ReceiverStore.init(this)
         tv.own.owntv.glcn.receiver.ReceiverRecorder.init(this)
         tv.own.owntv.glcn.ratings.MdbListStore.init(this)
+        tv.own.owntv.glcn.LiveKeys.init(this)
         tv.own.owntv.glcn.ratings.MdbListClient.init(this)
         tv.own.owntv.glcn.MenuOkPref.init(this)
         tv.own.owntv.glcn.ListFocusPref.init(this)

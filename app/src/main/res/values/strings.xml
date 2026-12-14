@@ -273,6 +273,15 @@
     <string name="glcn_mdb_style_title">Look of the scores</string>
     <string name="glcn_mdb_style_desc">Show the IMDb, Rotten Tomatoes, Metacritic and Letterboxd scores with the name or with the service\'s mark.</string>
     <string name="glcn_mdb_style_icons">Marks</string>
+    <string name="glcn_livekeys_title">Remote in live TV</string>
+    <string name="glcn_livekeys_desc">Give ▲ ▼ ◀ ▶ and OK a job while a channel plays full screen, pressed or held. In menus and lists the arrows keep navigating.</string>
+    <string name="glcn_livekeys_strip">Channel strip</string>
+    <string name="glcn_livekeys_history">Recent channels</string>
+    <string name="glcn_livekeys_hold">When held</string>
+    <string name="glcn_livekeys_press">When pressed</string>
+    <string name="glcn_livekeys_hold_line">Hold: %1$s</string>
+    <string name="glcn_livekeys_hint">OK on a card changes what it does when pressed; a held OK, what it does when held.</string>
+    <string name="glcn_livekeys_reset">Reset buttons</string>
     <string name="glcn_mdb_style_logos">Logos</string>
     <string name="glcn_mdb_style_text">Text</string>
     <string name="glcn_mdb_placeholder">MDBList API key</string>

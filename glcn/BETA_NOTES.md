@@ -82,3 +82,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 📅 Film and series cards: the year is no longer repeated in brackets in the title when it already shows under it.
 - ⭐ Scores on the title page: new "Look of the scores" setting (name or mark), and the cast names are no longer cut off when the scores row is on.
 - 🏷️ Scores: a third look, "Logos", appears when logo files are in assets/ratings (see its README); a source with no file keeps its drawn mark.
+- 🎮 New "Remote in live TV" (Settings › Remote shortcuts › Player buttons): give ▲ ▼ ◀ ▶ and OK a job, pressed or held, while a channel plays full screen. Off by default; it starts from what the player did before.
