@@ -29,13 +29,13 @@ internal fun MdbListStyleRow() {
         icon = OwnTVIcon.STAR,
         title = title,
         desc = stringResource(R.string.glcn_mdb_style_desc),
-        value = stringResource(
+        value = SettingValue.Choice(stringResource(
             when (MdbListStore.look) {
                 MdbListStore.LOOK_MARKS -> R.string.glcn_mdb_style_icons
                 MdbListStore.LOOK_LOGOS -> R.string.glcn_mdb_style_logos
                 else -> R.string.glcn_mdb_style_text
             },
-        ),
+        )),
         onClick = { MdbListStore.cycleLook() },
         help = SettingHelp(title, stringResource(R.string.glcn_mdb_style_desc)),
     )
