@@ -69,7 +69,7 @@ internal fun LiveKeysSection() {
         title = title,
         desc = stringResource(R.string.glcn_livekeys_desc),
         value = SettingValue.Switch(LiveKeys.on),
-        onClick = { LiveKeys.setOn(!LiveKeys.on) },
+        onClick = { LiveKeys.turn(!LiveKeys.on) },
     )
     if (!LiveKeys.on) return
 

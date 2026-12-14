@@ -79,7 +79,7 @@ object LiveKeys {
     fun pressOf(key: LiveKey): LiveAct = press.value.getValue(key)
     fun holdOf(key: LiveKey): LiveAct = hold.value.getValue(key)
 
-    fun setOn(value: Boolean) {
+    fun turn(value: Boolean) {
         on = value
         app?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit { putBoolean(ON, value) }
     }
