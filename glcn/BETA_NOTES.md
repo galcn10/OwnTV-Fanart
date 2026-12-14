@@ -83,3 +83,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - ⭐ Scores on the title page: new "Look of the scores" setting (name or mark), and the cast names are no longer cut off when the scores row is on.
 - 🏷️ Scores: a third look, "Logos", appears when logo files are in assets/ratings (see its README); a source with no file keeps its drawn mark.
 - 🎮 New "Remote in live TV" (Settings › Remote shortcuts › Player buttons): give ▲ ▼ ◀ ▶ and OK a job, pressed or held, while a channel plays full screen. Off by default; it starts from what the player did before.
+- 🏷️ Score logos added (IMDb, Rotten Tomatoes, Metacritic, Letterboxd) for the "Logos" look.
