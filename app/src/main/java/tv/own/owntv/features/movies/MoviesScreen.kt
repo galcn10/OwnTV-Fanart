@@ -1337,6 +1337,13 @@ fun MoviesScreen(
             add(MenuAction("tmdb_details", stringResource(R.string.content_movie_details), OwnTVIcon.INFO, group = VodGroupDetails) {
                 if (cacheForM != null) { contextMovie = null; detailsMovie = m }
             })
+            // glcn: where the scores live on the web, as QR codes; only with MDBList on and the title matched on TMDB.
+            if (tv.own.owntv.glcn.ratings.MdbListStore.on && cacheForM != null) {
+                add(MenuAction("ratings_links", stringResource(R.string.glcn_ratinglinks_title), OwnTVIcon.STAR, group = VodGroupDetails) {
+                    contextMovie = null
+                    tv.own.owntv.glcn.ratings.RatingLinks.open(cacheForM.title, cacheForM.tmdbId, cacheForM.imdbId, isTv = false)
+                })
+            }
             // Update details and Set TMDB name: only while enrichment is on.
             if (metadataMode.enrich) {
                 add(MenuAction("refetch_tmdb", stringResource(R.string.content_refetch_tmdb), OwnTVIcon.REFRESH, group = VodGroupDetails) {

@@ -3284,6 +3284,7 @@ Box(
         }
     }
     tv.own.owntv.ui.components.InAppToast(localSubToast)
+    tv.own.owntv.glcn.ratings.RatingLinksHost()
 
     // Automatic update check (GitHub Releases) shortly after launch, once per session: a small
         // top-right status card shows "Checking… / up to date" (auto-hides) or stays with

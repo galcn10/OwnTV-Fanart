@@ -1360,6 +1360,12 @@ private fun SeriesGrid(
             add(MenuAction("tmdb_details", stringResource(R.string.content_series_details), OwnTVIcon.INFO, group = VodGroupDetails) {
                 if (cacheForS != null) { contextSeries = null; detailsSeries = s }
             })
+            if (tv.own.owntv.glcn.ratings.MdbListStore.on && cacheForS != null) {
+                add(MenuAction("ratings_links", stringResource(R.string.glcn_ratinglinks_title), OwnTVIcon.STAR, group = VodGroupDetails) {
+                    contextSeries = null
+                    tv.own.owntv.glcn.ratings.RatingLinks.open(cacheForS.title, cacheForS.tmdbId, cacheForS.imdbId, isTv = true)
+                })
+            }
             // Update details and Set TMDB name: only while enrichment is on.
             if (metadataMode.enrich) {
                 add(MenuAction("refetch_tmdb", stringResource(R.string.content_refetch_tmdb), OwnTVIcon.REFRESH, group = VodGroupDetails) {
@@ -2280,6 +2286,12 @@ private fun EpisodeView(
             add(MenuAction("tmdb_details", stringResource(R.string.content_series_details), OwnTVIcon.INFO, group = VodGroupDetails) {
                 if (seriesMeta != null) { openWindow(); showSeriesDetails = true }
             })
+            if (tv.own.owntv.glcn.ratings.MdbListStore.on && seriesMeta != null) {
+                add(MenuAction("ratings_links", stringResource(R.string.glcn_ratinglinks_title), OwnTVIcon.STAR, group = VodGroupDetails) {
+                    close()
+                    tv.own.owntv.glcn.ratings.RatingLinks.open(seriesMeta.title, seriesMeta.tmdbId, seriesMeta.imdbId, isTv = true)
+                })
+            }
             if (metadataMode.enrich) {
                 add(MenuAction("refetch_tmdb", stringResource(R.string.content_refetch_tmdb), OwnTVIcon.REFRESH, group = VodGroupDetails) {
                     close(); toast.show(refetchingTmdbMessage); vm.refetchSeriesMeta(series)

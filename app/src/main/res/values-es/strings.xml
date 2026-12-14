@@ -281,6 +281,8 @@
     <string name="glcn_livekeys_hold_line">Mantener: %1$s</string>
     <string name="glcn_livekeys_hint">OK en una tarjeta cambia lo que hace al pulsar; OK mantenido, lo que hace al mantener.</string>
     <string name="glcn_livekeys_reset">Restablecer botones</string>
+    <string name="glcn_ratinglinks_title">Notas en la web</string>
+    <string name="glcn_ratinglinks_scan">Escanea con el móvil para abrir la ficha del título en cada servicio.</string>
     <string name="glcn_mdb_style_logos">Logos</string>
     <string name="glcn_mdb_style_text">Texto</string>
     <string name="glcn_mdb_placeholder">Clave de la API de MDBList</string>
