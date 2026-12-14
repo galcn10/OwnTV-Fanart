@@ -77,6 +77,8 @@ GPLv3, like OwnTV. All credit for the app itself goes to **ahXN00** and the OwnT
 
 Wallpaper photos from [Unsplash](https://unsplash.com/) (Unsplash License). The 3D profile avatars are original to this fork (AI-generated). Intro and credits times from [TheIntroDB](https://theintrodb.org/). Styled subtitles drawn with [libass](https://github.com/libass/libass) (ISC).
 
+Scores from IMDb, Rotten Tomatoes, Metacritic and Letterboxd come through [MDBList](https://mdblist.com/) with the person's own key. IMDb, Rotten Tomatoes, Metacritic and Letterboxd names and logos are trademarks of their owners; this fork is not affiliated with or endorsed by them.
+
 The Jellyfin icon on playlist marks is the Jellyfin project's own artwork ([jellyfin-ux](https://github.com/jellyfin/jellyfin-ux), CC BY-SA 4.0).
 The Emby logo on playlist marks is Emby's own artwork ([MediaBrowser.Resources](https://github.com/MediaBrowser/MediaBrowser.Resources)), shown only to say a playlist comes from an Emby server; OwnTV Fanart is not made by Emby. More: [emby.media](https://emby.media).
 The Plex logo on playlist marks only shows that a playlist comes from a Plex server: Plex\* is used under license from Plex; OwnTV Fanart is not made, endorsed or sponsored by Plex.

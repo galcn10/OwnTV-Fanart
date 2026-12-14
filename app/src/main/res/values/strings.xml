@@ -273,6 +273,7 @@
     <string name="glcn_mdb_style_title">Look of the scores</string>
     <string name="glcn_mdb_style_desc">Show the IMDb, Rotten Tomatoes, Metacritic and Letterboxd scores with the name or with the service\'s mark.</string>
     <string name="glcn_mdb_style_icons">Marks</string>
+    <string name="glcn_mdb_style_logos">Logos</string>
     <string name="glcn_mdb_style_text">Text</string>
     <string name="glcn_mdb_placeholder">MDBList API key</string>
     <string name="glcn_sports_bench">Bench: %1$s</string>

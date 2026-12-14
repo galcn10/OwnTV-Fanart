@@ -28,18 +28,30 @@ object MdbListStore {
         app = context.applicationContext
         key = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, null)
             ?.let { runCatching { decrypt(it) }.getOrNull() }.orEmpty()
-        icons = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(ICONS, false)
+        RatingLogos.init(context)
+        look = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getInt(LOOK, LOOK_TEXT)
+            .let { if (it == LOOK_LOGOS && !logosAvailable) LOOK_MARKS else it }
     }
 
     val on: Boolean get() = key.isNotBlank()
 
-    /** Scores drawn with each service's mark (IMDb yellow tag, tomato, Metacritic square, Letterboxd dots) instead of its name. */
-    var icons by mutableStateOf(false)
+    /** How the scores are drawn: [LOOK_TEXT] the service's name, [LOOK_MARKS] a mark drawn in its colours, [LOOK_LOGOS] its own logo file. */
+    var look by mutableStateOf(LOOK_TEXT)
         private set
+    val icons: Boolean get() = look != LOOK_TEXT
 
-    fun saveIcons(value: Boolean) {
-        icons = value
-        app?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit { putBoolean(ICONS, value) }
+    /** The logo files the repo carries under assets/ratings (PNG or WebP, named imdb, tomatoes, metacritic, letterboxd); none = no third look. */
+    val logosAvailable: Boolean get() = RatingLogos.any()
+
+    /** text → marks → logos (only when there are logo files) → text. */
+    fun cycleLook() {
+        val next = when (look) {
+            LOOK_TEXT -> LOOK_MARKS
+            LOOK_MARKS -> if (logosAvailable) LOOK_LOGOS else LOOK_TEXT
+            else -> LOOK_TEXT
+        }
+        look = next
+        app?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit { putInt(LOOK, next) }
     }
 
     fun save(value: String) {
@@ -86,7 +98,10 @@ object MdbListStore {
 
     private const val FILE = "glcn_mdblist"
     private const val KEY = "key"
-    private const val ICONS = "icons"
+    private const val LOOK = "look"
+    const val LOOK_TEXT = 0
+    const val LOOK_MARKS = 1
+    const val LOOK_LOGOS = 2
     private const val KEYSTORE = "AndroidKeyStore"
     private const val ALIAS = "glcn_mdblist_key"
     private const val TRANSFORMATION = "AES/GCM/NoPadding"

@@ -4,7 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,7 +38,7 @@ fun MdbRatingsRow(tmdbId: Int?, show: Boolean, ink: Color, chip: Color, modifier
                 Modifier.clip(RoundedCornerShape(8.mpx)).background(chip).padding(horizontal = 10.mpx, vertical = 3.mpx),
                 horizontalArrangement = Arrangement.spacedBy(6.mpx), verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (MdbListStore.icons) RatingMark(r, ink) else {
+                if (MdbListStore.look != MdbListStore.LOOK_TEXT) RatingMark(r, ink, MdbListStore.look == MdbListStore.LOOK_LOGOS) else {
                     Text(r.label, style = stageText(15, 800), color = ink.copy(alpha = 0.7f), maxLines = 1)
                     Text(r.text, style = stageText(17, 700), color = ink, maxLines = 1)
                 }
@@ -47,8 +49,17 @@ fun MdbRatingsRow(tmdbId: Int?, show: Boolean, ink: Color, chip: Color, modifier
 
 /** glcn: a service's mark in its own colours, drawn here (no logo files): IMDb tag, tomato, Metacritic square, Letterboxd dots. */
 @Composable
-private fun RatingMark(r: MdbRating, ink: Color) {
+private fun RatingMark(r: MdbRating, ink: Color, official: Boolean) {
     val score: @Composable () -> Unit = { Text(r.text, style = stageText(17, 700), color = ink, maxLines = 1) }
+    val logo = if (official) RatingLogos.bitmap(r.source) else null
+    if (logo != null) {
+        androidx.compose.foundation.Image(
+            bitmap = logo, contentDescription = r.label, contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+            modifier = Modifier.height(22.mpx).widthIn(max = 60.mpx),
+        )
+        score()
+        return
+    }
     when (r.source) {
         SRC_IMDB -> {
             Box(Modifier.clip(RoundedCornerShape(4.mpx)).background(Color(0xFFF5C518)).padding(horizontal = 6.mpx, vertical = 1.mpx)) {

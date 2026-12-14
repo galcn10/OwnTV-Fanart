@@ -272,6 +272,7 @@
     <string name="glcn_mdb_style_title">Aspecto de las notas</string>
     <string name="glcn_mdb_style_desc">Muestra las notas de IMDb, Rotten Tomatoes, Metacritic y Letterboxd con su nombre o con su símbolo.</string>
     <string name="glcn_mdb_style_icons">Símbolos</string>
+    <string name="glcn_mdb_style_logos">Logos</string>
     <string name="glcn_mdb_style_text">Texto</string>
     <string name="glcn_mdb_placeholder">Clave de la API de MDBList</string>
     <string name="glcn_sports_bench">Suplentes: %1$s</string>

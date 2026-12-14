@@ -90,6 +90,8 @@ logotipo **owntv** es de [@m3th0d93](https://github.com/m3th0d93). El icono de O
 
 Fotos de los fondos de [Unsplash](https://unsplash.com/) (Licencia Unsplash). Los avatares 3D de perfil son originales de esta versión (generados con IA). Tiempos de intro y créditos de [TheIntroDB](https://theintrodb.org/). Subtítulos con estilo dibujados con [libass](https://github.com/libass/libass) (ISC).
 
+Las notas de IMDb, Rotten Tomatoes, Metacritic y Letterboxd llegan por [MDBList](https://mdblist.com/) con la clave de cada persona. Los nombres y logos de IMDb, Rotten Tomatoes, Metacritic y Letterboxd son marcas de sus propietarios; esta versión no está afiliada ni respaldada por ellos.
+
 Los títulos grandes usan la tipografía [Oswald](https://github.com/googlefonts/OswaldFont) (licencia SIL Open Font 1.1).
 
 Los iconos de categorías de OwnTV Fanart proceden de [Material Symbols](https://fonts.google.com/icons) de Google (licencia Apache 2.0).
