@@ -80,3 +80,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🏠 Home layout "For you" is no longer a trial: it is in the layout picker and the first-run setup with its description, and the "Beta" wording is gone.
 - 🔥 Home "For you": the focus ring of the big tiles now uses the style's gradient (Brasa), like the rows below.
 - 📅 Film and series cards: the year is no longer repeated in brackets in the title when it already shows under it.
+- ⭐ Scores on the title page: new "Look of the scores" setting (name or mark), and the cast names are no longer cut off when the scores row is on.

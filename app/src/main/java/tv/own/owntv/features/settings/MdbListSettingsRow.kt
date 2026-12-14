@@ -20,3 +20,17 @@ internal fun MdbListSettingsRow() {
         help = SettingHelp(title, stringResource(R.string.glcn_mdb_help)),
     )
 }
+
+/** glcn: how the scores are drawn — with the service's name or with its mark. */
+@Composable
+internal fun MdbListStyleRow() {
+    val title = stringResource(R.string.glcn_mdb_style_title)
+    StageSettingRow(
+        icon = OwnTVIcon.STAR,
+        title = title,
+        desc = stringResource(R.string.glcn_mdb_style_desc),
+        value = stringResource(if (MdbListStore.icons) R.string.glcn_mdb_style_icons else R.string.glcn_mdb_style_text),
+        onClick = { MdbListStore.saveIcons(!MdbListStore.icons) },
+        help = SettingHelp(title, stringResource(R.string.glcn_mdb_style_desc)),
+    )
+}

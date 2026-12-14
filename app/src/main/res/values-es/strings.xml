@@ -269,6 +269,10 @@
     <string name="glcn_rx_delete">Borrar del receptor</string>
     <string name="glcn_mdb_title">Notas de MDBList</string>
     <string name="glcn_mdb_help">Muestra las notas de IMDb, Rotten Tomatoes, Metacritic y Letterboxd en la ficha de un título. Saca una clave gratis en mdblist.com (Preferencias › API) y pégala aquí. Déjala vacía para desactivarlo.</string>
+    <string name="glcn_mdb_style_title">Aspecto de las notas</string>
+    <string name="glcn_mdb_style_desc">Muestra las notas de IMDb, Rotten Tomatoes, Metacritic y Letterboxd con su nombre o con su símbolo.</string>
+    <string name="glcn_mdb_style_icons">Símbolos</string>
+    <string name="glcn_mdb_style_text">Texto</string>
     <string name="glcn_mdb_placeholder">Clave de la API de MDBList</string>
     <string name="glcn_sports_bench">Suplentes: %1$s</string>
     <string name="glcn_dl_all">Todo</string>

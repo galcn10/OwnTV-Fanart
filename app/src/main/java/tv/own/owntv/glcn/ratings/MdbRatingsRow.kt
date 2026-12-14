@@ -2,7 +2,10 @@ package tv.own.owntv.glcn.ratings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -33,9 +36,46 @@ fun MdbRatingsRow(tmdbId: Int?, show: Boolean, ink: Color, chip: Color, modifier
                 Modifier.clip(RoundedCornerShape(8.mpx)).background(chip).padding(horizontal = 10.mpx, vertical = 3.mpx),
                 horizontalArrangement = Arrangement.spacedBy(6.mpx), verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(r.label, style = stageText(15, 800), color = ink.copy(alpha = 0.7f), maxLines = 1)
-                Text(r.text, style = stageText(17, 700), color = ink, maxLines = 1)
+                if (MdbListStore.icons) RatingMark(r, ink) else {
+                    Text(r.label, style = stageText(15, 800), color = ink.copy(alpha = 0.7f), maxLines = 1)
+                    Text(r.text, style = stageText(17, 700), color = ink, maxLines = 1)
+                }
             }
         }
     }
 }
+
+/** glcn: a service's mark in its own colours, drawn here (no logo files): IMDb tag, tomato, Metacritic square, Letterboxd dots. */
+@Composable
+private fun RatingMark(r: MdbRating, ink: Color) {
+    val score: @Composable () -> Unit = { Text(r.text, style = stageText(17, 700), color = ink, maxLines = 1) }
+    when (r.source) {
+        SRC_IMDB -> {
+            Box(Modifier.clip(RoundedCornerShape(4.mpx)).background(Color(0xFFF5C518)).padding(horizontal = 6.mpx, vertical = 1.mpx)) {
+                Text(r.label, style = stageText(14, 900), color = Color.Black, maxLines = 1)
+            }
+            score()
+        }
+        SRC_TOMATO -> {
+            Box(Modifier.size(18.mpx).clip(CircleShape).background(Color(0xFFFA320A)))
+            score()
+        }
+        SRC_METACRITIC -> {
+            val n = r.text.toIntOrNull() ?: 0
+            val tint = if (n >= 61) Color(0xFF66CC33) else if (n >= 40) Color(0xFFFFCC33) else Color(0xFFFF3B30)
+            Box(Modifier.clip(RoundedCornerShape(4.mpx)).background(tint).padding(horizontal = 7.mpx, vertical = 1.mpx)) {
+                Text(r.text, style = stageText(16, 900), color = Color.Black, maxLines = 1)
+            }
+        }
+        else -> {
+            Row(horizontalArrangement = Arrangement.spacedBy(2.mpx), verticalAlignment = Alignment.CenterVertically) {
+                listOf(Color(0xFFFF8000), Color(0xFF00E054), Color(0xFF40BCF4)).forEach { Box(Modifier.size(12.mpx).clip(CircleShape).background(it)) }
+            }
+            score()
+        }
+    }
+}
+
+private const val SRC_IMDB = "imdb"
+private const val SRC_TOMATO = "tomatoes"
+private const val SRC_METACRITIC = "metacritic"

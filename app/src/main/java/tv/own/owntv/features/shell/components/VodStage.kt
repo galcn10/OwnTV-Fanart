@@ -431,7 +431,8 @@ private const val TRAILER_WINDOW_MIN_H = 230
 internal fun VodHero(info: VodTitleInfo, modifier: Modifier = Modifier, showCast: Boolean = true, plotLines: Int = 2) {
     Column(modifier.clipToBounds()) {
         var logoFailed by remember(info.logoUrl) { mutableStateOf(false) }
-        Box(Modifier.fillMaxWidth().height(170.mpx), contentAlignment = Alignment.BottomStart) {
+        // With the scores row on, the title art gives it room so the cast names stay inside the hero.
+        Box(Modifier.fillMaxWidth().height(if (tv.own.owntv.glcn.ratings.MdbListStore.on) 124.mpx else 170.mpx), contentAlignment = Alignment.BottomStart) {
             if (!info.logoUrl.isNullOrBlank() && !logoFailed) {
                 StageTitleArt(
                     url = info.logoUrl,

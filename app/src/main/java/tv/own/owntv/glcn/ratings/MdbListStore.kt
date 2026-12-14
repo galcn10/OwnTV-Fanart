@@ -28,9 +28,19 @@ object MdbListStore {
         app = context.applicationContext
         key = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, null)
             ?.let { runCatching { decrypt(it) }.getOrNull() }.orEmpty()
+        icons = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(ICONS, false)
     }
 
     val on: Boolean get() = key.isNotBlank()
+
+    /** Scores drawn with each service's mark (IMDb yellow tag, tomato, Metacritic square, Letterboxd dots) instead of its name. */
+    var icons by mutableStateOf(false)
+        private set
+
+    fun saveIcons(value: Boolean) {
+        icons = value
+        app?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit { putBoolean(ICONS, value) }
+    }
 
     fun save(value: String) {
         key = value.trim()
@@ -76,6 +86,7 @@ object MdbListStore {
 
     private const val FILE = "glcn_mdblist"
     private const val KEY = "key"
+    private const val ICONS = "icons"
     private const val KEYSTORE = "AndroidKeyStore"
     private const val ALIAS = "glcn_mdblist_key"
     private const val TRANSFORMATION = "AES/GCM/NoPadding"
