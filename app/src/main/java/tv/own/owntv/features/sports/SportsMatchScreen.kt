@@ -8,6 +8,7 @@ import tv.own.owntv.glcn.CourtBackdrop
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import tv.own.owntv.core.sports.model.isRace
+import tv.own.owntv.features.shell.LocalShowChannelNumbers
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.focusGroup
@@ -146,6 +147,7 @@ fun SportsMatchScreen(
     val tabFocus = remember { FocusRequester() }
 
     // The focused channel plays in the box above after the focus settles, exactly as in Live TV.
+    val showNumbers = LocalShowChannelNumbers.current
     val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
     LaunchedEffect(focused?.channel?.id, previewOn) {
         val ch = focused?.channel ?: return@LaunchedEffect

@@ -109,6 +109,9 @@ import tv.own.owntv.core.live.displayText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
+/** Number visibility for channel captions, including logo fallbacks shared by several pages. */
+internal val LocalShowChannelNumbers = androidx.compose.runtime.compositionLocalOf { true }
+
 /** Which layer currently holds focus (drives Back navigation). */
 private enum class ShellLayer { SIDEBAR, CONTENT }
 
@@ -1500,6 +1503,7 @@ fun OwnTVShell(
         LocalRemoteShortcuts provides remoteShortcutEnvironment,
         // glcn: Settings › Live TV › Channel numbers, read by every place that prints one.
         tv.own.owntv.glcn.LocalShowChannelNumbers provides directTuneEnabled,
+        LocalShowChannelNumbers provides directTuneEnabled,
         tv.own.owntv.features.shell.components.LocalClockWeather provides (weatherInfo to weatherFahrenheit),
         // glcn: the category sheets list the playlists when there are several.
         tv.own.owntv.features.live.LocalCategoryPlaylists provides (
@@ -1675,6 +1679,7 @@ Column(
                   val vodNav by audioEngine.nav.collectAsStateWithLifecycle()
                   tv.own.owntv.player.AudioNowPlayingBar(
                       player = audioEngine,
+                      tagSource = player.takeIf { audioEngine === mpvEngine },
                       isLive = isLiveStream,
                       canPrev = if (isLiveStream) zapFn != null else vodNav.hasPrev,
                       canNext = if (isLiveStream) zapFn != null else vodNav.hasNext,
@@ -2915,6 +2920,7 @@ Box(
                     tv.own.owntv.features.epg.ProgrammeDayPage(
                         vm = epgVm,
                         channel = ch,
+                        showNumber = directTuneEnabled,
                         focusStartMs = archiveFocusMs,
                         startDay = -1,
                         onWatch = { if (timeshifted || catchupActive) liveVm.goToLive() },

@@ -360,6 +360,7 @@ internal fun LiveStagePane(
     scheduleFocus: FocusRequester,
     onOpenProgramme: (XtEpgEntry) -> Unit,
     onBackToList: () -> Unit,
+    showNumber: Boolean,
     modifier: Modifier = Modifier,
     /** glcn: the channel's guide rows (with their pictures), for the pictures over what follows. */
     loadSchedule: (suspend (ChannelEntity) -> List<tv.own.owntv.core.database.entity.EpgProgrammeEntity>)? = null,

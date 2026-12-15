@@ -184,6 +184,7 @@ fun SearchScreen(
     val nowPlaying by liveVm.nowPlaying.collectAsStateWithLifecycle()
     val nowNext by liveVm.nowNext.collectAsStateWithLifecycle()
     val livePreviewSetting by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
+    val showChannelNumbers by liveVm.showChannelNumbers.collectAsStateWithLifecycle()
     val singleSessionBlocked by liveVm.previewBlockedSingleSession.collectAsStateWithLifecycle()
 
     val fieldFocus = remember { FocusRequester() }
@@ -457,6 +458,7 @@ fun SearchScreen(
                     // Search only shows: a programme picked here goes to the channel, where its menu lives.
                     onOpenProgramme = { goTo(active) },
                     onBackToList = { runCatching { requesterFor(active.key).requestFocus() } },
+                    showNumber = showChannelNumbers,
                     modifier = panelModifier,
                 )
                 active is Entry.Movie -> PosterPanel(

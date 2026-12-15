@@ -159,7 +159,7 @@ fun DownloadsScreen(
     val lastPlayedId by vm.lastPlayedId.collectAsStateWithLifecycle()
     // Never mount the in-app player (it spins up mpv) when playback is handed to an external app.
     val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
-    val storage by vm.storage.collectAsStateWithLifecycle()
+    val localStorage by vm.storage.collectAsStateWithLifecycle()
     val downloadRoot by vm.downloadRoot.collectAsStateWithLifecycle()
     val recordings by recVm.rows.collectAsStateWithLifecycle()
     val seriesRules by recVm.seriesRules.collectAsStateWithLifecycle()
@@ -297,6 +297,8 @@ fun DownloadsScreen(
 
     var showFolderPicker by remember { mutableStateOf(false) }
     val destination = org.koin.compose.koinInject<tv.own.owntv.core.download.DownloadDestination>()
+    val remoteLabel by destination.locationLabel.collectAsStateWithLifecycle(initialValue = null)
+    val storage = localStorage.takeIf { remoteLabel == null }
     val watchChoice by vm.downloadWatchChoice.collectAsStateWithLifecycle()
     val missing by vm.missingFiles.collectAsStateWithLifecycle()
 
@@ -306,7 +308,11 @@ fun DownloadsScreen(
     }?.takeIf { it.isNotBlank() }
 
     val askDelete: (DownloadEntity) -> Unit = { d ->
-        confirmDelete = PendingDelete(dk(d.id), details[d.id]?.title ?: d.title, recording = false) { vm.delete(d) }
+        val serverFile = tv.own.owntv.core.download.isServerDownload(d.filePath)
+        val finished = d.status == DownloadStatus.COMPLETED
+        // A finished server file is kept; an unfinished one is removed from the server.
+        confirmDelete = PendingDelete(dk(d.id), details[d.id]?.title ?: d.title, recording = false,
+            remote = serverFile && !finished, server = serverFile && finished) { vm.delete(d) }
     }
     // glcn: the covers view — what is finished and can be played, a card each.
     val cards: List<DlCard> = if (!grid) emptyList() else buildList {
@@ -327,7 +333,9 @@ fun DownloadsScreen(
             add(DlCard(
                 r.id, r.title, r.channelName + stringResource(R.string.content_epg_bits_separator) + recordingWhen(r.startMs), null, r.channelIconUrl, channel = r.channelName,
                 play = if (r.filePath !in recMissing) ({ recVm.play(r); if (!recExternal) onFullscreen() else wentExternal() }) else null,
-                delete = { confirmDelete = PendingDelete(r.id, r.title, recording = true) { recVm.delete(r) } },
+                delete = { confirmDelete = PendingDelete(r.id, r.title, recording = true,
+                    remote = tv.own.owntv.core.download.RemoteFileRelay.isRemote(r.filePath) ||
+                        tv.own.owntv.core.download.isServerDownload(r.filePath)) { recVm.delete(r) } },
             ))
         }
         if (shows(DlFilter.RECEIVER) && tv.own.owntv.glcn.receiver.ReceiverStore.config.configured) {
@@ -365,6 +373,10 @@ fun DownloadsScreen(
         Column(Modifier.padding(start = contentStart + 20.mpx, top = 52.mpx).width(fx(1100) - contentStart)) {
             Row(horizontalArrangement = Arrangement.spacedBy(22.mpx), verticalAlignment = Alignment.Bottom) {
                 Text(stringResource(R.string.content_downloads_title), style = stageText(46, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                remoteLabel?.let { label ->
+                    Text(label.ifEmpty { stringResource(R.string.files_folder_unavailable) },
+                        style = stageText(20, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 storage?.let { info ->
                     val sep = stringResource(R.string.content_epg_bits_separator)
                     val free = stringResource(R.string.content_downloads_storage_free, gigabytes(info.freeBytes), gigabytes(info.totalBytes))
@@ -417,7 +429,7 @@ fun DownloadsScreen(
             )
             StageTool(boxed = true,
                 text = stringResource(R.string.settings_download_folder), icon = OwnTVIcon.FOLDER,
-                onClick = { showFolderPicker = true },
+                onClick = { destination.chooseLocation { showFolderPicker = true } },
                 modifier = Modifier.padding(bottom = 4.mpx).focusRequester(folderFocus),
             )
             StageTool(text = stringResource(R.string.download_servers), icon = OwnTVIcon.NETWORK,
@@ -484,7 +496,9 @@ fun DownloadsScreen(
                         onStop = { r -> recVm.stop(r) },
                         onCancel = { r -> acted(r.id); recVm.cancel(r) },
                         onRetry = { r -> recVm.retry(r) },
-                        onDelete = { r -> confirmDelete = PendingDelete(r.id, r.title, recording = true) { recVm.delete(r) } },
+                        onDelete = { r -> confirmDelete = PendingDelete(r.id, r.title, recording = true,
+                            remote = tv.own.owntv.core.download.RemoteFileRelay.isRemote(r.filePath) ||
+                                tv.own.owntv.core.download.isServerDownload(r.filePath)) { recVm.delete(r) } },
                         onStopSeries = { rule -> acted(tv.own.owntv.features.recordings.seriesRowId(rule)); recVm.stopSeries(rule) },
                         missing = recMissing,
                     )
@@ -524,7 +538,12 @@ fun DownloadsScreen(
     confirmDelete?.let { p ->
         tv.own.owntv.features.settings.ConfirmDialog(
             title = stringResource(R.string.content_downloads_delete_title, p.title),
-            message = stringResource(if (p.recording) R.string.recording_delete_message else R.string.content_downloads_delete_message),
+            message = stringResource(when {
+                p.remote -> R.string.files_delete_message
+                p.server -> R.string.content_downloads_delete_message_server
+                p.recording -> R.string.recording_delete_message
+                else -> R.string.content_downloads_delete_message
+            }),
             onConfirm = { confirmDelete = null; acted(p.id); p.delete() },
             onDismiss = { confirmDelete = null; scope.launch { withFrameNanos { }; focusRow(p.id) } },
         )
@@ -597,7 +616,8 @@ private fun DownloadItem(
     StageDownloadRow(
         title = info?.title ?: d.title,
         line = downloadLine(d, info),
-        path = d.filePath,
+        // A server download's stored path is a sealed reference, not a place anyone can read.
+        path = d.filePath.takeUnless { server },
         onFocused = { onFocused(d.id) },
         focus = focus,
         actions = actions,
@@ -690,7 +710,12 @@ internal fun StageReady() {
 }
 
 /** A delete waiting for its answer: the row it came from, the name the question shows, and what Delete does. */
-private class PendingDelete(val id: Long, val title: String, val recording: Boolean, val delete: () -> Unit)
+private class PendingDelete(
+    val id: Long, val title: String, val recording: Boolean, val remote: Boolean = false,
+    /** A finished download on a server: only the entry goes, the file stays there. */
+    val server: Boolean = false,
+    val delete: () -> Unit,
+)
 
 /** A button on the focused row (`.tool.box`, 40 high, 16 px, full text colour). */
 internal data class StageAction(val text: String, val icon: OwnTVIcon, val onClick: () -> Unit)

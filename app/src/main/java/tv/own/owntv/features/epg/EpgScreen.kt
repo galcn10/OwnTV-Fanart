@@ -245,6 +245,8 @@ fun EpgScreen(
     val liveSelected by liveVm.selectedKey.collectAsStateWithLifecycle()
     val playlistMarks by liveVm.playlistMarks.collectAsStateWithLifecycle()
     val livePreviewSetting by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
+    // Settings → "Channel numbers": off hides the number here too, as in the channel list and player.
+    val showChannelNumbers by liveVm.showChannelNumbers.collectAsStateWithLifecycle()
     val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     val previewArmed by liveVm.previewArmed.collectAsStateWithLifecycle()
     val guidePreview by vm.guidePreview.collectAsStateWithLifecycle()
@@ -787,8 +789,10 @@ fun EpgScreen(
                 state.channels.isEmpty() -> GuideEmpty(title = state.message?.let { epgMessageText(it) } ?: stringResource(R.string.content_epg_no_guide))
                 else -> {
                     val gx = fx(48) + labelW
-                    // The number column fits the longest channel number (38 = three digits).
-                    val numberWidth = maxOf(38f, (state.channels.maxOfOrNull { it.number?.toString()?.length ?: 0 } ?: 0) * 11f).mpx
+                    // The number column fits the longest channel number (38 = three digits). With numbers off
+                    // the label leaves it out and the name takes the room, so there is nothing to measure.
+                    val numberWidth = if (!showChannelNumbers) 0.mpx
+                        else maxOf(38f, (state.channels.maxOfOrNull { it.number?.toString()?.length ?: 0 } ?: 0) * 11f).mpx
                     GuideRuler(
                         windowStart = state.windowStart, windowEnd = state.windowEnd, now = liveNow, scrollPx = scrollPx,
                         modifier = Modifier.padding(start = gx).width(timelineW).height(40.mpx),
@@ -851,6 +855,7 @@ fun EpgScreen(
                                     dot = playlistMarks[channel.sourceId]?.shownColor,
                                     labelWidth = labelW,
                                     numberWidth = numberWidth,
+                                    showNumber = showChannelNumbers,
                                     windowStart = state.windowStart,
                                     windowEnd = state.windowEnd,
                                     now = liveNow,
@@ -984,6 +989,7 @@ fun EpgScreen(
         ProgrammeDayPage(
             vm = vm,
             channel = ch,
+            showNumber = showChannelNumbers,
             focusStartMs = p.startMs,
             onWatch = { watch(ch) },
             onPlayFromStart = { prog -> playFromStart(ch, prog) },
@@ -1013,6 +1019,7 @@ fun EpgScreen(
             channel = ch,
             isFavorite = ch.id in vm.favoriteChannelIds.collectAsStateWithLifecycle().value,
             epgOffsetValue = vm.currentEpgShift(ch)?.let { liveEpgShiftLabel(it) } ?: stringResource(R.string.content_epg_offset_global_short),
+            showNumber = showChannelNumbers,
             onWatch = { watch(ch) },
             onFavorite = { vm.toggleFavoriteChannel(ch) },
             onAutoMatch = { vm.autoMatchOne(ch) },
@@ -1091,6 +1098,7 @@ private fun GuideRow(
     dot: Color?,
     labelWidth: androidx.compose.ui.unit.Dp,
     numberWidth: androidx.compose.ui.unit.Dp,
+    showNumber: Boolean,
     windowStart: Long,
     windowEnd: Long,
     now: Long,
@@ -1136,7 +1144,7 @@ private fun GuideRow(
     }
     val rowSelected = focused && !cellMode
     Row(Modifier.staggerAt(rowIndex, gate, step = 45, cap = 8).fillMaxWidth().height(GuideGridDefaults.RowHeight), verticalAlignment = Alignment.CenterVertically) {
-        GuideChannelLabel(channel, name, dot, selected = selectedRow, numberWidth = numberWidth, modifier = Modifier.width(labelWidth))
+        GuideChannelLabel(channel, name, dot, selected = selectedRow, numberWidth = numberWidth, showNumber = showNumber, modifier = Modifier.width(labelWidth))
         Box(
             Modifier
                 .weight(1f)

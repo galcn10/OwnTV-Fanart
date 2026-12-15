@@ -89,3 +89,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 📝 Home layout help card now also describes "For you".
 - 🎮 The live-TV remote setting now shows the remote itself: pick a button and see what it does pressed and held.
 - 🎮 Remote screen: OK key reads "OK" and the remote is more compact.
+- 🔄 Merged the original OwnTV up to 13 Dec: Files, music, Jellyfin and WebDAV/SMB servers for downloads and recordings, hidden channel numbers, profile resets, mpv certificate checks.
