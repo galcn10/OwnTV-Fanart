@@ -6,6 +6,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -57,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import tv.own.owntv.ui.components.BlurredPoster
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
@@ -167,8 +169,14 @@ internal fun ForYouHome(
     val keepTitle = keep?.title?.trim()?.lowercase()
     fun fits(i: LumenItem) = (i.backdrop ?: i.art) != null && i.title.trim().lowercase() != keepTitle
     val freshTab = tabs.firstOrNull { (it.row == HomeRow.RECENT_MOVIES || it.row == HomeRow.RECENT_SERIES) && it.items.any(::fits) }
-    val pickRows = setOf(HomeRow.TRENDING, HomeRow.TRENDING_MOVIES, HomeRow.TRENDING_SERIES, HomeRow.FEATURED, HomeRow.TRAKT_WATCHLIST, HomeRow.FAVORITE_MOVIES, HomeRow.FAVORITE_SERIES)
-    val pickTab = if (freshTab != null) null else tabs.firstOrNull { t -> t !== keepTab && t.row in pickRows && t.items.any(::fits) }
+    val pickRows = setOf(HomeRow.TRENDING, HomeRow.TRENDING_MOVIES, HomeRow.TRENDING_SERIES, HomeRow.FEATURED, HomeRow.TRAKT_WATCHLIST, HomeRow.FAVORITE_MOVIES, HomeRow.FAVORITE_SERIES, HomeRow.CONTINUE_MOVIES, HomeRow.CONTINUE_SERIES, HomeRow.GENRES)
+    // The cell is meant to hold a second card. Without one the card on air stretches to the mosaic's whole height and
+    // its landscape still loses over half its width to the crop, so any row the mosaic does not already show will do.
+    val takenRows = setOf(HomeRow.RECENT_CHANNELS, HomeRow.FAVORITE_CHANNELS, HomeRow.LIVE_SPORTS, HomeRow.SPORTS_NOW, HomeRow.TONIGHT, HomeRow.STARTING_SOON)
+    val pickTab = if (freshTab != null) null else (
+        tabs.firstOrNull { t -> t !== keepTab && t.row in pickRows && t.items.any(::fits) }
+            ?: tabs.firstOrNull { t -> t !== keepTab && t !== liveTab && t.row !in takenRows && t.items.any(::fits) }
+        )
     val shownTab = freshTab ?: pickTab
     val fresh = shownTab?.items?.firstOrNull(::fits)
     // Under the mosaic: every row, less the card it already shows large (it would only repeat).
@@ -407,7 +415,20 @@ private fun Tile(onClick: () -> Unit, modifier: Modifier, picture: String?, onLo
     ) { focused ->
         Box(Modifier.fillMaxSize().clip(RoundedCornerShape(22.mpx))) {
             if (picture != null) {
-                AsyncImage(model = picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                // These stills are landscape. In a cell far from that shape the crop would eat over half the width
+                // (the card on air with no card under it), so the still goes in whole, at the top, over a blurred
+                // copy of itself — the foot of the card stays plain for the words.
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    if (maxHeight.value <= 0f || maxWidth / maxHeight >= 1.2f) {
+                        AsyncImage(model = picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    } else {
+                        BlurredPoster(picture, Modifier.fillMaxSize())
+                        AsyncImage(
+                            model = picture, contentDescription = null, contentScale = ContentScale.Fit,
+                            alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.82f))))
             }
             content()
