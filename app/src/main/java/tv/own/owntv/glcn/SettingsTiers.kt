@@ -63,6 +63,7 @@ object SettingsTiers {
         "glcn_dialogue" to "group_sound",
         "glcn_mpv_passthrough" to "group_sound",
         "glcn_zap_views" to "group_live",
+        "glcn_live_keys" to "group_live",
         "glcn_habits" to "group_watching",
         "glcn_dream" to "group_app",
     )
@@ -73,6 +74,8 @@ object SettingsTiers {
         "glcn_menu_ok" to "group_layout",             // open sections with OK, as the original app
         "accent" to "group_appearance",               // accent colour: gradient of the theme, none or a second colour
         "tab_SOURCES" to "group_sources",             // playlists: a logo of its own for each list
+        "glcn_live_keys" to "group_live",             // remote in live TV: what ▲ ▼ ◀ ▶ and OK do
+        "tab_METADATA" to "group_content_metadata",   // scores from MDBList: look of the scores, scores on the web
     )
 
     /** The groups whose card a new row lights: its own, and Fanart's too for a Fanart row. */

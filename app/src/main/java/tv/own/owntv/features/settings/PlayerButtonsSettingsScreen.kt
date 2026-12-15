@@ -127,8 +127,6 @@ internal fun PlayerButtonsSettingsRows(scrollState: ScrollState, vm: PlayerButto
         modifier = Modifier.focusRequester(dpadFocus),
     )
 
-    LiveKeysSection()
-
     val close = { dialog = PlayerButtonsDialog.NONE }
     when (dialog) {
         PlayerButtonsDialog.HOLD_OK -> PickerDialog(

@@ -85,3 +85,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🎮 New "Remote in live TV" (Settings › Remote shortcuts › Player buttons): give ▲ ▼ ◀ ▶ and OK a job, pressed or held, while a channel plays full screen. Off by default; it starts from what the player did before.
 - 🏷️ Score logos added (IMDb, Rotten Tomatoes, Metacritic, Letterboxd) for the "Logos" look.
 - 🔗 Options › "Scores on the web" (with MDBList on): QR codes to the title on IMDb, Rotten Tomatoes, Metacritic and Letterboxd.
+- 🎮 "Remote in live TV" now has its own row in Settings › Live TV (with a New badge), and the scores setting lights Content and metadata; the scores QR popup is centred.

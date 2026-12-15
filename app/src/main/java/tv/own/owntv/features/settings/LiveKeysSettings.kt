@@ -3,6 +3,7 @@ package tv.own.owntv.features.settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -62,7 +63,7 @@ private fun liveActIcon(act: LiveAct): OwnTVIcon = when (act) {
  * card that says what it does pressed and held. OK on a card picks the pressed action, a held OK picks the held one.
  */
 @Composable
-internal fun LiveKeysSection() {
+internal fun LiveKeysSection(firstRow: Modifier = Modifier) {
     val title = stringResource(R.string.glcn_livekeys_title)
     KeyedSettingRow(
         icon = OwnTVIcon.CH_NAV,
@@ -70,6 +71,7 @@ internal fun LiveKeysSection() {
         desc = stringResource(R.string.glcn_livekeys_desc),
         value = SettingValue.Switch(LiveKeys.on),
         onClick = { LiveKeys.turn(!LiveKeys.on) },
+        modifier = firstRow,
     )
     if (!LiveKeys.on) return
 
@@ -164,5 +166,23 @@ private fun KeyGlyph(key: LiveKey) {
             close()
         }
         drawPath(path, accent)
+    }
+}
+
+/** glcn: the page behind Settings › Live TV › "Remote in live TV". */
+@Composable
+fun LiveKeysScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    StageFullPage(
+        parents = listOf(stringResource(R.string.settings_live_tv)),
+        title = stringResource(R.string.glcn_livekeys_title),
+        count = "",
+        onBack = onBack,
+        modifier = modifier,
+        scroll = rememberScrollState(),
+        rowsFocus = first,
+    ) {
+        LiveKeysSection(firstRow = Modifier.focusRequester(first))
     }
 }

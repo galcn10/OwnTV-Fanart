@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -77,7 +78,7 @@ fun RatingLinksHost() {
             StageButton(stringResource(R.string.glcn_star_close), onClick = dismiss, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(close))
         },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.mpx), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.mpx), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(horizontalArrangement = Arrangement.spacedBy(22.mpx)) {
                 req.links.forEach { link ->
                     val qr = remember(link.url) { CompanionLink.renderQr(link.url) }
