@@ -317,6 +317,8 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 ),
                 onDone = { vm.testMetadataLookup(testTitle) },
             )
+            MdbListSettingsRow()
+            MdbListStyleRow()
         }
 
         // TMDB attribution — logo + line, required by TMDB's API terms.

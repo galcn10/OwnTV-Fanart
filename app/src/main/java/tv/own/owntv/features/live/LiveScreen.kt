@@ -1311,6 +1311,7 @@ fun LiveScreen(
                 onOpenProgramme = { p -> previewChannel?.let { openProgramme = it to p } },
                 onBackToList = { focusCurrentRow() },
                 loadSchedule = { vm.scheduleFor(it) },
+                showNumber = showChannelNumbers,
                 modifier = Modifier
                     .padding(start = screenW - margin - stageW, top = 120.mpx)
                     .width(stageW),
@@ -1388,6 +1389,7 @@ fun LiveScreen(
         tv.own.owntv.features.epg.ProgrammeDayPage(
             vm = epgVm,
             channel = ch,
+            showNumber = showChannelNumbers,
             focusStartMs = null,
             startDay = programmeDay,
             onWatch = { vm.watchFullscreen(ch, emptyList()); if (!externalPlayerOn) onFullscreen() },
@@ -1533,6 +1535,7 @@ fun LiveScreen(
         val menuHasGuide by produceState(false, ch.id) { value = vm.hasGuideData(ch) }
         ChannelContextMenu(
             channel = ch,
+            showNumber = showChannelNumbers,
             title = ch.name,
             subtitle = listOfNotNull(headerLabel, vm.sourceNameOf(ch.sourceId)).joinToString(" · "),
             isFavorite = favoriteIds.contains(ch.id),
@@ -1785,6 +1788,7 @@ fun PlayerChannelOptions(vm: LiveViewModel, channel: ChannelEntity, onDismiss: (
         overPlayer = true,
         onAir = onAir,
         channel = ch,
+        showNumber = tv.own.owntv.glcn.LocalShowChannelNumbers.current,
         title = ch.name,
         subtitle = vm.sourceNameOf(ch.sourceId),
         isFavorite = favoriteIds.contains(ch.id),
@@ -1976,6 +1980,7 @@ private fun OnAirLine(p: tv.own.owntv.core.database.entity.EpgProgrammeEntity, c
 @Composable
 private fun ChannelContextMenu(
     channel: ChannelEntity,
+    showNumber: Boolean,
     title: String,
     subtitle: String?,
     isFavorite: Boolean,
@@ -2369,7 +2374,7 @@ internal fun EpgOffsetDialog(
     onSet: (Int?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var minutes by remember { mutableStateOf(currentMinutes ?: globalMinutes) }
+    var minutes by remember { mutableIntStateOf(currentMinutes ?: globalMinutes) }
     val valueFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { valueFocus.requestFocus() } }
     tv.own.owntv.ui.stage.StagePopup(

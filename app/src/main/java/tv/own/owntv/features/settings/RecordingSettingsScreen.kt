@@ -117,6 +117,7 @@ internal fun RecordingSettingsRows(
         onClick = { dialogReturn = postRollFocus; dialog = RecordingDialog.POST_ROLL },
         modifier = Modifier.focusRequester(postRollFocus),
     )
+    ReceiverSettingsRows()
 
     // The auto-frame-rate precedent, and Multiview's after it: name the trade-off, then offer both
     // answers with the safer one first.

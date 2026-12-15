@@ -9,7 +9,22 @@
 
 ## v5.2.3 — unreleased
 
+**Database v58**
+
 ### ✨ New features
+- **SMB shares in Files and Downloads**
+- **One device, WebDAV or SMB folder for downloads and recordings**
+- **Optional HTTPS certificate checks for mpv**
+- **WebDAV and SMB servers in Add Source, filled in from your phone by QR**
+- **Downloads: files on a server in their own group, deleting one keeps the file on the server**
+- **🎵 Music player with lyrics, album covers, shuffle and repeat**
+- **Local file resume, folder search and file deletion**
+- **📁 Files section for local video and audio, including USB storage**
+- **Grid and List views in Files**, with thumbnails and details for the selected file
+- **Connect to Jellyfin and browse its movie and series libraries**
+- **Jellyfin movie and episode playback with synced resume and watched status**
+- **Jellyfin music, server lyrics, and intro and credits markers**
+- **Local or WebDAV server destinations for movie and episode downloads**
 - **⏭️ Skip intro, recap, end credits and preview, from TheIntroDB**
 - **🎬 Next-episode countdown starts with the end credits**
 - **🔑 Settings › Content & metadata › TheIntroDB, with an optional API key**
@@ -42,6 +57,12 @@
 - **🔐 DRM: the newer Kodi `drm` and `drm_legacy` playlist lines (#393)**
 
 ### 🐛 Fixes
+- **Playback recovery after a stuck stream or quick file switch**
+- **Video surface cleanup during player handovers**
+- **Recordings to a server are kept when the stream dropped and reconnected**
+- **🎚️ Saved zoom and volume counts and resets follow the active profile**
+- **🔊 The audio menu explains when tunneling prevents a saved delay from taking effect**
+- **📺 Correct Prefer SDR and custom DNS help for both players**
 - **📺 Channel list over the player keeps "now playing" and progress up to date**
 - **📺 Live TV: rows, the LIVE NOW / NEXT card and the channel banner move on when a programme ends (#400)**
 - **📏 Player top bar: "Live next" is readable instead of cut to a few letters**
@@ -81,6 +102,15 @@
 - **🔐 Pause and rewind works on AES-128 encrypted HLS channels**
 - **📺 Continue chip and "Last channel" no longer show a channel from a deleted playlist**
 - **🏷️ Player: the info line at the top stays on one line (no more "STERE/O")**
+- **📺 "All channels" stays in Live TV while the playlist has channels with no category (#404)**
+- **📺 With "All channels" hidden, switching playlist no longer opens a category of the previous one**
+- **📅 Guides packed as .xz load (#409)**
+- **🔁 LAN auto-sync works while a VPN is on (#408)** (community PR ahXN00/OwnTV_Core#105 by @Nyx787)
+- **🧩 Multiview no longer keeps the full-screen channel playing hidden behind the grid**
+- **⏪ Timeshift: leaving a channel frees the provider's connection at once**
+- **📡 Stalker: a channel the portal gives no link for moves to the next engine**
+- **🧊 A live channel that freezes after playing on ExoPlayer is tried once on mpv**
+- **🔢 Turning off Channel numbers also hides them in the Guide, previews, Search, menus, zap cards, Sports, Home and the startup picker** (community PR #406 by @g-zuzz)
 
 ## v5.2.2 — 2026-11-09
 

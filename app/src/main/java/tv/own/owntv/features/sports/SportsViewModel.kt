@@ -47,6 +47,8 @@ import tv.own.owntv.core.sports.WatchReader
 import tv.own.owntv.core.sports.WatchWindow
 import tv.own.owntv.core.sports.model.League
 import tv.own.owntv.core.sports.model.Match
+import tv.own.owntv.core.sports.model.isRace
+import tv.own.owntv.core.sports.model.MatchState
 import tv.own.owntv.core.sports.model.MatchSummary
 import tv.own.owntv.core.sports.model.StandingsTable
 import tv.own.owntv.core.sports.model.Sport
@@ -183,6 +185,25 @@ class SportsViewModel(
             },
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /**
+     * glcn: the soonest match still to come among those followed, for the "For you" Home when [homeRow] is empty
+     * (it only shows what is live or about to start). Same delay and the same board.
+     */
+    val homeNext: StateFlow<Match?> = flow {
+        delay(HOME_ROW_DELAY_MS)
+        emitAll(
+            combine(repository.observe(Demand.HomeRow), config) { b, c ->
+                val now = System.currentTimeMillis()
+                val followed = c.leagues.toSet()
+                val coming = b.matches.filter { m -> m.state == MatchState.PRE && m.startMs > now && (c.follows(m) || m.feed in followed) }
+                val first = coming.minOfOrNull { it.startMs } ?: return@combine null
+                // A match of a followed team comes first when it is within a day of the soonest one; else the soonest.
+                coming.filter { c.follows(it) && it.startMs <= first + 24 * 60 * 60_000L }.minByOrNull { it.startMs }
+                    ?: coming.minByOrNull { it.startMs }
+            },
+        )
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     // --- The match page ------------------------------------------------------------------------------
 
@@ -397,6 +418,16 @@ class SportsViewModel(
         return config.orderSports(SportsCatalog.sports.filter { s -> keys.any { SportsCatalog.league(it)?.sport == s } })
     }
 
+    /** glcn: bumped when [prefetchChannels] has read the guide, so the cards re-read what was found. */
+    val channelsTick = MutableStateFlow(0)
+
+    /** glcn: the guide's channels for the cards the hub shows (one guide read per kick-off, cached by the reader). */
+    suspend fun prefetchChannels(matches: List<Match>) {
+        val c = config.first()
+        runCatching { watchReader.watchFor(matches.filter { !it.sport.isRace }.take(PREFETCH_MAX)) { SportsMemory.rememberedFor(c, it) } }
+        channelsTick.value = channelsTick.value + 1
+    }
+
     /** [match]'s channels if Find channels already ran for it (the hub's Remind me needs one); never searches. */
     suspend fun channelsFound(match: Match): List<WatchOption> {
         val c = config.first()
@@ -406,6 +437,7 @@ class SportsViewModel(
 
     companion object {
         private const val HOME_ROW_DELAY_MS = 3_000L
+        private const val PREFETCH_MAX = 14
 
         fun reminderKey(startMs: Long, title: String) = "$startMs|$title"
     }

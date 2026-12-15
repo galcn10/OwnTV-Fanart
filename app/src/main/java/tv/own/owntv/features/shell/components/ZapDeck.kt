@@ -256,10 +256,9 @@ fun ZapDeck(
             k.get<tv.own.owntv.core.database.dao.SourceDao>().observeForProfile(pid).collect { value = it }
         }
     }
-    val panelLists = remember(chips, allSources, offIds) {
-        if (chips.isEmpty()) chips
-        else chips + allSources.filter { it.id in offIds && chips.none { c -> c.first == it.id } }.map { it.id to it.name }
-    }
+    // A switched-off playlist is not shown (Settings › Playlists is where it is switched back on): picking it here
+    // used to switch it on and drop it from the panel, which read as the list vanishing.
+    val panelLists = chips
     // glcn: "Manage groups" (column -3): every group of the playlist(s) shown, hidden ones too, each shown or hidden.
     var manageIdx by remember { mutableIntStateOf(0) }
     val deckScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -1614,8 +1613,6 @@ internal fun rememberDeckPlaylists(playlists: tv.own.owntv.features.live.Categor
     val marks = remember(many.playlists) {
         many.playlists.withIndex().associate { (i, s) -> s.id to tv.own.owntv.ui.stage.PlaylistMark.forSource(s.id, s.name, i) }
     }
-    val panelLists = remember(chips, allSources, offIds) {
-        chips + allSources.filter { it.id in offIds && chips.none { c -> c.first == it.id } }.map { it.id to it.name }
-    }
+    val panelLists = chips // switched-off playlists are not shown here; Settings › Playlists switches them on
     return DeckPlaylists(many.playlists, panelLists, many.activeId.takeIf { it > 0L } ?: -1L, offIds, marks, allSources)
 }

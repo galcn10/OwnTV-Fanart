@@ -45,20 +45,25 @@ OwnTV Fanart is free and made in spare time. If it makes your TV nicer, you can 
 ## ✨ What is different from OwnTV
 
 - **Fanart everywhere** — programme pictures from the guide (XMLTV `<icon>`) on Home, Live TV, the guide and the zap banner; wide TMDB pictures when a guide only has a poster.
-- **A new Home** — four layouts (*Classic*, *Cinema*, *Panel* and *Dock*), with a Featured billboard, Sports now, Tonight (with reminders) and recently added films and series.
+- **A new Home** — five layouts (*Classic*, *Cinema*, *Panel*, *Dock* and *For you*), with a Featured billboard, Sports now, Tonight (with reminders) and recently added films and series. *For you* is a mosaic: keep watching large, a live channel, a match, what is new and tonight, with your rows below.
 - **A screen for what is on** — press Info in Live TV for the programme's fanart, logo, rating, synopsis, what comes next and when it airs again this week.
 - **TMDB ratings, years and synopses** beside films and series on live TV.
-- **Sports** — football, basketball (ACB, EuroLeague), handball, tennis (with the Davis Cup), cycling, snooker, Formula 1, MotoGP, the Dakar and WRC with calendars, live scores and classifications.
+- **Scores from IMDb, Rotten Tomatoes, Metacritic and Letterboxd** on film and series pages, through [MDBList](https://mdblist.com/) with your own free key — shown as text, as symbols or with the services' logos. *Scores on the web* shows a QR code per service so you can open the title's page on your phone.
+- **A remote for live TV** — give ▲ ▼ ◀ ▶ and OK a job while a channel plays full screen (channel up, channel strip, recent channels, last channel, guide, favourite…), pressed or held, from a picture of the remote in Settings › Live TV. In menus and lists the arrows keep navigating.
+- **Sports** — football, basketball (ACB, EuroLeague), handball, tennis (with the Davis Cup), cycling, snooker, Formula 1, MotoGP, the Dakar and WRC with calendars, live scores and classifications; the ground's photo, line-ups on a pitch, match stats and *where to watch* it by country, and the channel from your own lists where it is on.
 - **Zap panel and TV profile** — ◀ in the player opens groups and channels with what is on; a TV profile starts on its last channel, with a Home where the focused channel plays behind.
 - **Title pages and a cinema player** — a page before watching with trailer, versions and extras, and a player with real quality badges; each file opens on the player that suits it, chosen from its technical sheet (Dolby Vision, HDR, 4K, Atmos).
-- **Network folders** — films and series straight from your NAS over SMB, WebDAV or NFS.
+- **Network folders and servers** — films and series straight from your NAS over SMB, WebDAV or NFS; WebDAV and SMB servers also for the Files section, downloads and recordings.
+- **Record on a receiver** — send recordings to an Enigma2 receiver (VU+, Dreambox…) through OpenWebif, see what it will record and what is on its disk, and play it back. The password is stored encrypted.
+- **Downloads with covers** — a view with posters (recordings look one up), tabs with counts, sorting, and a cover of their own for sports captures.
+- **Your own channel logos** — pick a logo for any channel from the list, an image address or another channel.
 - **Teletext subtitles** (page 888) on Spanish channels.
 - **Smooth, calm motion** — rows that glide to the focus, floating cards and a light sweep, or a *Subtle* style; a *Light mode* for older devices.
 - **Seasonal themes** (optional) — Halloween, Christmas, New Year's Eve, Carnival and Valentine's touches, menu sounds and an opening chime.
 - **Sound** — the best audio track in your language, clearer dialogue, and (on SHIELD) Dolby/DTS passthrough from mpv too.
 - **TV and phone together** — automatic sync of favourites and history, and *Watch on TV* from the phone.
 - **Emby** libraries via M3U, Android Auto and a home-screen widget on the phone, a fanart screensaver on the TV.
-- **A player on par with Kodi** — styled ASS/SSA subtitles, chapters with pictures, Blu-ray/DVD folders, skip intro and next episode at the credits, seek previews, HDR→SDR and Dolby Vision control.
+- **A player inspired by Kodi** — styled ASS/SSA subtitles, chapters with pictures, Blu-ray/DVD folders, skip intro and next episode at the credits, seek previews, HDR→SDR and Dolby Vision control.
 - **Styles and wallpapers** — gradient styles, animated and photo wallpapers, and 3D profile avatars.
 - **Trakt** — sign in on the TV with a code; what you watch goes to your Trakt history, Trakt's watched films get their ✓ and your watchlist is a Home row.
 - **Smooth as a launcher** — springy lists, a focus that glides between rows and menus, cards that pop, and fast channel lists (hold ▲/▼ or type the number).
@@ -76,6 +81,8 @@ GPLv3, like OwnTV. All credit for the app itself goes to **ahXN00** and the OwnT
 **owntv** wordmark is by [@m3th0d93](https://github.com/m3th0d93). The OwnTV Fanart icon is original to this fork.
 
 Wallpaper photos from [Unsplash](https://unsplash.com/) (Unsplash License). The 3D profile avatars are original to this fork (AI-generated). Intro and credits times from [TheIntroDB](https://theintrodb.org/). Styled subtitles drawn with [libass](https://github.com/libass/libass) (ISC).
+
+Scores from IMDb, Rotten Tomatoes, Metacritic and Letterboxd come through [MDBList](https://mdblist.com/) with the person's own key. IMDb, Rotten Tomatoes, Metacritic and Letterboxd names and logos are trademarks of their owners; this fork is not affiliated with or endorsed by them.
 
 The Jellyfin icon on playlist marks is the Jellyfin project's own artwork ([jellyfin-ux](https://github.com/jellyfin/jellyfin-ux), CC BY-SA 4.0).
 The Emby logo on playlist marks is Emby's own artwork ([MediaBrowser.Resources](https://github.com/MediaBrowser/MediaBrowser.Resources)), shown only to say a playlist comes from an Emby server; OwnTV Fanart is not made by Emby. More: [emby.media](https://emby.media).
@@ -149,11 +156,16 @@ Problems with **this version** go to the Fanart group; the original group is for
 ## ✨ Features
 
 ### 🎬 Playback
+
+- Browse **SMB and WebDAV** shares, choose one device or server folder for downloads and recordings.
+- Turn on certificate checks for HTTPS playback in mpv under **Network**.
 - **Two engines** — mpv for compatibility, ExoPlayer for instant Live TV, with automatic fallback and a per-channel override
 - **4K HDR** direct rendering, optional auto frame-rate matching, surround sound with a stereo safety net, 150% volume boost
 - **Subtitles** — text, image and closed captions, plus OpenSubtitles search and local files
 - **Skip intro, recap, end credits and preview** in films and series — a button or automatically, from [TheIntroDB](https://theintrodb.org/)
 - Resume, next-episode auto-play, mini-player/PiP, picture-in-picture when you press Home, audio-only mode, live stream-info overlay
+- One **Channel numbers** switch for the Guide, previews, player, Search and channel pickers
+- Reset saved zoom and volume for one profile without changing anyone else’s settings
 - Media-session transport keys and proper audio focus — it behaves like a TV app
 - An **error log you can export** for any stream that misbehaves
 
@@ -350,6 +362,8 @@ Subtitle search & download is powered by [OpenSubtitles.com](https://www.opensub
 in with your own OpenSubtitles account and are subject to their terms and download quotas.
 
 <img src="extras/partner-logos/theintrodb_logo.svg" alt="TheIntroDB" height="120">
+
+**Lyrics and album art** are provided by [LRCLIB](https://lrclib.net/), [MusicBrainz](https://musicbrainz.org/) and the [Cover Art Archive](https://coverartarchive.org/).
 
 Skip times for intros, recaps, end credits and previews come from [TheIntroDB](https://theintrodb.org/),
 a free database built by its community — anyone can add the times a title is still missing there. The

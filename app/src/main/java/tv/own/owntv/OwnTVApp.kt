@@ -128,7 +128,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         tv.own.owntv.core.CoreBuildInfo.versionName = BuildConfig.VERSION_NAME
         tv.own.owntv.core.CoreBuildInfo.versionCode = BuildConfig.VERSION_CODE
         tv.own.owntv.core.CoreBuildInfo.edgeKey = BuildConfig.TMDB_EDGE_KEY
-        tv.own.owntv.core.CoreBuildInfo.devTools = BuildConfig.DEV_TOOLS
+        tv.own.owntv.core.CoreBuildInfo.devTools = BuildConfig.DEV_TOOLS || BuildConfig.GLCN_BETA
         tv.own.owntv.core.CoreBuildInfo.debug = BuildConfig.DEBUG
         // glcn: the beta keeps the live player's diary, for the error-log page to show.
         tv.own.owntv.core.CoreBuildInfo.diagnosticBuild = BuildConfig.DIAGNOSTIC_BUILD || BuildConfig.GLCN_BETA
@@ -140,6 +140,11 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         tv.own.owntv.glcn.TopBarPref.init(this)
         tv.own.owntv.glcn.RailPref.init(this)
         tv.own.owntv.glcn.PacePref.init(this)
+        tv.own.owntv.glcn.receiver.ReceiverStore.init(this)
+        tv.own.owntv.glcn.receiver.ReceiverRecorder.init(this)
+        tv.own.owntv.glcn.ratings.MdbListStore.init(this)
+        tv.own.owntv.glcn.LiveKeys.init(this)
+        tv.own.owntv.glcn.ratings.MdbListClient.init(this)
         tv.own.owntv.glcn.MenuOkPref.init(this)
         tv.own.owntv.glcn.ListFocusPref.init(this)
         // This app's own releases, which the in-app updater asks about. Core defaults to exactly

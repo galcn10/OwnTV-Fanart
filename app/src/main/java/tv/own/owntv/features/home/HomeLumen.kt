@@ -79,7 +79,7 @@ import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
 /** One card of the Lumen dock: what it shows, what is written big above it when focused, what OK does. */
-private class LumenItem(
+internal class LumenItem(
     val key: String,
     val title: String,
     val line: String?,
@@ -105,7 +105,7 @@ private class LumenItem(
     val onClick: () -> Unit,
 )
 
-private class LumenTab(val row: HomeRow, val items: List<LumenItem>)
+internal class LumenTab(val row: HomeRow, val items: List<LumenItem>)
 
 /**
  * glcn: Home as Lumen draws it — the focused title large over its picture, and under it a glass dock with
@@ -134,10 +134,16 @@ fun LumenHome(
     modifier: Modifier = Modifier,
     onHideRow: (HomeRow) -> Unit = {},
     sportsVm: SportsViewModel = koinViewModel(),
+    /** glcn (beta): 4 draws "For you" (HomeTrials.kt) from the same data; anything else, the Dock. */
+    layout: Int = 3,
+    /** glcn: the menu's selected entry, where ▲ from the top tiles of "For you" goes. */
+    menuFocus: FocusRequester? = null,
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val order = state.config.visibleOrder
     val matches by sportsVm.homeRow.collectAsStateWithLifecycle()
+    val nextMatch by sportsVm.homeNext.collectAsStateWithLifecycle()
+    val reminders by vm.reminderRows.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val palette = LocalStagePalette.current
     val accent = stageAccent
@@ -173,13 +179,15 @@ fun LumenHome(
             series = s, onClick = { onOpenSeries(s) },
         )
         buildList {
-            val keep = state.continueMovies.map { c ->
-                LumenItem("p" + c.stableKey, c.title, c.subtitle, c.plot, c.posterUrl, c.backdropUrl, c.durationMs.takeIf { it > 0 }?.let { c.positionMs.toFloat() / it }, false,
-                    playLabel = R.string.glcn_dock_resume, onPlay = { onPlayMovie(c.sourceItemId, c.positionMs) }) { onOpenContinueMovie?.invoke(c.sourceItemId) ?: onPlayMovie(c.sourceItemId, c.positionMs) }
-            } + state.continueSeries.map { c ->
-                LumenItem("p" + c.stableKey, c.title, c.subtitle, c.plot, c.posterUrl, c.backdropUrl, c.durationMs.takeIf { it > 0 }?.let { c.positionMs.toFloat() / it }, false,
-                    playLabel = R.string.glcn_dock_resume, onPlay = { onPlayEpisode(0L, c.targetItemId, c.positionMs) }) { onOpenContinueSeries?.invoke(c.sourceItemId) ?: onPlayEpisode(0L, c.targetItemId, c.positionMs) }
-            }
+            // glcn: the latest first, film or series — a film no longer comes before every series just for being a film.
+            val keep = (state.continueMovies.map { it to false } + state.continueSeries.map { it to true })
+                .sortedByDescending { it.first.lastEngagementAt }
+                .map { (c, isSeries) ->
+                    if (!isSeries) LumenItem("p" + c.stableKey, c.title, c.subtitle, c.plot, c.posterUrl, c.backdropUrl, c.durationMs.takeIf { it > 0 }?.let { c.positionMs.toFloat() / it }, false,
+                        playLabel = R.string.glcn_dock_resume, onPlay = { onPlayMovie(c.sourceItemId, c.positionMs) }) { onOpenContinueMovie?.invoke(c.sourceItemId) ?: onPlayMovie(c.sourceItemId, c.positionMs) }
+                    else LumenItem("p" + c.stableKey, episodeSeries(c), episodeLine(c), c.plot, c.posterUrl, c.backdropUrl, c.durationMs.takeIf { it > 0 }?.let { c.positionMs.toFloat() / it }, false,
+                        playLabel = R.string.glcn_dock_resume, onPlay = { onPlayEpisode(0L, c.targetItemId, c.positionMs) }) { onOpenContinueSeries?.invoke(c.sourceItemId) ?: onPlayEpisode(0L, c.targetItemId, c.positionMs) }
+                }
             if (keep.isNotEmpty() && order.any { it == HomeRow.HERO || it == HomeRow.CONTINUE_MOVIES || it == HomeRow.CONTINUE_SERIES }) add(LumenTab(HomeRow.HERO, keep))
             if (state.recentLive.isNotEmpty() && HomeRow.RECENT_CHANNELS in order) add(LumenTab(HomeRow.RECENT_CHANNELS, state.recentLive.map { channelItem(it, state.recentGuide, state.recentLive) }))
             if (state.favoriteLive.isNotEmpty() && HomeRow.FAVORITE_CHANNELS in order) add(LumenTab(HomeRow.FAVORITE_CHANNELS, state.favoriteLive.map { channelItem(it, state.favoriteGuide, state.favoriteLive) }))
@@ -275,6 +283,9 @@ fun LumenHome(
         }
     }
     if (state.isLoading) return
+    when (layout) {
+        HOME_LAYOUT_FOR_YOU, HOME_LAYOUT_FOR_YOU_OLD -> { ForYouHome(state, tabs, matches, nextMatch, reminders, vm::toggleTonightReminder, onPlayChannel, onOpenMatch, onChildFocused, entry, contentStart, modifier, sportsVm, menuFocus); return }
+    }
 
     // glcn: resting — after a few seconds the picture becomes the title's trailer (silent; not in light mode), and
     // after twenty the words and the dock fade away, leaving the picture alone; the next key brings them back.
@@ -418,6 +429,7 @@ fun LumenHome(
                 label = "lumen-words",
             ) { k ->
                 val it0 = tab.items.firstOrNull { x -> x.key == k }
+                var titleLines by remember(k) { androidx.compose.runtime.mutableIntStateOf(1) }
                 Column {
                     // glcn: the title's own lettering (TMDB logo) when it has one; the name in words otherwise.
                     val logoUrl = k?.takeIf { it !in logoFailed }?.let { metas[it]?.logoPath }?.let { tv.own.owntv.core.metadata.MetadataImages.logo(it) }
@@ -425,7 +437,15 @@ fun LumenHome(
                         url = logoUrl, contentDescription = it0?.title,
                         modifier = Modifier.height(150.mpx).widthIn(max = 760.mpx),
                         onFailed = { k?.let { logoFailed.add(it) } },
-                    ) else Text(it0?.title.orEmpty(), style = tv.own.owntv.ui.theme.stageDisplay(68), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    ) else {
+                        // glcn: a long name (a programme's "06/12/2026 · T26/27 …") steps its size down, and when it still
+                        // takes two lines the synopsis gives way, so the buttons never reach the dock's tabs.
+                        val name = it0?.title.orEmpty()
+                        Text(
+                            name, style = tv.own.owntv.ui.theme.stageDisplay(titleSize(name)), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            onTextLayout = { r -> titleLines = r.lineCount },
+                        )
+                    }
                     // glcn: a film or series reads its facts as tags — the year, ★ the rating in the accent, its genres.
                     val film = it0?.movie != null || it0?.series != null
                     if (film) {
@@ -441,7 +461,7 @@ fun LumenHome(
                     else it0?.line?.let { Text(it, style = stageText(23, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 12.mpx)) }
                     // glcn: how far along — a film or episode left half-way, or the programme on air.
                     it0?.progress?.takeIf { it > 0f }?.let { tv.own.owntv.ui.stage.StageProgress(it.coerceIn(0f, 1f), Modifier.padding(top = 14.mpx).width(440.mpx)) }
-                    (it0?.plot ?: it0?.programmeId?.let { synopses[it] })?.takeIf { it.isNotBlank() }?.let { tv.own.owntv.features.shell.components.DriftingSynopsis(it, modifier = Modifier.padding(top = 16.mpx).width(1040.mpx), style = stageText(20, 400), color = StageColors.Body, lines = if (tv.own.owntv.glcn.DockPrefs.doubleRow) 2 else 3, fade = true) }
+                    (it0?.plot ?: it0?.programmeId?.let { synopses[it] })?.takeIf { it.isNotBlank() }?.let { tv.own.owntv.features.shell.components.DriftingSynopsis(it, modifier = Modifier.padding(top = 16.mpx).width(1040.mpx), style = stageText(20, 400), color = StageColors.Body, lines = if (titleLines > 1) 1 else if (tv.own.owntv.glcn.DockPrefs.doubleRow) 2 else 3, fade = true) }
                 }
             }
             // glcn: what to do with it without opening it — ▲ from the tabs reaches these.
@@ -573,6 +593,7 @@ fun LumenHome(
                                 title = item.title, line = item.line, onClick = item.onClick, width = 500.mpx * ks, height = 281.mpx * ks,
                                 titleSize = 19, lineSize = 15, modifier = m, progress = item.progress,
                                 onLongClick = { menuRow = tab.row }, lift = false,
+                                lineLead = item.match?.let { mm -> { tv.own.owntv.features.sports.LeagueLead(mm, 22) } },
                             ) {
                                 if (item.crests != null) Row(
                                     Modifier.fillMaxSize().background(accent.accent.copy(alpha = 0.14f)),
@@ -685,8 +706,22 @@ fun LumenHome(
     }
 }
 
+/** glcn (beta): the Home layouts on trial, after Classic (0), Cinema (1), Panel (2) and Dock (3). */
+internal const val HOME_LAYOUT_FOR_YOU = 4
+/** The first beta numbered it 5, after a "Now and next" (4) since dropped. */
+internal const val HOME_LAYOUT_FOR_YOU_OLD = 5
+
 /** glcn: the double row's cards are this much of their usual size, and this many of the next tab peek under them. */
 private const val DOCK_DOUBLE_SCALE = 0.84f
+
+/** glcn: the Dock's title size for a name of this length — full up to 28 letters, then smaller. */
+private fun titleSize(name: String): Int = when {
+    name.length > DOCK_TITLE_LONG -> 46
+    name.length > DOCK_TITLE_MID -> 56
+    else -> 68
+}
+private const val DOCK_TITLE_MID = 28
+private const val DOCK_TITLE_LONG = 44
 private const val DOCK_PEEK_CARDS = 8
 
 private val NoBringIntoView = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
@@ -822,3 +857,17 @@ private val DOCK_DRIFT_MS: Int get() = tv.own.owntv.glcn.Pace.slow(9_000)
 
 /** glcn: the Dock's trailer window height. */
 private val DOCK_TRAILER_HEIGHT = 560.mpx
+
+
+/** An episode in "Keep watching" is named by its series — the episode's own title alone says nothing of what it is. */
+private fun episodeSeries(c: tv.own.owntv.core.launcher.LauncherContinuationItem): String =
+    c.containerTitle?.takeIf { it.isNotBlank() } ?: c.title
+
+/** "1x02 · Episode title": season and episode in the notation every TV listing uses. */
+private fun episodeLine(c: tv.own.owntv.core.launcher.LauncherContinuationItem): String? {
+    val series = c.containerTitle?.takeIf { it.isNotBlank() } ?: return c.subtitle
+    val s = c.seasonNumber
+    val e = c.episodeNumber
+    val code = if (s != null && e != null) s.toString() + "x" + e.toString().padStart(2, '0') else null
+    return listOfNotNull(code, c.title.takeIf { it != series }).joinToString(" · ").ifBlank { c.subtitle }
+}

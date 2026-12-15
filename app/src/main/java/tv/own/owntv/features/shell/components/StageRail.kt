@@ -107,7 +107,7 @@ data class NowPlayingRail(val logoUrl: String?, val audioMode: Boolean, val play
 /** The rail order: Search first, Sports then the Guide right after Live TV, More last. */
 private val StageRailOrder = listOf(
     MainSection.SEARCH, MainSection.HOME, MainSection.LIVE_TV, MainSection.SPORTS, MainSection.EPG,
-    MainSection.MOVIES, MainSection.SERIES, MainSection.DOWNLOADS,
+    MainSection.MOVIES, MainSection.SERIES, MainSection.DOWNLOADS, MainSection.FILES,
 )
 
 /** The rail's width with names: Normal 280 · Wide 340 · Extra wide 400; Compact is the 84 capsule. */
@@ -395,6 +395,7 @@ private val MainSection.stageIcon: OwnTVIcon
         MainSection.MOVIES -> OwnTVIcon.MOVIES
         MainSection.SERIES -> OwnTVIcon.SERIES
         MainSection.DOWNLOADS -> OwnTVIcon.DOWNLOADS
+        MainSection.FILES -> OwnTVIcon.FOLDER
         MainSection.MORE, MainSection.SETTINGS -> OwnTVIcon.TILES
     }
 
@@ -819,6 +820,8 @@ fun StageTopBar(
                         val active = section == selected
                         val focusMod = (if (section == focusSection) Modifier.focusRequester(selectedItemFocusRequester) else Modifier)
                             .selectOnRest(section.opensOnRest() && !active) { onSelect(section) }
+                            // glcn (beta): the live top bar — a glimpse of the section the cursor rests on (MenuPeek).
+                            .onFocusChanged { tv.own.owntv.glcn.MenuPeek.track(section, it.hasFocus, active) }
                         TopFold(!fold || active || section == focusSection) {
                             TopEntry(shape, stringResource(section.labelRes), section.stageIcon, active, compact, k, lit, { onSelect(section) }, focusMod)
                         }

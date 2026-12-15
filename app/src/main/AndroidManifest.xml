@@ -49,6 +49,14 @@
         <!-- glcn: the TV settings app, to open its screensaver page (DreamSetting). -->
         <package android:name="com.android.tv.settings" />
         <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="video/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="audio/*" />
+        </intent>
+        <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
         <!-- glcn: the TV's own apps, for the quick-launch row on TV Home (AppShortcuts). -->

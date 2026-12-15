@@ -67,6 +67,7 @@ import tv.own.owntv.glcn.staggerIn
  * name. ◀ ▶ move, OK switches, ▲ goes back to the list view, Back closes. Pictures are read a window
  * at a time around the cards on screen.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun ZapPosterOverlay(
     channels: List<ChannelEntity>,
@@ -182,14 +183,19 @@ fun ZapPosterOverlay(
                     style = stageText(16, 600), color = StageColors.Dim, maxLines = 1,
                 )
             }
+            // glcn: the focus stays at the left and the cards pass under it (as in Home's rows): the focused card always comes
+            // to the first place; the end padding lets the last cards get there too.
+            val dens = androidx.compose.ui.platform.LocalDensity.current
+            val pinSpec = remember(dens) { tv.own.owntv.glcn.WholeCardScroll(with(dens) { 8.mpx.toPx() }, with(dens) { 8.mpx.toPx() }, with(dens) { 20.mpx.toPx() }, fixed = true) }
             androidx.compose.runtime.CompositionLocalProvider(
                 tv.own.owntv.features.home.LocalHomeFocusInfo provides { info -> info?.channel?.let { focusedCh = it } },
+                androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides pinSpec,
             ) { LazyRow(
                 state = listState,
                 horizontalArrangement = Arrangement.spacedBy(20.mpx),
                 // glcn: the row is clipped at the margins (padding on the row, not in its content) so the next card never
                 // peeks in at the edge; 8 of content room on each side keeps the focused card's ring whole.
-                contentPadding = PaddingValues(start = 8.mpx, end = 8.mpx, top = 10.mpx, bottom = 10.mpx),
+                contentPadding = tv.own.owntv.glcn.pinnedRowPadding(PaddingValues(start = 8.mpx, end = 8.mpx, top = 10.mpx, bottom = 10.mpx)),
                 modifier = Modifier.padding(horizontal = 56.mpx).focusGroup(),
             ) {
                 itemsIndexed(channels, key = { _, c -> c.id }) { index, ch ->

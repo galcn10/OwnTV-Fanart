@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- glcn: the match statistics ESPN names in English: its label (lower case) and the label to show. -->
+<resources>
+    <string-array name="glcn_stat_keys" translatable="false">
+        <item>possession</item>
+        <item>shots on goal</item>
+        <item>on goal</item>
+        <item>shot attempts</item>
+        <item>shots</item>
+        <item>fouls</item>
+        <item>yellow cards</item>
+        <item>red cards</item>
+        <item>offsides</item>
+        <item>corner kicks</item>
+        <item>saves</item>
+        <item>on target %</item>
+        <item>penalty goals</item>
+        <item>penalty kicks taken</item>
+        <item>accurate passes</item>
+        <item>passes</item>
+        <item>pass completion %</item>
+        <item>accurate crosses</item>
+        <item>crosses</item>
+        <item>cross %</item>
+        <item>long balls</item>
+        <item>accurate long balls</item>
+        <item>long balls %</item>
+        <item>blocked shots</item>
+        <item>effective tackles</item>
+        <item>tackles</item>
+        <item>tackle %</item>
+        <item>interceptions</item>
+        <item>effective clearances</item>
+        <item>clearances</item>
+        <item>goal difference</item>
+        <item>total goals</item>
+        <item>assists</item>
+        <item>goals against</item>
+        <item>goals</item>
+        <item>games played</item>
+        <item>wins</item>
+        <item>losses</item>
+        <item>draws</item>
+        <item>field goal %</item>
+        <item>three point %</item>
+        <item>free throw %</item>
+        <item>rebounds</item>
+        <item>offensive rebounds</item>
+        <item>defensive rebounds</item>
+        <item>steals</item>
+        <item>blocks</item>
+        <item>turnovers</item>
+        <item>total turnovers</item>
+        <item>team turnovers</item>
+        <item>points off turnovers</item>
+        <item>fast break points</item>
+        <item>points in paint</item>
+        <item>largest lead</item>
+        <item>technical fouls</item>
+        <item>total technical fouls</item>
+        <item>flagrant fouls</item>
+        <item>points</item>
+    </string-array>
+    <string-array name="glcn_stat_names">
+        <item>Possession</item>
+        <item>Shots on Goal</item>
+        <item>On Goal</item>
+        <item>Shot Attempts</item>
+        <item>Shots</item>
+        <item>Fouls</item>
+        <item>Yellow Cards</item>
+        <item>Red Cards</item>
+        <item>Offsides</item>
+        <item>Corner Kicks</item>
+        <item>Saves</item>
+        <item>On Target %</item>
+        <item>Penalty Goals</item>
+        <item>Penalty Kicks Taken</item>
+        <item>Accurate Passes</item>
+        <item>Passes</item>
+        <item>Pass Completion %</item>
+        <item>Accurate Crosses</item>
+        <item>Crosses</item>
+        <item>Cross %</item>
+        <item>Long Balls</item>
+        <item>Accurate Long Balls</item>
+        <item>Long Balls %</item>
+        <item>Blocked Shots</item>
+        <item>Effective Tackles</item>
+        <item>Tackles</item>
+        <item>Tackle %</item>
+        <item>Interceptions</item>
+        <item>Effective Clearances</item>
+        <item>Clearances</item>
+        <item>Goal Difference</item>
+        <item>Total Goals</item>
+        <item>Assists</item>
+        <item>Goals Against</item>
+        <item>Goals</item>
+        <item>Games Played</item>
+        <item>Wins</item>
+        <item>Losses</item>
+        <item>Draws</item>
+        <item>Field Goal %</item>
+        <item>Three Point %</item>
+        <item>Free Throw %</item>
+        <item>Rebounds</item>
+        <item>Offensive Rebounds</item>
+        <item>Defensive Rebounds</item>
+        <item>Steals</item>
+        <item>Blocks</item>
+        <item>Turnovers</item>
+        <item>Total Turnovers</item>
+        <item>Team Turnovers</item>
+        <item>Points Off Turnovers</item>
+        <item>Fast Break Points</item>
+        <item>Points in Paint</item>
+        <item>Largest Lead</item>
+        <item>Technical Fouls</item>
+        <item>Total Technical Fouls</item>
+        <item>Flagrant Fouls</item>
+        <item>Points</item>
+    </string-array>
+</resources>

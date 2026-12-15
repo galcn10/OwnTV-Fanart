@@ -144,8 +144,8 @@ fun PackBadge(url: String, label: String, height: androidx.compose.ui.unit.Dp, o
         modifier = androidx.compose.ui.Modifier
             .then(
                 if (plate) androidx.compose.ui.Modifier
-                    .background(androidx.compose.ui.graphics.Color(PLATE), androidx.compose.foundation.shape.RoundedCornerShape(height / 4))
-                    .padding(horizontal = height / 4, vertical = height / 8)
+                    .background(androidx.compose.ui.graphics.Color(PLATE), androidx.compose.foundation.shape.RoundedCornerShape(height / 5))
+                    .padding(horizontal = height / 6, vertical = height / 12)
                 else androidx.compose.ui.Modifier,
             )
             .height(height)

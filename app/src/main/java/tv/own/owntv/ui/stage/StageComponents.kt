@@ -337,7 +337,7 @@ private fun Modifier.stageClickable(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) = if (onLongClick != null) {
-    combinedClickable(interaction, null, enabled, onLongClick = onLongClick, onClick = onClick)
+    combinedClickable(interaction, null, enabled, onLongClick = { tv.own.owntv.glcn.LongOkGuard.arm(); onLongClick() }, onClick = onClick)
 } else {
     clickable(interaction, null, enabled, onClick = onClick)
 }
@@ -621,7 +621,7 @@ fun StageSegmented(
 fun StageTag(text: String, onAccent: Color? = null, tint: Color? = null) {
     // glcn: a quality mark the chosen badge pack has a picture for is shown as that picture.
     if (onAccent == null && tint == null) tv.own.owntv.glcn.BadgePack.imageFor(text)?.let { url ->
-        tv.own.owntv.glcn.PackBadge(url, text, 30.mpx)
+        tv.own.owntv.glcn.PackBadge(url, text, 22.mpx)
         return
     }
     Text(
@@ -723,13 +723,15 @@ fun StageRow(
     onLongClick: (() -> Unit)? = null,
     /** The episode list's `.dl` rows are 24. */
     radius: Dp = StageRadii.Row,
+    /** glcn: the lit row as the deck's solid bar (FILLED) instead of the translucent FX wash. */
+    solidFocus: Boolean = false,
     content: @Composable RowScope.(focused: Boolean) -> Unit,
 ) {
     StageSurface(
         onClick = onClick,
         radius = radius,
         modifier = modifier.height(height),
-        focusStyle = StageFocus.FX,
+        focusStyle = if (solidFocus) StageFocus.FILLED else StageFocus.FX,
         onLongClick = onLongClick,
     ) { focused ->
         Row(
@@ -1084,8 +1086,13 @@ fun StagePoster(
         Spacer(Modifier.height(12.mpx))
         // glcn: the focused card's name rises into place under it; the others rest a little lower.
         val titleRise by androidx.compose.animation.core.animateFloatAsState(if (focused) 0f else 1f, ownTvTween(260), label = "posterTitle")
+        // glcn: "Del Revés (2015)" with 2015 already on the line below: the year is said once.
+        val shownTitle = remember(title, line) {
+            val y = line?.take(4)?.takeIf { it.length == 4 && it.all(Char::isDigit) }
+            if (y != null && title.endsWith(y + CLOSE_PAREN) && title.dropLast(5).endsWith(OPEN_PAREN) && title.dropLast(6).endsWith(SPACE)) title.dropLast(7) else title
+        }
         Text(
-            title,
+            shownTitle,
             modifier = Modifier.graphicsLayer { translationY = titleRise * POSTER_TITLE_DROP.toPx() },
             style = if (line != null) stageText(18, 700) else stageText(if (compact) 15.5f else 17f, if (focused) 700 else 600),
             color = if (focused || line != null) stageTone(Color.White, StageColors.Text) else StageColors.Muted,
@@ -1106,7 +1113,7 @@ private fun PosterQualityBadges(badges: List<String>, compact: Boolean, modifier
         badges.forEach { b ->
             // glcn: the chosen badge pack's picture, when it has one for this mark.
             val packed = tv.own.owntv.glcn.BadgePack.imageFor(b)
-            if (packed != null) { tv.own.owntv.glcn.PackBadge(packed, b, if (compact) 20.mpx else 24.mpx, onPoster = true); return@forEach }
+            if (packed != null) { tv.own.owntv.glcn.PackBadge(packed, b, if (compact) 16.mpx else 19.mpx, onPoster = true); return@forEach }
             val hdr = b.startsWith("HDR") || b == "DV"
             Text(
                 b,
@@ -1142,6 +1149,8 @@ fun StageStill(
     onLongClick: (() -> Unit)? = null,
     /** glcn: false keeps the card its own size on focus (no lift, no tilt) — for cards that sit flush in a row. */
     lift: Boolean = true,
+    /** glcn: a small mark before the second line (a match's competition logo). */
+    lineLead: (@Composable () -> Unit)? = null,
     artwork: @Composable BoxScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -1209,7 +1218,10 @@ fun StageStill(
             Text(title, style = stageText(titleSize, 700), color = stageTone(Color(0xFFE6EEEA), StageColors.Text), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (line != null) {
                 Spacer(Modifier.height((if (lineSize >= 16) 4 else 3).mpx))
-                Text(line, style = stageText(lineSize, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    lineLead?.invoke()
+                    Text(line, style = stageText(lineSize, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
@@ -1496,3 +1508,7 @@ private const val STILL_POP = 1.08f
 fun stageBadgeDisc(accent: Color): Color = if (accent.luminance() > WATCHED_PALE) BADGE_DARK else accent
 
 private val BADGE_DARK = Color(0xF0111820)
+
+private const val OPEN_PAREN = '('
+private const val CLOSE_PAREN = ')'
+private const val SPACE = ' '

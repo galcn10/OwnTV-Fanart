@@ -53,21 +53,26 @@ Los problemas de **esta versión** van al grupo de Fanart; el otro es para la ap
 ## ✨ Qué cambia respecto a OwnTV
 
 - **Fanart en todas partes** — imágenes de los programas de la guía (`<icon>` de XMLTV) en Inicio, TV en directo, la guía y el banner de zapping; imágenes anchas de TMDB cuando la guía solo trae un cartel.
-- **Un Inicio nuevo** — cuatro diseños (*Clásico*, *Cine*, *Panel* y *Dock*), con destacados, Deportes ahora, Esta noche (con recordatorios) y películas y series recientes.
+- **Un Inicio nuevo** — cinco diseños (*Clásico*, *Cine*, *Panel*, *Dock* y *Para ti*), con destacados, Deportes ahora, Esta noche (con recordatorios) y películas y series recientes. *Para ti* es un mosaico: seguir viendo en grande, un canal en directo, un partido, lo nuevo y lo de esta noche, con tus filas debajo.
+- **Notas de IMDb, Rotten Tomatoes, Metacritic y Letterboxd** en las fichas de películas y series, a través de [MDBList](https://mdblist.com/) con tu propia clave gratuita: como texto, como símbolos o con los logos de cada servicio. *Notas en la web* muestra un QR por servicio para abrir la ficha del título en el móvil.
+- **Un mando para la TV en directo** — da una función a ▲ ▼ ◀ ▶ y OK mientras ves un canal a pantalla completa (canal siguiente, tira de canales, canales recientes, canal anterior, guía, favorito…), pulsando o manteniendo, desde un dibujo del mando en Ajustes › TV en directo. En menús y listas las flechas siguen navegando.
 - **Tres diseños para Películas y Series** — los tres paneles clásicos, **Cinematográfico** (la portada del título enfocado a pantalla completa) o **Pasarela**: una fila de pósters donde el enfocado se abre ancho con su fondo y los demás se deslizan a un lado.
 - **Una pantalla para lo que estás viendo** — pulsa Info en TV en directo: fanart del programa, logo, valoración, sinopsis, qué viene después y cuándo se vuelve a emitir esta semana.
 - **Valoración, año y sinopsis de TMDB** junto a películas y series en directo.
-- **Deportes** — fútbol, baloncesto (ACB, Euroliga), balonmano, tenis (con la Copa Davis), ciclismo, snooker, Fórmula 1, MotoGP, el Dakar y el WRC con calendarios, marcadores en directo y clasificaciones.
+- **Deportes** — fútbol, baloncesto (ACB, Euroliga), balonmano, tenis (con la Copa Davis), ciclismo, snooker, Fórmula 1, MotoGP, el Dakar y el WRC con calendarios, marcadores en directo y clasificaciones; la foto del campo, alineaciones sobre el césped, estadísticas del partido y *dónde verlo* según el país, y el canal de tus listas donde se emite.
 - **Panel de zapping y perfil TV** — ◀ en el reproductor abre grupos y canales con lo que echan; un perfil TV arranca en su último canal, con un Inicio donde el canal enfocado se ve de fondo.
 - **Fichas y reproductor de cine** — una ficha antes de ver con tráiler, versiones y extras, y un reproductor con insignias de calidad reales; cada archivo se abre con el reproductor adecuado, elegido por su ficha técnica (Dolby Vision, HDR, 4K, Atmos).
-- **Carpetas de red** — películas y series directamente desde tu NAS por SMB, WebDAV o NFS.
+- **Carpetas y servidores de red** — películas y series directamente desde tu NAS por SMB, WebDAV o NFS; servidores WebDAV y SMB también para la sección Archivos, las descargas y las grabaciones.
+- **Grabar en un receptor** — envía las grabaciones a un receptor Enigma2 (VU+, Dreambox…) con OpenWebif, mira lo que va a grabar y lo que hay en su disco, y reprodúcelo. La contraseña se guarda cifrada.
+- **Descargas con carátulas** — una vista con pósters (las grabaciones buscan el suyo), pestañas con contadores, orden y una carátula propia para las capturas de deportes.
+- **Tus propios logos de canal** — elige el logo de cualquier canal de la lista, de una dirección de imagen o de otro canal.
 - **Subtítulos de teletexto** (página 888) en los canales españoles.
 - **Movimiento suave y tranquilo** — filas que se deslizan hasta el foco, tarjetas flotantes y un barrido de luz, o un estilo *Sutil*; un *Modo ligero* para aparatos antiguos.
 - **Temas de temporada** (opcional) — Halloween, Navidad, Nochevieja, Carnaval y San Valentín, sonidos de menú y un acorde de apertura.
 - **Sonido** — la mejor pista de audio en tu idioma, diálogos más claros y (en SHIELD) paso de Dolby/DTS también desde mpv.
 - **TV y móvil juntos** — sincronización automática de favoritos e historial y *Ver en la TV* desde el móvil.
 - **Emby** mediante M3U, Android Auto y un widget en el móvil, y un salvapantallas de fanart en la TV.
-- **Un reproductor a la altura de Kodi** — subtítulos con estilo ASS/SSA, capítulos con imagen, carpetas de Blu-ray/DVD, saltar intro y siguiente episodio en los créditos, vista previa al avanzar, HDR→SDR y control de Dolby Vision.
+- **Un reproductor inspirado en Kodi** — subtítulos con estilo ASS/SSA, capítulos con imagen, carpetas de Blu-ray/DVD, saltar intro y siguiente episodio en los créditos, vista previa al avanzar, HDR→SDR y control de Dolby Vision.
 - **Estilos y fondos** — estilos degradados, fondos animados y de fotos, y avatares de perfil en 3D.
 - **Trakt** — inicia sesión en la TV con un código; lo que ves pasa a tu historial de Trakt, las películas vistas en Trakt salen con su ✓ y tu lista de pendientes es una fila de Inicio.
 - **Fluida como un launcher** — listas con efecto muelle, un foco que se desliza entre filas y menús, tarjetas que resaltan y listas de canales rápidas (mantén ▲/▼ o teclea el número).
@@ -89,6 +94,8 @@ GPLv3, como OwnTV. Todo el mérito de la app en sí es de **ahXN00** y los colab
 logotipo **owntv** es de [@m3th0d93](https://github.com/m3th0d93). El icono de OwnTV Fanart es original de esta versión.
 
 Fotos de los fondos de [Unsplash](https://unsplash.com/) (Licencia Unsplash). Los avatares 3D de perfil son originales de esta versión (generados con IA). Tiempos de intro y créditos de [TheIntroDB](https://theintrodb.org/). Subtítulos con estilo dibujados con [libass](https://github.com/libass/libass) (ISC).
+
+Las notas de IMDb, Rotten Tomatoes, Metacritic y Letterboxd llegan por [MDBList](https://mdblist.com/) con la clave de cada persona. Los nombres y logos de IMDb, Rotten Tomatoes, Metacritic y Letterboxd son marcas de sus propietarios; esta versión no está afiliada ni respaldada por ellos.
 
 Los títulos grandes usan la tipografía [Oswald](https://github.com/googlefonts/OswaldFont) (licencia SIL Open Font 1.1).
 

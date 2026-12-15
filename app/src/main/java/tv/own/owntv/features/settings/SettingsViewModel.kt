@@ -288,6 +288,13 @@ class SettingsViewModel(
         viewModelScope.launch { settings.setLivePreviewOnOk(enabled) }
     }
 
+    val verifyMpvCertificates = settings.verifyMpvCertificates
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setVerifyMpvCertificates(enabled: Boolean) {
+        viewModelScope.launch { settings.setVerifyMpvCertificates(enabled) }
+    }
+
     val preferSdr: StateFlow<Boolean> = settings.preferSdr
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
@@ -1335,6 +1342,17 @@ class SettingsViewModel(
             live = live, movies = movies, series = series,
             preferHls = preferHls, catchupPreferHls = catchupPreferHls, makeDefault = isDefault, httpReferer = httpReferer,
         )
+    }
+
+    fun addJellyfin(name: String, connection: tv.own.owntv.core.jellyfin.JellyfinClient.Connection) =
+        runImport { importer.jellyfin(connection, name) }
+
+    fun editJellyfin(id: Long, name: String, connection: tv.own.owntv.core.jellyfin.JellyfinClient.Connection? = null) {
+        viewModelScope.launch { sourceEditor.editJellyfin(id, name, connection) }
+    }
+
+    fun signOutJellyfin(id: Long) {
+        viewModelScope.launch { sourceEditor.signOutJellyfin(id) }
     }
 
     // ---- "Test" on a saved playlist row ----

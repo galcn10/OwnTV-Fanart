@@ -220,8 +220,8 @@ fun HomeScreen(
     var inRows by remember { mutableStateOf(false) }
     val rowFirstFocusRequesters = remember { HomeRow.entries.associateWith { FocusRequester() } }
     // A Keep watching card plays its preview only after 3 s of continuous focus (the dwell below).
-    var previewIndex by remember { mutableStateOf(-1) }
-    var focusedHeroIndex by remember { mutableStateOf(-1) }
+    var previewIndex by remember { mutableIntStateOf(-1) }
+    var focusedHeroIndex by remember { mutableIntStateOf(-1) }
     val orderedRows = state.config.visibleOrder
     val heroVisible = HomeRow.HERO in orderedRows
     val hasNonHeroContent = orderedRows.any { it != HomeRow.HERO && rowHasData(it, state, sportsCards.size) }
@@ -1093,7 +1093,11 @@ fun HomeScreen(
     seriesVm.bulkDownloadAsk.collectAsStateWithLifecycle().value?.let { ask ->
         tv.own.owntv.features.settings.ConfirmDialog(
             title = pluralStringResource(R.plurals.content_download_episodes_confirm, ask.episodes, ask.episodes),
-            message = stringResource(R.string.content_download_episodes_confirm_message),
+            message = org.koin.compose.koinInject<tv.own.owntv.core.download.DownloadDestination>()
+                .locationLabel.collectAsStateWithLifecycle(initialValue = null).value?.let { label ->
+                    stringResource(R.string.download_to_title) + stringResource(R.string.content_epg_bits_separator) +
+                        label.ifBlank { stringResource(R.string.files_folder_unavailable) }
+                } ?: stringResource(R.string.content_download_episodes_confirm_message),
             onConfirm = { seriesVm.answerBulkDownload(true) },
             onDismiss = { seriesVm.answerBulkDownload(false) },
             confirmLabel = R.string.content_download,

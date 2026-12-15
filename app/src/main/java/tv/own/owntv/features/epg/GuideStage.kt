@@ -32,6 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -278,12 +279,13 @@ internal fun GuideRuler(
 }
 
 /**
- * A channel's label column: the playlist's 7 px dot, the number (38 wide, 17/700 dim), the
+ * A channel's label column: the playlist's 7 px dot, the number (17/700 dim, as wide as the longest in
+ * the list; left out with Settings → "Channel numbers" off), the
  * logo on a 58×40 plate, the name 17/700, and the Rewind mark when the channel has catch-up (as in
  * the channel lists). The row the focus is in has its number, name and mark in accent.
  */
 @Composable
-internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?, selected: Boolean, numberWidth: Dp, modifier: Modifier = Modifier) {
+internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?, selected: Boolean, numberWidth: Dp, showNumber: Boolean, modifier: Modifier = Modifier) {
     val a = stageAccent
     Row(
         modifier.padding(start = 8.mpx),
@@ -291,8 +293,7 @@ internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(7.mpx).background(dot ?: Color.Transparent, RoundedCornerShape(50)))
-        // glcn: Settings › Live TV › Channel numbers off drops the whole column, not just its digits.
-        if (tv.own.owntv.glcn.LocalShowChannelNumbers.current) Text(
+        if (showNumber) Text(
             channel.number?.toString().orEmpty(),
             style = stageText(17, 700).copy(fontFeatureSettings = Tabular), color = if (selected) a.accent else StageColors.Dim,
             // Always whole: the column fits the longest number in the list; only the name is cut.
@@ -589,6 +590,7 @@ internal fun GuideChannelMenu(
     channel: ChannelEntity,
     isFavorite: Boolean,
     epgOffsetValue: String,
+    showNumber: Boolean,
     onWatch: () -> Unit,
     onFavorite: () -> Unit,
     onAutoMatch: () -> Unit,
@@ -743,7 +745,7 @@ internal fun GuideReviewPopup(
     val bulkFocus = remember { FocusRequester() }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var focusedRow by remember { mutableStateOf(0) }
+    var focusedRow by remember { mutableIntStateOf(0) }
     var listFocused by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { acceptFocus(0).requestFocus() } }
     OwnTVPopup(onDismissRequest = onDone, stageLayout = true) {

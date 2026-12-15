@@ -39,25 +39,57 @@ private const val LOGO_CHOICES = 160
  */
 @Composable
 internal fun PlaylistLogoPicker(src: SourceEntity, onDismiss: () -> Unit) {
-    val dao = org.koin.compose.koinInject<ChannelDao>()
     val version by SourceGlcnPrefs.version.collectAsState()
     val chosen = remember(version, src.id) { SourceGlcnPrefs.logo(src.id) }
+    LogoChooser(
+        title = stringResource(R.string.glcn_src_logo), eyebrow = src.name, sourceId = src.id, chosen = chosen,
+        autoLine = stringResource(R.string.glcn_src_logo_auto_line),
+        onPick = { SourceGlcnPrefs.setLogo(src.id, it) }, onDismiss = onDismiss,
+    )
+}
+
+/**
+ * glcn: a logo for one channel (Settings › Customize › a channel › Logo) — its own, an image address, or any logo of
+ * the channels in its playlist, searched by name. Kept over the playlist's and the guide's (ChannelLogoOverrides).
+ */
+@Composable
+internal fun ChannelLogoPicker(channelId: Long, onDismiss: () -> Unit) {
+    val dao = org.koin.compose.koinInject<ChannelDao>()
+    var channel by remember { mutableStateOf<tv.own.owntv.core.database.entity.ChannelEntity?>(null) }
+    LaunchedEffect(channelId) { channel = runCatching { dao.getById(channelId) }.getOrNull() }
+    val ch = channel ?: return
+    val version by tv.own.owntv.core.epg.ChannelLogoOverrides.version.collectAsState()
+    val chosen = remember(version, ch.id) { tv.own.owntv.core.epg.ChannelLogoOverrides.of(ch) }
+    LogoChooser(
+        title = stringResource(R.string.glcn_channel_logo), eyebrow = ch.name, sourceId = ch.sourceId, chosen = chosen,
+        autoLine = stringResource(R.string.glcn_channel_logo_auto_line),
+        onPick = { tv.own.owntv.core.epg.ChannelLogoOverrides.set(ch, it) }, onDismiss = onDismiss,
+    )
+}
+
+/** glcn: the logo picker both use — automatic, an image address, or a logo of the playlist's channels. */
+@Composable
+private fun LogoChooser(
+    title: String, eyebrow: String, sourceId: Long, chosen: String?, autoLine: String,
+    onPick: (String?) -> Unit, onDismiss: () -> Unit,
+) {
+    val dao = org.koin.compose.koinInject<ChannelDao>()
     var query by remember { mutableStateOf("") }
     var logos by remember { mutableStateOf<List<ChannelLogoProjection>?>(null) }
     var askAddress by remember { mutableStateOf(false) }
     var askSearch by remember { mutableStateOf(false) }
-    LaunchedEffect(src.id) { logos = runCatching { dao.logosForSource(src.id, 2_000) }.getOrDefault(emptyList()) }
+    LaunchedEffect(sourceId) { logos = runCatching { dao.logosForSource(sourceId, 2_000) }.getOrDefault(emptyList()) }
     val shown = remember(logos, query) {
         val all = logos.orEmpty()
         val q = query.trim()
         (if (q.isEmpty()) all else all.filter { it.name.contains(q, ignoreCase = true) }).take(LOGO_CHOICES)
     }
 
-    StagePopup(onDismiss = onDismiss, title = stringResource(R.string.glcn_src_logo), eyebrow = src.name, width = 760.mpx) {
+    StagePopup(onDismiss = onDismiss, title = title, eyebrow = eyebrow, width = 760.mpx) {
         StagePopupOption(
-            stringResource(R.string.glcn_src_logo_auto), subtitle = stringResource(R.string.glcn_src_logo_auto_line),
+            stringResource(R.string.glcn_src_logo_auto), subtitle = autoLine,
             chosen = chosen == null,
-            onClick = { SourceGlcnPrefs.setLogo(src.id, null); onDismiss() },
+            onClick = { onPick(null); onDismiss() },
             leading = { StagePopupRadio(chosen == null, it) },
         )
         StagePopupOption(
@@ -78,7 +110,7 @@ internal fun PlaylistLogoPicker(src: SourceEntity, onDismiss: () -> Unit) {
         shown.forEach { logo ->
             StagePopupOption(
                 logo.name, chosen = chosen == logo.logoUrl,
-                onClick = { SourceGlcnPrefs.setLogo(src.id, logo.logoUrl); onDismiss() },
+                onClick = { onPick(logo.logoUrl); onDismiss() },
                 leading = { focused ->
                     StagePopupRadio(chosen == logo.logoUrl, focused)
                     Box(Modifier.padding(start = 10.mpx).size(64.mpx, 40.mpx), contentAlignment = Alignment.Center) {
@@ -94,7 +126,7 @@ internal fun PlaylistLogoPicker(src: SourceEntity, onDismiss: () -> Unit) {
             title = stringResource(R.string.glcn_src_logo_address),
             initial = chosen.orEmpty(),
             label = stringResource(R.string.glcn_src_logo_address),
-            onConfirm = { url -> SourceGlcnPrefs.setLogo(src.id, url.ifBlank { null }); askAddress = false; onDismiss() },
+            onConfirm = { url -> onPick(url.ifBlank { null }); askAddress = false; onDismiss() },
             onDismiss = { askAddress = false },
         )
     }

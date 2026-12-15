@@ -1,5 +1,6 @@
 package tv.own.owntv.player
 
+import tv.own.owntv.features.shell.LocalShowChannelNumbers
 import tv.own.owntv.ui.theme.hudShade
 import tv.own.owntv.ui.theme.hudInk
 import androidx.activity.compose.BackHandler
@@ -24,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -289,6 +291,7 @@ fun PlayerHud(
     val engineChip by player.engineChip.collectAsStateWithLifecycle()
     val audioCount by player.audioCount.collectAsStateWithLifecycle()
     val audioDelayMs by player.audioDelayMs.collectAsStateWithLifecycle()
+    val tunneled by player.audioDelayTunneled.collectAsStateWithLifecycle()
     val audioDelayRemembered by player.audioDelayRemembered.collectAsStateWithLifecycle()
     val subCount by player.subCount.collectAsStateWithLifecycle()
     val zoomMode by player.zoomMode.collectAsStateWithLifecycle()
@@ -600,7 +603,7 @@ fun PlayerHud(
     // stay flat regardless of glass mode: opt out of the DIALOGS default explicitly.
     val remoteShortcuts = LocalRemoteShortcuts.current
     var shortcutKeyCode by remember { mutableIntStateOf(android.view.KeyEvent.KEYCODE_UNKNOWN) }
-    var shortcutPressedAt by remember { mutableStateOf(0L) }
+    var shortcutPressedAt by remember { mutableLongStateOf(0L) }
     // glcn: a held shortcut acts once it has been held long enough, not only on release.
     var shortcutLongFired by remember { mutableStateOf(false) }
     val okPress = remember { PlayerOkPressTracker() }
@@ -609,6 +612,10 @@ fun PlayerHud(
     // glcn: ▼ held for the previous channel — 0 idle, 1 down, 2 the hold fired.
     val downHold = remember { IntArray(1) }
     val downHoldJob = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
+    // glcn: the live-TV keys the person assigned (Settings › Remote in live TV): which key is down, and whether its hold fired.
+    val liveKeyDown = remember { IntArray(1) { -1 } }
+    val liveKeyFired = remember { BooleanArray(1) }
+    val liveKeyJob = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
     val dispatchPlayerShortcut: (RemoteShortcutAction) -> Unit = { action ->
         when (action) {
             RemoteShortcutAction.OPEN_SUBTITLE_CONTROLS -> { controlsVisible = true; dialog = HudDialog.SUBS }
@@ -740,6 +747,47 @@ fun PlayerHud(
                             shortcutLongFired = false
                             return@onPreviewKeyEvent true
                         }
+                    }
+                }
+            }
+            // glcn: ▲ ▼ ◀ ▶ and OK as the person assigned them, on a live channel with the controls hidden.
+            if (tv.own.owntv.glcn.LiveKeys.on && isLive && !controlsVisible && !inert && dialog == HudDialog.NONE && !digitsActive &&
+                onToastOk == null && !showNextCard && error == null
+            ) {
+                val slot = tv.own.owntv.glcn.LiveKey.of(e.key)
+                if (slot != null) {
+                    val runAct: (tv.own.owntv.glcn.LiveAct) -> Unit = { act ->
+                        when (act) {
+                            tv.own.owntv.glcn.LiveAct.NONE -> Unit
+                            tv.own.owntv.glcn.LiveAct.SHOW_CONTROLS -> controlsVisible = true
+                            tv.own.owntv.glcn.LiveAct.LAST_CHANNEL -> onPreviousChannel?.invoke()
+                            tv.own.owntv.glcn.LiveAct.STRIP -> (onOpenStrip ?: onOpenChannelList)?.invoke()
+                            tv.own.owntv.glcn.LiveAct.HISTORY -> onOpenHistoryList?.invoke()
+                            else -> act.shortcut?.let(dispatchPlayerShortcut)
+                        }
+                    }
+                    when (e.type) {
+                        KeyEventType.KeyDown -> if (e.nativeKeyEvent.repeatCount == 0) {
+                            liveKeyDown[0] = slot.ordinal
+                            liveKeyFired[0] = false
+                            liveKeyJob[0]?.cancel()
+                            val heldAct = tv.own.owntv.glcn.LiveKeys.holdOf(slot)
+                            if (heldAct != tv.own.owntv.glcn.LiveAct.NONE) {
+                                liveKeyJob[0] = okHoldScope.launch {
+                                    kotlinx.coroutines.delay(PLAYER_OK_HOLD_MS)
+                                    if (liveKeyDown[0] == slot.ordinal && !liveKeyFired[0]) { liveKeyFired[0] = true; runAct(heldAct) }
+                                }
+                            }
+                            return@onPreviewKeyEvent true
+                        } else return@onPreviewKeyEvent liveKeyDown[0] == slot.ordinal
+                        KeyEventType.KeyUp -> if (liveKeyDown[0] == slot.ordinal) {
+                            liveKeyJob[0]?.cancel(); liveKeyJob[0] = null
+                            val fired = liveKeyFired[0]
+                            liveKeyDown[0] = -1; liveKeyFired[0] = false
+                            if (!fired) runAct(tv.own.owntv.glcn.LiveKeys.pressOf(slot))
+                            return@onPreviewKeyEvent true
+                        }
+                        else -> Unit
                     }
                 }
             }
@@ -909,7 +957,8 @@ fun PlayerHud(
                 // mpv paths publish their metadata after an async resolve, which would show the old channel.
                 val named = tuned ?: zapChannel
                 if (named != null) {
-                    ChannelOsdCard(title = named.name, subtitle = named.number?.let { stringResource(R.string.player_channel_number, it) }, logoUrl = named.logoUrl, guide = zapGuide)
+                    val number = if (LocalShowChannelNumbers.current) named.number else null
+                    ChannelOsdCard(title = named.name, subtitle = number?.let { stringResource(R.string.player_channel_number, it) }, logoUrl = named.logoUrl, guide = zapGuide)
                 } else {
                     ChannelCard(player, guide = zapGuide)
                 }
@@ -1373,10 +1422,11 @@ fun PlayerHud(
                 onDismiss = { dialog = HudDialog.NONE },
                 // A/V-sync nudge wherever the engine can actually shift audio: mpv, VOD *and* live (a live
                 // stream can arrive with the provider's own drift baked in), on mpv and ExoPlayer alike.
-                audioDelayMs = if (player.audioDelayAvailable()) audioDelayMs else null,
-                onAdjustAudioDelay = if (player.audioDelayAvailable()) ({ d -> player.adjustAudioDelay(d) }) else null,
+                audioDelayMs = audioDelayMs,
+                audioDelayTunneled = tunneled,
+                onAdjustAudioDelay = if (!tunneled && player.audioDelayAvailable()) ({ d -> player.adjustAudioDelay(d) }) else null,
                 audioDelayRemembered = audioDelayRemembered,
-                onToggleRememberAudioDelay = if (player.audioDelayAvailable()) ({ player.toggleRememberAudioDelay() }) else null,
+                onToggleRememberAudioDelay = if (!tunneled && player.audioDelayAvailable()) ({ player.toggleRememberAudioDelay() }) else null,
             )
         }
         HudDialog.SUBS -> {

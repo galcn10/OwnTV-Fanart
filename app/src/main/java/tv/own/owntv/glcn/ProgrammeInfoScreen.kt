@@ -533,6 +533,8 @@ fun ProgrammeInfoScreen(
                         )
                     }
                 }
+                // glcn: IMDb, Rotten Tomatoes and Metacritic for a film TMDB recognised, when the person gave their MDBList key.
+                tv.own.owntv.glcn.ratings.MdbRatingsRow(film?.tmdbId, show = false, ink = Ink, chip = Ink.copy(alpha = 0.12f), modifier = Modifier.then(slideInLeft).padding(top = 10.mpx))
                 // A film: TMDB's synopsis (in your language) before the guide's, which is often a list of credits.
                 ((film?.overview?.takeIf { it.isNotBlank() }) ?: guideSynopsis.takeIf { it.isNotBlank() } ?: lent?.overview)?.let {
                     // glcn: as wide as the room up to the panels on the right, and a line more, so most synopses read whole
