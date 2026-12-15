@@ -273,6 +273,7 @@
     <string name="glcn_mdb_style_title">Look of the scores</string>
     <string name="glcn_mdb_style_desc">Show the IMDb, Rotten Tomatoes, Metacritic and Letterboxd scores with the name or with the service\'s mark.</string>
     <string name="glcn_mdb_style_icons">Marks</string>
+    <string name="glcn_livekeys_ok" translatable="false">OK</string>
     <string name="glcn_livekeys_title">Remote in live TV</string>
     <string name="glcn_livekeys_desc">Give ▲ ▼ ◀ ▶ and OK a job while a channel plays full screen, pressed or held. In menus and lists the arrows keep navigating.</string>
     <string name="glcn_livekeys_strip">Channel strip</string>

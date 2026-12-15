@@ -103,7 +103,7 @@ internal fun LiveKeysSection(firstRow: Modifier = Modifier) {
     // Left: the remote, as the SHIELD's — a rounded body with the d-pad ring. Right: what the key in focus does.
     Row(Modifier.fillMaxWidth().padding(top = 22.mpx), horizontalArrangement = Arrangement.spacedBy(40.mpx), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.width(300.mpx).height(430.mpx)
+            Modifier.width(300.mpx).height(372.mpx)
                 .background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(150.mpx))
                 .padding(vertical = 34.mpx),
             contentAlignment = Alignment.TopCenter,
@@ -168,7 +168,7 @@ internal fun LiveKeysSection(firstRow: Modifier = Modifier) {
 private fun KeyGlyph(key: LiveKey) {
     val accent = stageAccent.accent
     if (key == LiveKey.OK) {
-        Text(stringResource(R.string.common_ok), style = stageText(17, 900), color = accent)
+        Text(stringResource(R.string.glcn_livekeys_ok), style = stageText(17, 900), color = accent)
         return
     }
     val turn = when (key) { LiveKey.RIGHT -> 90f; LiveKey.DOWN -> 180f; LiveKey.LEFT -> 270f; else -> 0f }
