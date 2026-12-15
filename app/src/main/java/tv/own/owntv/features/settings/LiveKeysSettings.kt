@@ -5,6 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -82,46 +85,57 @@ internal fun LiveKeysSection(firstRow: Modifier = Modifier) {
         if (dialog == null) back?.let { runCatching { requesters.getValue(it).requestFocus() } }
     }
 
+    var shown by remember { mutableStateOf(LiveKey.OK) }
+
     @Composable
-    fun card(key: LiveKey) {
-        val press = LiveKeys.pressOf(key)
-        val hold = LiveKeys.holdOf(key)
+    fun pad(key: LiveKey, size: androidx.compose.ui.unit.Dp, radius: androidx.compose.ui.unit.Dp) {
         StageSurface(
             onClick = { back = key; dialog = key to false },
             onLongClick = { back = key; dialog = key to true },
-            radius = 22.mpx,
+            radius = radius,
             focusStyle = StageFocus.FX,
-            modifier = Modifier.width(300.mpx).height(132.mpx).focusRequester(requesters.getValue(key)),
-            idle = Modifier.background(StageColors.Ink.copy(alpha = 0.06f), androidx.compose.foundation.shape.RoundedCornerShape(22.mpx)),
-            contentAlignment = Alignment.TopStart,
-        ) { _ ->
-            Column(Modifier.padding(horizontal = 20.mpx, vertical = 14.mpx), verticalArrangement = Arrangement.spacedBy(6.mpx)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
-                    KeyGlyph(key)
-                    Text(
-                        liveActLabel(press), style = stageText(19, 700), color = StageColors.Text,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Spacer(Modifier.height(2.mpx))
-                Text(
-                    stringResource(R.string.glcn_livekeys_hold_line, liveActLabel(hold)),
-                    style = stageText(15, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+            modifier = Modifier.size(size).focusRequester(requesters.getValue(key)).onFocusChanged { if (it.isFocused) shown = key },
+            idle = Modifier.background(StageColors.Ink.copy(alpha = 0.10f), RoundedCornerShape(radius)),
+            contentAlignment = Alignment.Center,
+        ) { _ -> KeyGlyph(key) }
     }
 
-    Column(Modifier.fillMaxWidth().padding(top = 22.mpx), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.mpx)) {
-        card(LiveKey.UP)
-        Row(horizontalArrangement = Arrangement.spacedBy(14.mpx)) {
-            card(LiveKey.LEFT); card(LiveKey.OK); card(LiveKey.RIGHT)
+    // Left: the remote, as the SHIELD's — a rounded body with the d-pad ring. Right: what the key in focus does.
+    Row(Modifier.fillMaxWidth().padding(top = 22.mpx), horizontalArrangement = Arrangement.spacedBy(40.mpx), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier.width(300.mpx).height(430.mpx)
+                .background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(150.mpx))
+                .padding(vertical = 34.mpx),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.mpx)) {
+                pad(LiveKey.UP, 84.mpx, 26.mpx)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically) {
+                    pad(LiveKey.LEFT, 84.mpx, 26.mpx)
+                    pad(LiveKey.OK, 84.mpx, 42.mpx)
+                    pad(LiveKey.RIGHT, 84.mpx, 26.mpx)
+                }
+                pad(LiveKey.DOWN, 84.mpx, 26.mpx)
+            }
         }
-        card(LiveKey.DOWN)
-        Text(
-            stringResource(R.string.glcn_livekeys_hint), style = stageText(15, 500), color = StageColors.Muted,
-            modifier = Modifier.padding(top = 4.mpx),
-        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.mpx)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.mpx)) {
+                KeyGlyph(shown)
+            }
+            val press = LiveKeys.pressOf(shown)
+            val hold = LiveKeys.holdOf(shown)
+            Text(stringResource(R.string.glcn_livekeys_press).uppercase(), style = stageText(13, 700), color = StageColors.Muted)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.mpx)) {
+                OwnTVIcon(liveActIcon(press), stageAccent.accent, Modifier.size(26.mpx))
+                Text(liveActLabel(press), style = stageText(24, 700), color = StageColors.Text)
+            }
+            Text(stringResource(R.string.glcn_livekeys_hold).uppercase(), style = stageText(13, 700), color = StageColors.Muted, modifier = Modifier.padding(top = 10.mpx))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.mpx)) {
+                OwnTVIcon(liveActIcon(hold), stageAccent.accent, Modifier.size(26.mpx))
+                Text(liveActLabel(hold), style = stageText(24, 700), color = StageColors.Text)
+            }
+            Text(stringResource(R.string.glcn_livekeys_hint), style = stageText(15, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 18.mpx))
+        }
     }
     KeyedSettingRow(
         icon = OwnTVIcon.SWAP,

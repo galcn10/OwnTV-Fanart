@@ -280,7 +280,7 @@
     <string name="glcn_livekeys_hold">When held</string>
     <string name="glcn_livekeys_press">When pressed</string>
     <string name="glcn_livekeys_hold_line">Hold: %1$s</string>
-    <string name="glcn_livekeys_hint">OK on a card changes what it does when pressed; a held OK, what it does when held.</string>
+    <string name="glcn_livekeys_hint">Pick a button on the remote: OK changes what it does when pressed; a held OK, what it does when held.</string>
     <string name="glcn_livekeys_reset">Reset buttons</string>
     <string name="glcn_ratinglinks_title">Scores on the web</string>
     <string name="glcn_ratinglinks_scan">Scan with your phone to open the title on each service.</string>
