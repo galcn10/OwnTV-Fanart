@@ -6,7 +6,6 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -58,7 +57,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
-import tv.own.owntv.ui.components.BlurredPoster
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
@@ -176,18 +174,19 @@ internal fun ForYouHome(
     val pickTab = if (freshTab != null) null else (
         tabs.firstOrNull { t -> t !== keepTab && t.row in pickRows && t.items.any(::fits) }
             ?: tabs.firstOrNull { t -> t !== keepTab && t !== liveTab && t.row !in takenRows && t.items.any(::fits) }
+            // Last of all, another title of the row the large card came from: a Home of two rows (keep watching
+            // and recent channels) has no spare row, and `fits` already keeps out the title shown large.
+            ?: tabs.firstOrNull { t -> t !== liveTab && t.row !in takenRows && t.items.any(::fits) }
         )
     val shownTab = freshTab ?: pickTab
     val fresh = shownTab?.items?.firstOrNull(::fits)
     // Under the mosaic: every row, less the card it already shows large (it would only repeat).
     val rows = remember(tabs) {
         tabs.mapNotNull { t ->
-            val shown = when {
-                t === keepTab -> keep
-                t === shownTab -> fresh
-                else -> null
-            }
-            val items = if (shown == null) t.items else t.items.filterNot { it === shown }
+            // One row can feed both cards, so both come out of it below — with only the large one removed the
+            // second card's title would show twice on the same screen.
+            val shown = listOfNotNull(keep?.takeIf { t === keepTab }, fresh?.takeIf { t === shownTab })
+            val items = if (shown.isEmpty()) t.items else t.items.filterNot { i -> shown.any { it === i } }
             if (items.isEmpty()) null else if (items.size == t.items.size) t else LumenTab(t.row, items)
         }
     }
@@ -415,20 +414,7 @@ private fun Tile(onClick: () -> Unit, modifier: Modifier, picture: String?, onLo
     ) { focused ->
         Box(Modifier.fillMaxSize().clip(RoundedCornerShape(22.mpx))) {
             if (picture != null) {
-                // These stills are landscape. In a cell far from that shape the crop would eat over half the width
-                // (the card on air with no card under it), so the still goes in whole, at the top, over a blurred
-                // copy of itself — the foot of the card stays plain for the words.
-                BoxWithConstraints(Modifier.fillMaxSize()) {
-                    if (maxHeight.value <= 0f || maxWidth / maxHeight >= 1.2f) {
-                        AsyncImage(model = picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    } else {
-                        BlurredPoster(picture, Modifier.fillMaxSize())
-                        AsyncImage(
-                            model = picture, contentDescription = null, contentScale = ContentScale.Fit,
-                            alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-                }
+                AsyncImage(model = picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.82f))))
             }
             content()
