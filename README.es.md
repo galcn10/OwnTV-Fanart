@@ -59,10 +59,13 @@ Los problemas de **esta versión** van al grupo de Fanart; el otro es para la ap
 - **Tres diseños para Películas y Series** — los tres paneles clásicos, **Cinematográfico** (la portada del título enfocado a pantalla completa) o **Pasarela**: una fila de pósters donde el enfocado se abre ancho con su fondo y los demás se deslizan a un lado.
 - **Una pantalla para lo que estás viendo** — pulsa Info en TV en directo: fanart del programa, logo, valoración, sinopsis, qué viene después y cuándo se vuelve a emitir esta semana.
 - **Valoración, año y sinopsis de TMDB** junto a películas y series en directo.
-- **Deportes** — fútbol, baloncesto (ACB, Euroliga), balonmano, tenis (con la Copa Davis), ciclismo, snooker, Fórmula 1, MotoGP, el Dakar y el WRC con calendarios, marcadores en directo y clasificaciones.
+- **Deportes** — fútbol, baloncesto (ACB, Euroliga), balonmano, tenis (con la Copa Davis), ciclismo, snooker, Fórmula 1, MotoGP, el Dakar y el WRC con calendarios, marcadores en directo y clasificaciones; la foto del campo, alineaciones sobre el césped, estadísticas del partido y *dónde verlo* según el país, y el canal de tus listas donde se emite.
 - **Panel de zapping y perfil TV** — ◀ en el reproductor abre grupos y canales con lo que echan; un perfil TV arranca en su último canal, con un Inicio donde el canal enfocado se ve de fondo.
 - **Fichas y reproductor de cine** — una ficha antes de ver con tráiler, versiones y extras, y un reproductor con insignias de calidad reales; cada archivo se abre con el reproductor adecuado, elegido por su ficha técnica (Dolby Vision, HDR, 4K, Atmos).
-- **Carpetas de red** — películas y series directamente desde tu NAS por SMB, WebDAV o NFS.
+- **Carpetas y servidores de red** — películas y series directamente desde tu NAS por SMB, WebDAV o NFS; servidores WebDAV y SMB también para la sección Archivos, las descargas y las grabaciones.
+- **Grabar en un receptor** — envía las grabaciones a un receptor Enigma2 (VU+, Dreambox…) con OpenWebif, mira lo que va a grabar y lo que hay en su disco, y reprodúcelo. La contraseña se guarda cifrada.
+- **Descargas con carátulas** — una vista con pósters (las grabaciones buscan el suyo), pestañas con contadores, orden y una carátula propia para las capturas de deportes.
+- **Tus propios logos de canal** — elige el logo de cualquier canal de la lista, de una dirección de imagen o de otro canal.
 - **Subtítulos de teletexto** (página 888) en los canales españoles.
 - **Movimiento suave y tranquilo** — filas que se deslizan hasta el foco, tarjetas flotantes y un barrido de luz, o un estilo *Sutil*; un *Modo ligero* para aparatos antiguos.
 - **Temas de temporada** (opcional) — Halloween, Navidad, Nochevieja, Carnaval y San Valentín, sonidos de menú y un acorde de apertura.
