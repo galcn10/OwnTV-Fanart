@@ -1788,6 +1788,7 @@ fun PlayerChannelOptions(vm: LiveViewModel, channel: ChannelEntity, onDismiss: (
         overPlayer = true,
         onAir = onAir,
         channel = ch,
+        showNumber = tv.own.owntv.glcn.LocalShowChannelNumbers.current,
         title = ch.name,
         subtitle = vm.sourceNameOf(ch.sourceId),
         isFavorite = favoriteIds.contains(ch.id),
