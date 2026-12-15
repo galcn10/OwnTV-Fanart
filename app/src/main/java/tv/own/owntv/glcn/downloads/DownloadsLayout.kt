@@ -141,7 +141,8 @@ fun DownloadsGrid(
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 188.mpx),
         modifier = modifier.fillMaxSize().focusGroup(),
-        contentPadding = PaddingValues(start = 12.mpx, end = 12.mpx, top = 14.mpx, bottom = 60.mpx),
+        // Room around the cards for the focus ring and its glow, so the first row and column are not cut.
+        contentPadding = PaddingValues(start = 30.mpx, end = 30.mpx, top = 32.mpx, bottom = 60.mpx),
         horizontalArrangement = Arrangement.spacedBy(22.mpx),
         verticalArrangement = Arrangement.spacedBy(26.mpx),
     ) {

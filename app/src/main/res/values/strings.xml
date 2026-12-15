@@ -307,4 +307,9 @@
     <string name="glcn_cover_other">Recording</string>
     <string name="glcn_dl_view_list">View: list</string>
     <string name="glcn_dl_view_grid">View: covers</string>
+    <string name="glcn_foryou_invite_title">A new Home: For you</string>
+    <string name="glcn_foryou_invite_body">A mosaic with what you are watching large, a live channel, a match, what is new and tonight, and your rows below. Try it now — you can go back in one press.</string>
+    <string name="glcn_foryou_keep_title">Keep For you?</string>
+    <string name="glcn_foryou_keep_body">You can change the Home layout at any time in Settings › Fanart.</string>
+    <string name="glcn_foryou_keep_back">Back to the previous one</string>
 </resources>

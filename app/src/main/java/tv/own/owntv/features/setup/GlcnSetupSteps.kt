@@ -109,6 +109,8 @@ internal fun HomeLayoutStep(onNext: () -> Unit, onBack: () -> Unit) {
     val settings: SettingsRepository = koinInject()
     val scope = rememberCoroutineScope()
     val first = rememberFirstFocus()
+    val inviteContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { tv.own.owntv.glcn.ForYouInvite.seen(inviteContext) }
     fun pick(mode: Int) { scope.launch { settings.setHomeBackdropStyle(mode) }; onNext() }
     WizardFrame(
         step = WizardStep.DISPLAY,

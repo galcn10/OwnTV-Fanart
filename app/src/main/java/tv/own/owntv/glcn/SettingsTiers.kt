@@ -18,7 +18,7 @@ import tv.own.owntv.features.settings.VideoGroup
  */
 object SettingsTiers {
     private const val FILE = "glcn_settings_tiers"
-    const val CYCLE = "2026.12b"
+    const val CYCLE = "2026.12c"
 
     /** Root rows shown only with the group's advanced part open, by group key. */
     val advanced: Map<String, Set<String>> = mapOf(
@@ -70,12 +70,11 @@ object SettingsTiers {
 
     /** This cycle's new or changed settings, with the group each sits in. */
     val newKeys: Map<String, String> = mapOf(
-        // Release of 6 Dec 2026 and its fix.
-        "glcn_menu_ok" to "group_layout",             // open sections with OK, as the original app
-        "accent" to "group_appearance",               // accent colour: gradient of the theme, none or a second colour
-        "tab_SOURCES" to "group_sources",             // playlists: a logo of its own for each list
+        // Release of 16 Dec 2026.
         "glcn_live_keys" to "group_live",             // remote in live TV: what ▲ ▼ ◀ ▶ and OK do
         "tab_METADATA" to "group_content_metadata",   // scores from MDBList: look of the scores, scores on the web
+        "glcn_home_backdrop" to "group_layout",       // Home layout: the new "For you"
+        "tab_SOURCES" to "group_sources",             // playlists: WebDAV and SMB servers for Files, downloads and recordings
     )
 
     /** The groups whose card a new row lights: its own, and Fanart's too for a Fanart row. */

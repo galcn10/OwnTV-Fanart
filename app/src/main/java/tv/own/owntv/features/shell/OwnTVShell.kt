@@ -3305,6 +3305,7 @@ Box(
     // glcn: the new style, offered once to who already had the app — never over the player.
     tv.own.owntv.glcn.LabsCodeDialog() // glcn: access code for the hidden test features
     if (incompleteRestore == null) tv.own.owntv.glcn.StyleInviteOffer(restoreSettings, quiet = playerMode != PlayerMode.FULLSCREEN)
+    if (incompleteRestore == null) tv.own.owntv.glcn.ForYouInviteOffer(restoreSettings, quiet = playerMode != PlayerMode.FULLSCREEN)
     incompleteRestore?.takeIf { !restoreNoticeDismissed }?.let { description ->
         val dismissRestoreNotice: () -> Unit = {
             restoreNoticeDismissed = true

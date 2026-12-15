@@ -305,4 +305,9 @@
     <string name="glcn_cover_other">Grabación</string>
     <string name="glcn_dl_view_list">Vista: lista</string>
     <string name="glcn_dl_view_grid">Vista: carátulas</string>
+    <string name="glcn_foryou_invite_title">Un Inicio nuevo: Para ti</string>
+    <string name="glcn_foryou_invite_body">Un mosaico con lo que estás viendo en grande, un canal en directo, un partido, lo nuevo y lo de esta noche, y tus filas debajo. Pruébalo ahora: puedes volver atrás con una pulsación.</string>
+    <string name="glcn_foryou_keep_title">¿Te quedas con Para ti?</string>
+    <string name="glcn_foryou_keep_body">Puedes cambiar el diseño del Inicio cuando quieras en Ajustes › Fanart.</string>
+    <string name="glcn_foryou_keep_back">Volver al anterior</string>
 </resources>
