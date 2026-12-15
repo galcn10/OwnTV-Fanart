@@ -86,3 +86,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🏷️ Score logos added (IMDb, Rotten Tomatoes, Metacritic, Letterboxd) for the "Logos" look.
 - 🔗 Options › "Scores on the web" (with MDBList on): QR codes to the title on IMDb, Rotten Tomatoes, Metacritic and Letterboxd.
 - 🎮 "Remote in live TV" now has its own row in Settings › Live TV (with a New badge), and the scores setting lights Content and metadata; the scores QR popup is centred.
+- 📝 Home layout help card now also describes "For you".
