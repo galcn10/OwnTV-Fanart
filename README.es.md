@@ -53,7 +53,9 @@ Los problemas de **esta versión** van al grupo de Fanart; el otro es para la ap
 ## ✨ Qué cambia respecto a OwnTV
 
 - **Fanart en todas partes** — imágenes de los programas de la guía (`<icon>` de XMLTV) en Inicio, TV en directo, la guía y el banner de zapping; imágenes anchas de TMDB cuando la guía solo trae un cartel.
-- **Un Inicio nuevo** — cuatro diseños (*Clásico*, *Cine*, *Panel* y *Dock*), con destacados, Deportes ahora, Esta noche (con recordatorios) y películas y series recientes.
+- **Un Inicio nuevo** — cinco diseños (*Clásico*, *Cine*, *Panel*, *Dock* y *Para ti*), con destacados, Deportes ahora, Esta noche (con recordatorios) y películas y series recientes. *Para ti* es un mosaico: seguir viendo en grande, un canal en directo, un partido, lo nuevo y lo de esta noche, con tus filas debajo.
+- **Notas de IMDb, Rotten Tomatoes, Metacritic y Letterboxd** en las fichas de películas y series, a través de [MDBList](https://mdblist.com/) con tu propia clave gratuita: como texto, como símbolos o con los logos de cada servicio. *Notas en la web* muestra un QR por servicio para abrir la ficha del título en el móvil.
+- **Un mando para la TV en directo** — da una función a ▲ ▼ ◀ ▶ y OK mientras ves un canal a pantalla completa (canal siguiente, tira de canales, canales recientes, canal anterior, guía, favorito…), pulsando o manteniendo, desde un dibujo del mando en Ajustes › TV en directo. En menús y listas las flechas siguen navegando.
 - **Tres diseños para Películas y Series** — los tres paneles clásicos, **Cinematográfico** (la portada del título enfocado a pantalla completa) o **Pasarela**: una fila de pósters donde el enfocado se abre ancho con su fondo y los demás se deslizan a un lado.
 - **Una pantalla para lo que estás viendo** — pulsa Info en TV en directo: fanart del programa, logo, valoración, sinopsis, qué viene después y cuándo se vuelve a emitir esta semana.
 - **Valoración, año y sinopsis de TMDB** junto a películas y series en directo.

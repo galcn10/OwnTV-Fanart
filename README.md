@@ -45,9 +45,11 @@ OwnTV Fanart is free and made in spare time. If it makes your TV nicer, you can 
 ## ✨ What is different from OwnTV
 
 - **Fanart everywhere** — programme pictures from the guide (XMLTV `<icon>`) on Home, Live TV, the guide and the zap banner; wide TMDB pictures when a guide only has a poster.
-- **A new Home** — four layouts (*Classic*, *Cinema*, *Panel* and *Dock*), with a Featured billboard, Sports now, Tonight (with reminders) and recently added films and series.
+- **A new Home** — five layouts (*Classic*, *Cinema*, *Panel*, *Dock* and *For you*), with a Featured billboard, Sports now, Tonight (with reminders) and recently added films and series. *For you* is a mosaic: keep watching large, a live channel, a match, what is new and tonight, with your rows below.
 - **A screen for what is on** — press Info in Live TV for the programme's fanart, logo, rating, synopsis, what comes next and when it airs again this week.
 - **TMDB ratings, years and synopses** beside films and series on live TV.
+- **Scores from IMDb, Rotten Tomatoes, Metacritic and Letterboxd** on film and series pages, through [MDBList](https://mdblist.com/) with your own free key — shown as text, as symbols or with the services' logos. *Scores on the web* shows a QR code per service so you can open the title's page on your phone.
+- **A remote for live TV** — give ▲ ▼ ◀ ▶ and OK a job while a channel plays full screen (channel up, channel strip, recent channels, last channel, guide, favourite…), pressed or held, from a picture of the remote in Settings › Live TV. In menus and lists the arrows keep navigating.
 - **Sports** — football, basketball (ACB, EuroLeague), handball, tennis (with the Davis Cup), cycling, snooker, Formula 1, MotoGP, the Dakar and WRC with calendars, live scores and classifications.
 - **Zap panel and TV profile** — ◀ in the player opens groups and channels with what is on; a TV profile starts on its last channel, with a Home where the focused channel plays behind.
 - **Title pages and a cinema player** — a page before watching with trailer, versions and extras, and a player with real quality badges; each file opens on the player that suits it, chosen from its technical sheet (Dolby Vision, HDR, 4K, Atmos).
