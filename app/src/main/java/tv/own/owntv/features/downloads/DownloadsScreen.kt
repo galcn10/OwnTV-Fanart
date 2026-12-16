@@ -245,7 +245,8 @@ fun DownloadsScreen(
 
     // Returning from the player: back on the download that was played.
     LaunchedEffect(restoreFocus, listIds.size) {
-        if (!restoreFocus || listIds.isEmpty()) return@LaunchedEffect
+        if (!restoreFocus) return@LaunchedEffect
+        if (listIds.isEmpty()) { onRestored(); return@LaunchedEffect } // glcn: nothing to land on; never leave it pending
         val id = lastPlayedId?.let(::dk) ?: recVm.lastPlayedId.value
         withFrameNanos { }
         if (id != null && id in listIds) focusRow(id) else entry()

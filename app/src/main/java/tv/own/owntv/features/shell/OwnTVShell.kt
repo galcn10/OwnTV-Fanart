@@ -1663,6 +1663,11 @@ Column(
                   restoreTrendingSearchFocus = false
               }
               if (section == MainSection.SEARCH) searchTakesFocus = false
+              // glcn: a section picked in the menu never pulls the focus out of it. A "put focus back" left
+              // pending by an empty screen (Downloads with nothing in it, a Favourites start with no channels)
+              // stayed on, and the next section that honours it took the focus while the person was still
+              // moving through the menu: the menu seemed to lock up.
+              restoreFocus = false
               onSelectSection(section)
           }
           // Audio Mode: the now-playing bar — in the top bar left of the weather chip, or in the Stage
