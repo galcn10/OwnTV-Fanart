@@ -33,6 +33,7 @@ enum class LiveAct(val shortcut: RemoteShortcutAction?) {
     STRIP(null),
     HISTORY(null),
     GUIDE(RemoteShortcutAction.OPEN_GUIDE),
+    SEARCH(RemoteShortcutAction.OPEN_SEARCH),
     PROGRAMME_INFO(RemoteShortcutAction.OPEN_PROGRAMME_INFO),
     FAVORITE(RemoteShortcutAction.TOGGLE_FAVORITE),
     RECORD(RemoteShortcutAction.RECORD),

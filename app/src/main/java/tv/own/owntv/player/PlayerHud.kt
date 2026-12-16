@@ -750,8 +750,13 @@ fun PlayerHud(
                     }
                 }
             }
+            // glcn: with the live keys on, ▲ ▼ ◀ ▶ belong to them alone while a live channel plays — the player's
+            // older handling of those keys below must not run either. A held key that opens something (the programme
+            // in full, say) ends the conditions of the block right below, and the rest of that same press then fell
+            // through to the old code, which opened a second thing over the first.
+            val liveKeysOwn = tv.own.owntv.glcn.LiveKeys.on && isLive
             // glcn: ▲ ▼ ◀ ▶ and OK as the person assigned them, on a live channel with the controls hidden.
-            if (tv.own.owntv.glcn.LiveKeys.on && isLive && !controlsVisible && !inert && dialog == HudDialog.NONE && !digitsActive &&
+            if (liveKeysOwn && !controlsVisible && !inert && dialog == HudDialog.NONE && !digitsActive &&
                 onToastOk == null && !showNextCard && error == null
             ) {
                 val slot = tv.own.owntv.glcn.LiveKey.of(e.key)
@@ -859,7 +864,7 @@ fun PlayerHud(
                 // Player buttons can give D-pad Up/Down another job instead: Down shows the controls and
                 // Up opens the recently watched channels (the controls when there is no such list), or
                 // nothing at all. The CH keys above zap whatever the choice.
-                !controlsVisible && isLive && (e.key == Key.DirectionUp || e.key == Key.DirectionDown) -> {
+                !liveKeysOwn && !controlsVisible && isLive && (e.key == Key.DirectionUp || e.key == Key.DirectionDown) -> {
                     val up = e.key == Key.DirectionUp
                     val fresh = e.nativeKeyEvent.repeatCount == 0 // glcn: one step per press, not per key repeat
                     when (remoteOptions.dpadUpDown) {
@@ -901,9 +906,9 @@ fun PlayerHud(
                     true
                 }
                 // The category list lives at logical Start; history lives at logical End.
-                onOpenChannelList != null && !controlsVisible &&
+                !liveKeysOwn && onOpenChannelList != null && !controlsVisible &&
                     e.key.horizontalDirection(layoutDirection) == HorizontalDirection.START -> { onOpenChannelList(); true }
-                onOpenHistoryList != null && !controlsVisible &&
+                !liveKeysOwn && onOpenHistoryList != null && !controlsVisible &&
                     e.key.horizontalDirection(layoutDirection) == HorizontalDirection.END -> { onOpenHistoryList(); true }
                 onToastOk != null && !controlsVisible &&
                     (e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter) -> { onToastOk(); true }
