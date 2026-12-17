@@ -1,6 +1,7 @@
 ## Beta
 
 Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
+
 - 🖼️ **For you: the card on air keeps the shape of its picture.** With nothing under it the card stretched to the mosaic's whole height and its still lost over half its width to the crop. The second card now takes another title from a row already in use (a Home of two rows had no spare one), so the card on air keeps its 16:9 — and a title used by both cards is left out of the row below, instead of showing twice
 - 🎛️ **Remote in live TV: a held key no longer opens two things.** With the live keys on, ▲ ▼ ◀ ▶ now belong to them alone while a live channel plays. Before, a held key that opened something (the programme in full) ended the conditions of the new handling, and the rest of that same press fell through to the player's older one, which opened the recent channels over it
 - 🔎 **Search added to the live-TV keys**, assignable to any of them, pressed or held
