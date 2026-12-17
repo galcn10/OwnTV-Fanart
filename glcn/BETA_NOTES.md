@@ -11,3 +11,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - ✨ **Search and Files build up row by row**, the way Home and the Guide already do, instead of the whole list appearing at once. In Search it runs once when the results first come up, not on every letter typed; in Files, each time a folder opens
 - ✨ **Downloads, Recordings and Customize build up row by row too.** Each group in Downloads cascades on its own, so a long list does not wait on the one above it, and the build-up plays again when you change tab
 - 🗑️ **For you: hold OK to forget a card.** A recent channel offers "Forget <channel>" and "Forget them all"; a Keep watching card offers taking it out, with the title's page as the second choice, where a hold used to go straight there. Until now only a match answered a hold on this layout
+- 🗑️ **The recent-channels drop (▶ in live TV) takes a hold too**: "Forget <channel>" or the whole of Recently watched. The row goes without the list closing

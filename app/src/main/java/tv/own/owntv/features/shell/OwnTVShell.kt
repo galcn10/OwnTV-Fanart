@@ -2232,6 +2232,8 @@ Column(
                 loadNow = { liveVm.nowFull(it) },
                 onPlay = { ch -> showRecentDrop = false; scope.launch { if (liveVm.ensurePlayingByIdAsync(ch.id, fromHistory = true)) openFullscreen(MainSection.LIVE_TV) } },
                 onDismiss = { showRecentDrop = false },
+                onForget = { liveVm.removeFromHistory(it.id) },
+                onForgetAll = { liveVm.clearLiveHistory() },
             )
             tv.own.owntv.features.shell.components.StageStatusCluster(
                 continueMaxWidth = continueMax,

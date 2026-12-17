@@ -60,8 +60,15 @@ fun RecentChannelsDrop(
     loadNow: suspend (ChannelEntity) -> Pair<EpgProgrammeEntity?, EpgProgrammeEntity?>,
     onPlay: (ChannelEntity) -> Unit,
     onDismiss: () -> Unit,
+    /** glcn: hold OK on a row — forget that channel. */
+    onForget: ((ChannelEntity) -> Unit)? = null,
+    /** glcn: and the whole of Recently watched, from the same menu. */
+    onForgetAll: (() -> Unit)? = null,
 ) {
-    val entries by produceState<List<ChannelWithWatchedAt>?>(null) { value = runCatching { load() }.getOrDefault(emptyList()).take(RECENT_DROP_MAX) }
+    // glcn: read again after forgetting one, so the row goes without the list closing.
+    var reload by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    var removeFor by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<ChannelEntity?>(null) }
+    val entries by produceState<List<ChannelWithWatchedAt>?>(null, reload) { value = runCatching { load() }.getOrDefault(emptyList()).take(RECENT_DROP_MAX) }
     val first = remember { FocusRequester() }
     var focusedIdx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val enter = remember { androidx.compose.animation.core.Animatable(if (tv.own.owntv.glcn.LowRam.on) 1f else 0f) }
@@ -98,19 +105,37 @@ fun RecentChannelsDrop(
                         e.channel, loadNow,
                         Modifier.then(if (i == 0) Modifier.focusRequester(first) else Modifier)
                             .onFocusChanged { if (it.hasFocus) focusedIdx = i },
+                        onLongClick = onForget?.let { { removeFor = e.channel } },
                     ) { onPlay(e.channel) }
                 }
                 if (entries?.isEmpty() == true) Text(stringResource(R.string.glcn_recent_none), style = stageText(17, 500), color = StageColors.Muted, modifier = Modifier.padding(10.mpx))
+            }
+            removeFor?.let { ch ->
+                tv.own.owntv.features.home.KeepWatchingMenu(
+                    title = ch.name,
+                    onRemove = { onForget?.invoke(ch); reload++ },
+                    onDismiss = { removeFor = null },
+                    label = stringResource(R.string.glcn_recent_forget_one, ch.name),
+                    onMove = onForgetAll?.let { all -> { all(); onDismiss() } },
+                    secondLabel = stringResource(R.string.glcn_recent_forget_all),
+                    secondIcon = tv.own.owntv.ui.components.OwnTVIcon.TRASH,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun RecentRow(ch: ChannelEntity, loadNow: suspend (ChannelEntity) -> Pair<EpgProgrammeEntity?, EpgProgrammeEntity?>, modifier: Modifier, onClick: () -> Unit) {
+private fun RecentRow(
+    ch: ChannelEntity,
+    loadNow: suspend (ChannelEntity) -> Pair<EpgProgrammeEntity?, EpgProgrammeEntity?>,
+    modifier: Modifier,
+    onLongClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
     val now by produceState<EpgProgrammeEntity?>(null, ch.id) { value = runCatching { loadNow(ch).first }.getOrNull() }
     val a = stageAccent
-    StageSurface(onClick = onClick, radius = StageRadii.Row, focusStyle = StageFocus.FILLED, modifier = modifier.fillMaxWidth().height(78.mpx)) { focused ->
+    StageSurface(onClick = onClick, onLongClick = onLongClick, radius = StageRadii.Row, focusStyle = StageFocus.FILLED, modifier = modifier.fillMaxWidth().height(78.mpx)) { focused ->
         Row(Modifier.fillMaxSize().padding(horizontal = 12.mpx), horizontalArrangement = Arrangement.spacedBy(14.mpx), verticalAlignment = Alignment.CenterVertically) {
             tv.own.owntv.features.home.ChannelPlate(ch, Modifier.size(84.mpx, 54.mpx))
             Column(Modifier.weight(1f)) {
