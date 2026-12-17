@@ -284,14 +284,14 @@ fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         ) { hiddenIndex, (key, label) ->
                             val unhide = stringResource(R.string.settings_customize_unhide)
                             StageSettingRow(
-                                modifier = Modifier.staggerAt(hiddenIndex, listGate),
                                 icon = OwnTVIcon.EYE_OFF,
                                 title = label.ifBlank { key },
                                 desc = null,
                                 value = SettingValue.Action(unhide),
                                 onClick = { vm.unhideChannel(key) },
                                 help = SettingHelp(label.ifBlank { key }, stringResource(R.string.settings_customize_unhide_description), hints = settingHints(SettingValue.Action(unhide), pinnable = false)),
-                                modifier = if (hiddenIndex == 0) Modifier.upTo(firstFocus) else Modifier,
+                                modifier = Modifier.staggerAt(hiddenIndex, listGate)
+                                    .then(if (hiddenIndex == 0) Modifier.upTo(firstFocus) else Modifier),
                             )
                         }
                     }
@@ -640,7 +640,6 @@ private fun CategoryRow(
         onDelete?.let { StageAction(OwnTVIcon.TRASH, stringResource(R.string.common_delete), it, danger = true) },
     )
     StageSettingRow(
-        modifier = modifier,
         icon = OwnTVIcon.FOLDER,
         title = row.displayName,
         desc = meta.ifBlank { null },
@@ -661,7 +660,7 @@ private fun CategoryRow(
             extra = { StageActionColumn(actions, focusRequester, actionsFocus) },
             footer = { SpanHelpBlock() },
         ),
-        modifier = Modifier
+        modifier = modifier
             .focusRequester(focusRequester)
             .then(if (upFocusRequester != null) Modifier.upTo(upFocusRequester) else Modifier)
             .focusProperties { right = actionsFocus }
