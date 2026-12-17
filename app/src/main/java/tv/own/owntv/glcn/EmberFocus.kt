@@ -67,6 +67,25 @@ object EmberFocus {
         return listOf(a, Color(android.graphics.Color.HSVToColor(mid)), b)
     }
 
+    /**
+     * The fill of a progress bar: with a gradient on, the accent's own sweep towards its second colour (as the focus ring
+     * is drawn); without one, the accent alone — or, with [soft], the accent towards the focus colour as the bars always were.
+     */
+    fun progress(a: tv.own.owntv.ui.theme.StageAccent, soft: Boolean = false): androidx.compose.ui.graphics.Brush {
+        val s = if (a.ownSecond) a.second else second
+        return when {
+            s != null -> androidx.compose.ui.graphics.Brush.horizontalGradient(if (a.ownSecond) stops(a.accent, s) else sweepOf(a.accent, s))
+            soft -> androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(a.accent, a.focus))
+            else -> androidx.compose.ui.graphics.SolidColor(a.accent)
+        }
+    }
+
+    /** The same for chrome that only has the accent colour in hand (the player's bars). */
+    fun progress(accent: Color): androidx.compose.ui.graphics.Brush {
+        val s = second ?: return androidx.compose.ui.graphics.SolidColor(accent)
+        return androidx.compose.ui.graphics.Brush.horizontalGradient(sweepOf(accent, s))
+    }
+
     private fun parse(hex: String): Color? = runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrNull()
     private const val PARTNER_TURN = 28f
 }

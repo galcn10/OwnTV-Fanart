@@ -7,3 +7,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🔎 **Search added to the live-TV keys**, assignable to any of them, pressed or held
 
 - 🧭 Menú: al moverte por él, una sección ya no se lleva el foco por su cuenta. Tras volver del reproductor o arrancar en una sección vacía (Descargas sin nada, Favoritos sin canales) quedaba pendiente «devolver el foco», y la siguiente sección lo cogía mientras aún te movías por el menú, que parecía bloquearse.
+- 🌈 Progress bars (programme and film progress, downloads, the player's seek bar, next-episode countdown, music) are drawn with the accent's gradient when one is on, like the focus ring; without a gradient they stay as they were.

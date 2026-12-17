@@ -317,7 +317,7 @@ fun AudioNowPlayingBar(
                             val fraction = (positionState.value.toFloat() / duration).coerceIn(0f, 1f)
                             val corners = CornerRadius(size.height / 2)
                             drawRoundRect(trackColor, cornerRadius = corners)
-                            drawRoundRect(accent.accent, size = Size(size.width * fraction, size.height), cornerRadius = corners)
+                            drawRoundRect(tv.own.owntv.glcn.EmberFocus.progress(accent), size = Size(size.width * fraction, size.height), cornerRadius = corners)
                         }
                     }
                 }

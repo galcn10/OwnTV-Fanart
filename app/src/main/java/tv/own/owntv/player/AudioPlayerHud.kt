@@ -500,7 +500,7 @@ private fun AudioSeek(
                 val top = center.y - thickness / 2
                 val radius = CornerRadius(3.dp.toPx())
                 drawRoundRect(Color.White.copy(alpha = 0.16f), Offset(0f, top), Size(size.width, thickness), radius)
-                drawRoundRect(accent, Offset(0f, top), Size(size.width * fraction, thickness), radius)
+                drawRoundRect(tv.own.owntv.glcn.EmberFocus.progress(accent), Offset(0f, top), Size(size.width * fraction, thickness), radius)
             } else {
                 val slot = size.width / waveform.size
                 val gap = minOf(2.dp.toPx(), slot * 0.42f)
@@ -667,7 +667,7 @@ private fun AudioAmbient(
         }
         val fraction = if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
         Box(Modifier.align(Alignment.BottomCenter).height(4.dp).fillMaxWidth().background(Color.White.copy(alpha = 0.08f))) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).background(accent))
+            Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).background(tv.own.owntv.glcn.EmberFocus.progress(accent)))
         }
     }
 }

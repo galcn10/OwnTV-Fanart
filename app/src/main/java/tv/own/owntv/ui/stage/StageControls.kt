@@ -247,8 +247,8 @@ fun StageProgress(fraction: Float, modifier: Modifier = Modifier, flat: Boolean 
 
                 val w = size.width * fraction.coerceIn(0f, 1f)
                 if (w > 0f) {
-                    val fill = if (flat) Brush.linearGradient(listOf(a.accent, a.accent))
-                    else Brush.horizontalGradient(listOf(a.accent, a.focus), endX = w)
+                    // glcn: with a gradient on, the bar takes the accent's sweep; the flat one stays solid without it.
+                    val fill = tv.own.owntv.glcn.EmberFocus.progress(a, soft = !flat)
                     drawRoundRect(fill, size = Size(w, size.height), cornerRadius = r)
                 }
             },

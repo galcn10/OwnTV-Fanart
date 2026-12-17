@@ -231,7 +231,7 @@ fun ZapGuideLines(epg: EpgNowNext?, modifier: Modifier = Modifier) {
                 val progress = ((nowMs - entry.startMs) / span).coerceIn(0f, 1f)
                 Spacer(Modifier.height(5.dp))
                 Box(Modifier.fillMaxWidth().height(2.dp).clip(RoundedCornerShape(1.dp)).background(hudInk.copy(alpha = 0.18f))) {
-                    Box(Modifier.fillMaxWidth(progress).height(2.dp).clip(RoundedCornerShape(1.dp)).background(tv.own.owntv.ui.theme.stageAccent.accent))
+                    Box(Modifier.fillMaxWidth(progress).height(2.dp).clip(RoundedCornerShape(1.dp)).background(tv.own.owntv.glcn.EmberFocus.progress(tv.own.owntv.ui.theme.stageAccent)))
                 }
             }
         }

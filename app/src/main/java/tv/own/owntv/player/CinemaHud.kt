@@ -679,7 +679,7 @@ private fun ChaptersTab(
                         val end = chapters.getOrNull(i + 1)?.startMs
                         val frac = if (end != null && end > c.startMs) ((pos - c.startMs).toFloat() / (end - c.startMs)).coerceIn(0f, 1f) else 0f
                         Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.mpx).background(Color.White.copy(alpha = 0.18f))) {
-                            Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(stageAccent.accent))
+                            Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(tv.own.owntv.glcn.EmberFocus.progress(stageAccent)))
                         }
                     }
                 }
@@ -841,7 +841,7 @@ internal fun CinemaNextCard(
         // The countdown, filling along the picture's foot (or the card's top when there is no picture).
         val left = seconds().coerceAtLeast(0)
         Box(Modifier.fillMaxWidth().height(5.mpx).background(Color.White.copy(alpha = 0.16f))) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth((1f - left.toFloat() / start).coerceIn(0f, 1f)).background(tv.own.owntv.ui.theme.stageAccent.accent))
+            Box(Modifier.fillMaxHeight().fillMaxWidth((1f - left.toFloat() / start).coerceIn(0f, 1f)).background(tv.own.owntv.glcn.EmberFocus.progress(tv.own.owntv.ui.theme.stageAccent)))
         }
         Column(Modifier.padding(horizontal = 24.mpx, vertical = 20.mpx)) {
             Text(

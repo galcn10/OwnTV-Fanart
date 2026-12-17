@@ -1079,7 +1079,7 @@ fun StagePoster(
                     Modifier.align(Alignment.BottomStart).fillMaxWidth().height(6.mpx)
                         .background(Color.Black.copy(alpha = 0.55f)),
                 ) {
-                    Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(6.mpx).background(accent.accent))
+                    Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(6.mpx).background(tv.own.owntv.glcn.EmberFocus.progress(accent)))
                 }
             }
         }
@@ -1200,7 +1200,7 @@ fun StageStill(
                     Modifier.align(Alignment.BottomStart).fillMaxWidth().height(6.mpx)
                         .background(Color.Black.copy(alpha = 0.5f)),
                 ) {
-                    Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(6.mpx).background(accent.accent))
+                    Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(6.mpx).background(tv.own.owntv.glcn.EmberFocus.progress(accent)))
                 }
             }
         }
@@ -1314,7 +1314,7 @@ fun StageEpisode(
                     Modifier.align(Alignment.BottomStart).fillMaxWidth().height(6.mpx)
                         .background(Color.Black.copy(alpha = 0.55f)),
                 ) {
-                    Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(6.mpx).background(accent.accent))
+                    Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(6.mpx).background(tv.own.owntv.glcn.EmberFocus.progress(accent)))
                 }
             }
         }

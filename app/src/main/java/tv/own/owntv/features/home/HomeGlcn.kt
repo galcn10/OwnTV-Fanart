@@ -341,7 +341,7 @@ internal fun ArtLiveCard(
                     val span = (programme.stopMs - programme.startMs).coerceAtLeast(1L)
                     val p = ((now - programme.startMs).toFloat() / span).coerceIn(0f, 1f)
                     Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(5.mpx).background(Color.Black.copy(alpha = 0.4f))) {
-                        Box(Modifier.fillMaxWidth(p).height(5.mpx).background(Brush.horizontalGradient(listOf(a.accent, a.focus))))
+                        Box(Modifier.fillMaxWidth(p).height(5.mpx).background(tv.own.owntv.glcn.EmberFocus.progress(a, soft = true)))
                     }
                 }
             }

@@ -565,7 +565,7 @@ private fun WallTile(
                 else Box(Modifier.fillMaxSize().background(StageColors.ControlFill))
                 if (loading) {
                     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
-                    Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(progress.coerceIn(0.03f, 1f)).height(5.mpx).background(stageAccent.accent))
+                    Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(progress.coerceIn(0.03f, 1f)).height(5.mpx).background(tv.own.owntv.glcn.EmberFocus.progress(stageAccent)))
                 }
                 if (picked) Box(
                     Modifier.align(Alignment.TopEnd).padding(6.mpx).size(22.mpx).clip(CircleShape).background(stageAccent.accent),

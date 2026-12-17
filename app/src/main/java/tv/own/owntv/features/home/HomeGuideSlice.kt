@@ -182,7 +182,7 @@ internal fun OnNowCard(
                         // A 5 px bar: small enough to stay a brush (see GradientTextures).
                         Box(
                             Modifier.fillMaxWidth(fraction).height(5.mpx).clip(RoundedCornerShape(3.mpx))
-                                .background(Brush.horizontalGradient(listOf(a.accent, a.focus))),
+                                .background(tv.own.owntv.glcn.EmberFocus.progress(a, soft = true)),
                         )
                     }
                 }

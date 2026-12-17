@@ -529,7 +529,7 @@ internal fun SeekBar(
     ) {
         Box(Modifier.fillMaxWidth().height(if (focused) 6.dp else 4.dp).clip(RoundedCornerShape(50)).background(hudInk.copy(alpha = if (focused) 0.4f else 0.22f))) {
             Box(Modifier.fillMaxWidth(bufferedFrac).fillMaxHeight().clip(RoundedCornerShape(50)).background(hudInk.copy(alpha = 0.28f)))
-            Box(Modifier.fillMaxWidth(frac).fillMaxHeight().clip(RoundedCornerShape(50)).background(hudAccent))
+            Box(Modifier.fillMaxWidth(frac).fillMaxHeight().clip(RoundedCornerShape(50)).background(tv.own.owntv.glcn.EmberFocus.progress(hudAccent)))
             // glcn: the chapters, as thin cuts in the bar (the first, at 0, is the start and not drawn).
             if (marks.isNotEmpty() && durationMs > 0) {
                 val cut = hudShade(0.9f)
@@ -625,7 +625,7 @@ internal fun LiveTimelineBar(
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(Modifier.fillMaxWidth().height(if (focused) 6.dp else 4.dp).clip(RoundedCornerShape(50)).background(hudInk.copy(alpha = if (focused) 0.4f else 0.22f))) {
-            Box(Modifier.fillMaxWidth(frac).fillMaxHeight().clip(RoundedCornerShape(50)).background(hudAccent))
+            Box(Modifier.fillMaxWidth(frac).fillMaxHeight().clip(RoundedCornerShape(50)).background(tv.own.owntv.glcn.EmberFocus.progress(hudAccent)))
         }
         // Where the saved copy has no picture (the connection dropped): dark, so a jump over it is
         // expected rather than a surprise. Read here, where the bar redraws with the ticking offset.
