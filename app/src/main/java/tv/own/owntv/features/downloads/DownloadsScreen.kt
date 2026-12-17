@@ -66,6 +66,10 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.glcn.receiver.ReceiverLibrary
 import tv.own.owntv.glcn.downloads.DlCard
+import androidx.compose.foundation.lazy.itemsIndexed
+import tv.own.owntv.glcn.StaggerGate
+import tv.own.owntv.glcn.rememberStaggerGate
+import tv.own.owntv.glcn.staggerAt
 import tv.own.owntv.glcn.downloads.DlFilter
 import tv.own.owntv.glcn.downloads.DlSort
 import tv.own.owntv.glcn.downloads.DownloadsGrid
@@ -176,6 +180,8 @@ fun DownloadsScreen(
     var grid by rememberSaveable { mutableStateOf(viewPrefs.getBoolean("covers", true)) }
     LaunchedEffect(sort) { ReceiverLibrary.order = sort.ordinal; ReceiverLibrary.resort() }
     fun shows(f: DlFilter) = filter == DlFilter.ALL || filter == f
+    // glcn: the rows build up one after another when the screen opens, and again when the tab changes.
+    val listGate = rememberStaggerGate(filter)
 
     // glcn: one page instead of three tabs (two of them usually empty, and the page opened on Recordings): what is
     // coming down now, then the recordings, the films and the episodes — a group with nothing in it is not shown.
@@ -485,10 +491,11 @@ fun DownloadsScreen(
                         .focusGroup(),
                 ) {
                     val downloadFocused: (Long) -> Unit = { rowFocused(dk(it)) }
-                    if (shows(DlFilter.DOWNLOADING)) downloadGroup(R.string.content_downloads_group_downloading, downloading, first = true) { d ->
+                    if (shows(DlFilter.DOWNLOADING)) downloadGroup(R.string.content_downloads_group_downloading, downloading, first = true, gate = listGate) { d ->
                         DownloadItem(d, details[d.id], active?.takeIf { it.id == d.id }, downloading, vm, onFullscreen, externalPlayerOn, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
                     }
                     if (shows(DlFilter.RECORDINGS)) recordingItems(
+                        gate = listGate,
                         recordings = recordingsSorted,
                         seriesRules = seriesRules,
                         focusOf = ::focusOf,
@@ -510,10 +517,10 @@ fun DownloadsScreen(
                         onDeleteMovie = { id, m -> confirmDelete = PendingDelete(id, m.title, recording = true) { scope.launch { ReceiverLibrary.delete(m) } } },
                         onCancelTimer = { id, t -> acted(id); scope.launch { ReceiverLibrary.cancel(t) } },
                     )
-                    if (shows(DlFilter.MOVIES)) downloadGroup(R.string.common_nav_movies, moviesOnTv, first = false) { d ->
+                    if (shows(DlFilter.MOVIES)) downloadGroup(R.string.common_nav_movies, moviesOnTv, first = false, gate = listGate) { d ->
                         DownloadItem(d, details[d.id], null, downloading, vm, onFullscreen, externalPlayerOn, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
                     }
-                    if (shows(DlFilter.SERIES)) downloadGroup(R.string.common_nav_series, seriesOnTv, first = false) { d ->
+                    if (shows(DlFilter.SERIES)) downloadGroup(R.string.common_nav_series, seriesOnTv, first = false, gate = listGate) { d ->
                         DownloadItem(d, details[d.id], null, downloading, vm, onFullscreen, externalPlayerOn, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
                     }
                 }
@@ -573,11 +580,15 @@ private fun LazyListScope.downloadGroup(
     labelRes: Int,
     rows: List<DownloadEntity>,
     first: Boolean,
+    gate: StaggerGate?,
     row: @Composable (DownloadEntity) -> Unit,
 ) {
     if (rows.isEmpty()) return
     item(key = "hdr_$labelRes") { StageListLabel(stringResource(labelRes), first) }
-    items(rows, key = { "d_${it.id}" }) { row(it) }
+    // glcn: each group cascades in on its own, so a long list does not wait on the one above it.
+    itemsIndexed(rows, key = { _, it -> "d_${it.id}" }) { i, it ->
+        Box(Modifier.fillMaxWidth().staggerAt(i, gate)) { row(it) }
+    }
 }
 
 /** The group label above a run of `.dl` rows: 26 from the label's top to the first row, 22 above it after a row. */
@@ -729,6 +740,7 @@ internal data class StageAction(val text: String, val icon: OwnTVIcon, val onCli
  */
 @Composable
 internal fun StageDownloadRow(
+    modifier: Modifier = Modifier,
     title: String,
     line: String,
     /** Where the file is, or will be, on disk — the whole path, because the disk is the part worth reading. */
@@ -743,7 +755,7 @@ internal fun StageDownloadRow(
     var hasFocus by remember { mutableStateOf(false) }
     val firstAction = remember { FocusRequester() }
     Box(
-        Modifier
+        modifier
             .padding(bottom = 14.mpx)
             .fillMaxWidth()
             .heightIn(min = 124.mpx)

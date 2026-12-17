@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import tv.own.owntv.glcn.rememberStaggerGate
+import tv.own.owntv.glcn.staggerAt
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -235,6 +237,8 @@ fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     )
                     Spacer(Modifier.height(6.mpx))
                 }
+                // glcn: the categories build up one after another when the screen opens.
+                val listGate = rememberStaggerGate(Unit)
                 LazyColumn(
                     state = listState,
                     verticalArrangement = Arrangement.spacedBy(6.mpx),
@@ -280,6 +284,7 @@ fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         ) { hiddenIndex, (key, label) ->
                             val unhide = stringResource(R.string.settings_customize_unhide)
                             StageSettingRow(
+                                modifier = Modifier.staggerAt(hiddenIndex, listGate),
                                 icon = OwnTVIcon.EYE_OFF,
                                 title = label.ifBlank { key },
                                 desc = null,
@@ -300,6 +305,7 @@ fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         val inRenameRange = rangeAnchorKey != null && rangeMode == SpanSelector.Mode.RENAME
                         val isInSpan = row.key in rangeSelectedKeys || renaming?.key == row.key || deletingCategory?.key == row.key
                         CategoryRow(
+                            modifier = Modifier.staggerAt(index, listGate),
                             row = row,
                             inRangeMode = rangeAnchorKey != null && rangeMode == SpanSelector.Mode.HIDE,
                             inRenameRange = inRenameRange,
@@ -587,6 +593,7 @@ private fun RangeHideDialog(count: Int, onHide: () -> Unit, onShow: () -> Unit, 
 
 @Composable
 private fun CategoryRow(
+    modifier: Modifier = Modifier,
     row: CustomizeCatRow,
     inRangeMode: Boolean,
     inRenameRange: Boolean,
@@ -633,6 +640,7 @@ private fun CategoryRow(
         onDelete?.let { StageAction(OwnTVIcon.TRASH, stringResource(R.string.common_delete), it, danger = true) },
     )
     StageSettingRow(
+        modifier = modifier,
         icon = OwnTVIcon.FOLDER,
         title = row.displayName,
         desc = meta.ifBlank { null },

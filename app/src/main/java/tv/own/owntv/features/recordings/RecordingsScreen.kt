@@ -2,6 +2,10 @@ package tv.own.owntv.features.recordings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.itemsIndexed
+import tv.own.owntv.glcn.StaggerGate
+import tv.own.owntv.glcn.staggerAt
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -61,6 +65,8 @@ internal fun seriesRowId(rule: RecordingRuleEntity): Long = -rule.id
  * no end, and this is where it is stopped without first having to find a showing of it in the guide.
  */
 internal fun LazyListScope.recordingItems(
+    /** glcn: the build-up when the screen opens; null = the rows are simply there. */
+    gate: StaggerGate? = null,
     recordings: List<RecordingEntity>,
     seriesRules: List<SeriesRecording>,
     focusOf: (Long) -> FocusRequester,
@@ -76,11 +82,12 @@ internal fun LazyListScope.recordingItems(
 ) {
     if (seriesRules.isNotEmpty()) {
         item(key = "rhdr_series") { StageListLabel(stringResource(R.string.recording_group_series), first = true) }
-        items(seriesRules, key = { "rs_${it.rule.id}" }) { s ->
+        itemsIndexed(seriesRules, key = { _, it -> "rs_${it.rule.id}" }) { rowIndex, s ->
             val id = seriesRowId(s.rule)
             // Its next showing already scheduled, if the guide has one yet.
             val next = recordings.filter { it.ruleId == s.rule.id && it.status == RecordingStatus.SCHEDULED }.minByOrNull { it.startMs }
             StageDownloadRow(
+                modifier = Modifier.staggerAt(rowIndex, gate),
                 title = s.rule.title,
                 line = s.rule.channelName,
                 path = null,
@@ -100,10 +107,11 @@ internal fun LazyListScope.recordingItems(
     }
     recordingGroups(recordings).forEachIndexed { g, (labelRes, rows) ->
         item(key = "rhdr_$labelRes") { StageListLabel(stringResource(labelRes), first = g == 0 && seriesRules.isEmpty()) }
-        items(rows, key = { "r_${it.id}" }) { r ->
+        itemsIndexed(rows, key = { _, it -> "r_${it.id}" }) { rowIndex, r ->
             val delete = StageAction(stringResource(R.string.common_delete), OwnTVIcon.TRASH) { onDelete(r) }
             val gone = r.status == RecordingStatus.COMPLETED && r.filePath in missing
             StageDownloadRow(
+                modifier = Modifier.staggerAt(rowIndex, gate),
                 title = r.title,
                 line = recordingLine(r),
                 path = r.filePath?.takeUnless { tv.own.owntv.core.download.isServerDownload(it) || tv.own.owntv.core.download.RemoteFileRelay.isRemote(it) },
