@@ -5,6 +5,7 @@ import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -56,6 +57,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import tv.own.owntv.core.files.FileListing
+import tv.own.owntv.glcn.rememberStaggerGate
+import tv.own.owntv.glcn.staggerAt
 import tv.own.owntv.core.files.FilePlaceKind
 import tv.own.owntv.core.files.FilePlacePicker
 import tv.own.owntv.core.files.FilePlaces
@@ -369,6 +372,8 @@ internal fun FilesScreen(
             Text(if (query.isBlank()) stringResource(R.string.files_empty) else stringResource(R.string.search_nothing_found, query), color = StageColors.Muted, style = stageText(21, 500))
         } else if (entries.isNotEmpty()) {
             val grid = view == FileViewMode.GRID
+            // glcn: a folder's files build up one after another when it opens, instead of all at once.
+            val filesGate = rememberStaggerGate(shown?.path)
             val card: @Composable (Int, LocalFile) -> Unit = { index, file ->
                 val folderCount by produceState(folderCounts.get(file), file) {
                     if (value == null && shown != null && file.kind == LocalFileKind.FOLDER) {
@@ -415,14 +420,14 @@ internal fun FilesScreen(
                         horizontalArrangement = Arrangement.spacedBy(14.mpx),
                         verticalArrangement = Arrangement.spacedBy(14.mpx),
                     ) {
-                        itemsIndexed(entries, key = { _, it -> it.location }) { index, file -> card(index, file) }
+                        itemsIndexed(entries, key = { _, it -> it.location }) { index, file -> Box(Modifier.fillMaxWidth().staggerAt(index, filesGate)) { card(index, file) } }
                     }
                 } else {
                     LazyColumn(
                         modifier = cards, state = listState, contentPadding = padding,
                         verticalArrangement = Arrangement.spacedBy(9.mpx),
                     ) {
-                        itemsIndexed(entries, key = { _, it -> it.location }) { index, file -> card(index, file) }
+                        itemsIndexed(entries, key = { _, it -> it.location }) { index, file -> Box(Modifier.fillMaxWidth().staggerAt(index, filesGate)) { card(index, file) } }
                     }
                 }
                 if (selected != null) {

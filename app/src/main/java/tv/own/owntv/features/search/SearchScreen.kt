@@ -62,6 +62,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
+import tv.own.owntv.glcn.rememberStaggerGate
+import tv.own.owntv.glcn.staggerAt
 import tv.own.owntv.core.content.SearchIntent
 import tv.own.owntv.core.content.SearchKind
 import tv.own.owntv.core.content.ProgrammeSearchResult
@@ -240,6 +242,9 @@ fun SearchScreen(
     }
 
     val listState = rememberLazyListState()
+    // glcn: the results build up row by row, as Home and the Guide do. Keyed on whether results are up,
+    // so they cascade in once when they first appear and not again on every letter typed.
+    val searchGate = rememberStaggerGate(showingResults)
     val scope = rememberCoroutineScope()
     DisposableEffect(onEntryHook) {
         onEntryHook?.invoke { runCatching { fieldFocus.requestFocus() }.getOrDefault(false) }
@@ -371,10 +376,11 @@ fun SearchScreen(
             ) {
                 itemsIndexed(entries, key = { _, e -> e.key }) { i, e ->
                     val rowModifier = Modifier
+                        .staggerAt(i, searchGate)
                         .focusRequester(requesterFor(e.key))
                         .onFocusChanged { if (it.isFocused) focusedKey = e.key }
                     when (e) {
-                        is Entry.Heading -> GroupHeading(e.text, Modifier.padding(top = if (i == 0) 0.mpx else 18.mpx))
+                        is Entry.Heading -> GroupHeading(e.text, Modifier.staggerAt(i, searchGate).padding(top = if (i == 0) 0.mpx else 18.mpx))
                         is Entry.AllChannels -> StageTool(
                             text = pluralStringResource(R.plurals.search_all_channels, e.count, e.count),
                             icon = OwnTVIcon.LIST,
