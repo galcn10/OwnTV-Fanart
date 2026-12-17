@@ -914,6 +914,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/ChannelBrowserOverlay.kt	◀
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt	CH±
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt	·
+1	technical	app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt	…
 3	technical	app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt	▶
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt	◀
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt	$l — $d

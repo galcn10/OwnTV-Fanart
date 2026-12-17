@@ -3145,6 +3145,14 @@ Box(
                             onSelect = { liveVm.ensurePlaying(it); showQuickGuide = false },
                             onDismiss = { showQuickGuide = false },
                             onOpenCategories = { liveVm.showCategories() },
+                            // glcn: browsing the Recently watched category, a hold forgets that channel or the lot,
+                            // as it already did on the history screen.
+                            onForget = if (zapOverlayTitle == stringResource(R.string.content_category_recently_watched)) {
+                                { ch -> liveVm.removeFromHistory(ch.id) }
+                            } else null,
+                            onForgetAll = if (zapOverlayTitle == stringResource(R.string.content_category_recently_watched)) {
+                                { liveVm.clearLiveHistory() }
+                            } else null,
                             loadNow = { liveVm.nowFull(it) },
                             loadSchedule = if (glcnZapPanel == 1) ({ liveVm.scheduleFor(it) }) else null,
                             onCyclePanel = if (glcnZapViews and (glcnZapViews - 1) == 0) null else ({ scope.launch { settingsRepo.setZapPanel(tv.own.owntv.core.settings.ZapViews.next(glcnZapPanel, glcnZapViews)) } }),

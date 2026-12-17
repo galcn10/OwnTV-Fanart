@@ -122,8 +122,11 @@ fun ChannelListOverlay(
             body = stringResource(R.string.glcn_recent_forget_body),
             width = 760.mpx,
             buttons = {
+                // glcn: a long channel name used to take the whole row and squeeze "Forget them all" down to
+                // one word, so the name is cut short here and the other two choices keep their room.
+                val shortName = ProviderTags.parse(ch.name).name.let { if (it.length > 24) it.take(23).trimEnd() + "\u2026" else it }
                 tv.own.owntv.ui.stage.StageButton(
-                    stringResource(R.string.glcn_recent_forget_one, ProviderTags.parse(ch.name).name),
+                    stringResource(R.string.glcn_recent_forget_one, shortName),
                     onClick = { onForget?.invoke(ch); forgetFor = null }, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(drop),
                 )
                 tv.own.owntv.ui.stage.StageButton(
@@ -336,7 +339,8 @@ fun ChannelListOverlay(
                         mark = if (oneSource) null else playlistMarks[ch.sourceId],
                         onFocus = { focusedIndex = index },
                         onClick = { onSelect(ch) },
-                        onLongClick = { if (history && onForget != null) forgetFor = ch },
+                        // glcn: not the history screen alone — the Recently watched category answers a hold too.
+                        onLongClick = { if (onForget != null) forgetFor = ch },
                         logoTile = false,
                         deckFocus = true,
                         trailing = watchedAt?.let { times ->
@@ -384,7 +388,7 @@ fun ChannelListOverlay(
                         else -> null
                     },
                     "CH±" to stringResource(R.string.content_key_page),
-                    if (history && onForget != null) stringResource(R.string.content_key_hold_ok) to stringResource(R.string.glcn_recent_forget_hint) else null,
+                    if (onForget != null) stringResource(R.string.content_key_hold_ok) to stringResource(R.string.glcn_recent_forget_hint) else null,
                     when {
                         unified && loadSchedule != null && !alignEnd && schedPick < 0 && schedCount > 0 -> "▶" to stringResource(R.string.content_key_programmes)
                         onCyclePanel != null && !alignEnd -> "▶" to stringResource(R.string.glcn_zap_view_next)
