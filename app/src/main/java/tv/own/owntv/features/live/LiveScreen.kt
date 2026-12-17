@@ -1965,7 +1965,8 @@ private fun OnAirLine(p: tv.own.owntv.core.database.entity.EpgProgrammeEntity, c
     val now = System.currentTimeMillis()
     val f = ((now - p.startMs).toFloat() / (p.stopMs - p.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f)
     Box(Modifier.width(260.mpx).height(4.mpx).clip(androidx.compose.foundation.shape.RoundedCornerShape(2.mpx)).background(color.copy(alpha = 0.25f))) {
-        Box(Modifier.fillMaxWidth(f).height(4.mpx).background(accent))
+        // glcn: the accent's gradient here too, as the programme bars elsewhere have it.
+        Box(Modifier.fillMaxWidth(f).height(4.mpx).background(tv.own.owntv.glcn.EmberFocus.progress(accent)))
     }
 }
 

@@ -3098,6 +3098,8 @@ Box(
                             onArmCategory = { liveVm.loadChannelsForCategory(it) },
                             onHideCategory = { liveVm.hideCategory(it) },
                             searchChannels = { liveVm.deckSearch(it) },
+                            onForget = { liveVm.removeFromHistory(it.id) },
+                            onForgetAll = { liveVm.clearLiveHistory() },
                             onTune = { liveVm.ensurePlaying(it); showChannelList = false },
                             onDismiss = { showChannelList = false },
                             modifier = Modifier.fillMaxSize(),

@@ -14,3 +14,5 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🗑️ **The recent-channels drop (▶ in live TV) takes a hold too**: "Forget <channel>" or the whole of Recently watched. The row goes without the list closing
 - 🗑️ **The Recently watched category answers a hold too**, not only the history screen: forget that channel, or the lot. The "Hold OK · Forget" hint now shows there as well
 - 🧹 **A long channel name no longer squeezes that menu**: it is cut short so "Forget them all" and Cancel keep their room
+- 🗑️ **The player's big list forgets channels too.** In Recently watched, holding OK on a channel offers to forget that one or the lot — the same hold the groups already answered. A normal OK still tunes
+- 🌈 **Live TV and the zap list join the gradient bars**: the programme bar in the list, in the panel beside it and on the Live TV page sweep with the accent when a gradient is on

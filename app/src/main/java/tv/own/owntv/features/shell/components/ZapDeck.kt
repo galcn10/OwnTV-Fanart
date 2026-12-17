@@ -134,9 +134,30 @@ fun ZapDeck(
      * the list's name, ▲ from the first channel). Null = not offered.
      */
     searchChannels: (suspend (String) -> List<ChannelEntity>)? = null,
+    /** glcn: in Recently watched, OK held on a channel forgets it; null = not offered. */
+    onForget: ((ChannelEntity) -> Unit)? = null,
+    /** glcn: and the whole of Recently watched, from the same menu. */
+    onForgetAll: (() -> Unit)? = null,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // glcn: the channel OK was held on, while the "forget it or all of them" menu is up.
+    var forgetFor by remember { androidx.compose.runtime.mutableStateOf<ChannelEntity?>(null) }
+    forgetFor?.let { ch ->
+        tv.own.owntv.features.home.KeepWatchingMenu(
+            title = ch.name,
+            onRemove = { onForget?.invoke(ch) },
+            onDismiss = { forgetFor = null },
+            label = stringResource(
+                R.string.glcn_recent_forget_one,
+                // The same short name the player's list uses, so a long one does not squeeze the other choice.
+                tv.own.owntv.core.live.ProviderTags.parse(ch.name).name.let { if (it.length > 24) it.take(23).trimEnd() + "\u2026" else it },
+            ),
+            onMove = onForgetAll?.let { all -> { all() } },
+            secondLabel = stringResource(R.string.glcn_recent_forget_all),
+            secondIcon = tv.own.owntv.ui.components.OwnTVIcon.TRASH,
+        )
+    }
     val (entries, _) = liveCategoryEntries(railItems, railCounts)
     val playlists = tv.own.owntv.features.live.LocalCategoryPlaylists.current?.takeIf { it.playlists.size > 1 }
     val allText = stringResource(R.string.content_all_playlists_short)
@@ -449,14 +470,17 @@ fun ZapDeck(
                 // glcn: on the groups and the playlists OK acts when it comes up, so holding it can mean something else:
                 // held on a group it hides the group, held on a playlist it switches the playlist off (or on).
                 val okKey = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
-                if (okKey && (column == 0 || column == -2)) {
+                // glcn: on the channels of Recently watched a hold forgets that one, or the lot; a normal OK still tunes.
+                val canForget = onForget != null && shownKey == LiveKey.History && (column == 1 || column == 2)
+                if (okKey && (column == 0 || column == -2 || canForget)) {
                     when {
                         e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 -> okPending = true
                         e.type == KeyEventType.KeyDown && okPending && e.nativeKeyEvent.repeatCount >= OK_HOLD_REPEATS -> {
                             okPending = false
                             // Held on a group: the groups to show or hide, with the cursor on that one (as TiviMate's
                             // "Manage groups"); nothing is hidden without a second, deliberate OK.
-                            if (column == 0) {
+                            if (canForget) list.getOrNull(chIdx)?.let { forgetFor = it }
+                            else if (column == 0) {
                                 val key = entries.getOrNull(groupIdx)?.item?.key
                                 manageIdx = (key as? LiveKey.Folder)?.let { k -> manageRows.indexOfFirst { it.id == k.id } }?.takeIf { it >= 0 } ?: 0
                                 column = -3
@@ -470,7 +494,8 @@ fun ZapDeck(
                         }
                         e.type == KeyEventType.KeyUp && okPending -> {
                             okPending = false
-                            if (column == 0) { if (list.isNotEmpty() && entries.getOrNull(groupIdx)?.item?.key == shownKey) column = 1 }
+                            if (canForget) tuneFocused()
+                            else if (column == 0) { if (list.isNotEmpty() && entries.getOrNull(groupIdx)?.item?.key == shownKey) column = 1 }
                             else pickPlaylist()
                         }
                     }
@@ -1076,7 +1101,8 @@ private fun DeckInfoPanel(
                 val span = (p.stopMs - p.startMs).coerceAtLeast(1L)
                 val f = ((nowMs - p.startMs).toFloat() / span).coerceIn(0f, 1f)
                 Box(Modifier.padding(vertical = 4.mpx).fillMaxWidth().height(5.mpx).clip(RoundedCornerShape(3.mpx)).background(StageColors.Ink.copy(alpha = 0.18f))) {
-                    Box(Modifier.fillMaxWidth(f).height(5.mpx).background(stageAccent.accent))
+                    // glcn: with a gradient accent the bars sweep like the focus ring; a plain accent is unchanged.
+                    Box(Modifier.fillMaxWidth(f).height(5.mpx).background(tv.own.owntv.glcn.EmberFocus.progress(stageAccent)))
                 }
             }
             synopsis.takeIf { it.isNotBlank() }?.let {
@@ -1291,7 +1317,11 @@ private fun DeckChannelRow(channel: ChannelEntity, now: EpgProgrammeEntity?, pla
                 val span = (now.stopMs - now.startMs).coerceAtLeast(1L)
                 val f = ((System.currentTimeMillis() - now.startMs).toFloat() / span).coerceIn(0f, 1f)
                 Box(Modifier.padding(top = 5.mpx).fillMaxWidth(0.9f).height(3.mpx).clip(RoundedCornerShape(2.mpx)).background(sub.copy(alpha = 0.25f))) {
-                    Box(Modifier.fillMaxWidth(f).height(3.mpx).background(if (lit) litInk() else accent))
+                    Box(
+                        Modifier.fillMaxWidth(f).height(3.mpx).background(
+                            if (lit) androidx.compose.ui.graphics.SolidColor(litInk()) else tv.own.owntv.glcn.EmberFocus.progress(accent),
+                        ),
+                    )
                 }
             }
         }
