@@ -127,6 +127,8 @@ internal fun ForYouHome(
     menuFocus: FocusRequester? = null,
 ) {
     var menuFor by remember { mutableStateOf<Match?>(null) }
+    // glcn: hold OK on a card — forget this recent channel, or take this title out of Keep watching.
+    var removeFor by remember { mutableStateOf<LumenItem?>(null) }
     var menuChannels by remember { mutableStateOf<List<tv.own.owntv.core.sports.WatchOption>>(emptyList()) }
     androidx.compose.runtime.LaunchedEffect(menuFor) { menuChannels = menuFor?.let { sportsVm?.channelsFound(it) }.orEmpty() }
     val holdMatch: ((Match) -> Unit)? = if (sportsVm != null) { m -> menuFor = m } else null
@@ -140,7 +142,11 @@ internal fun ForYouHome(
     // title's page is one long OK away. Only that row — everywhere else OK still opens the page first.
     val keepResumes = keepTab?.row == HomeRow.HERO && keep?.onPlay != null
     val keepClick: () -> Unit = (if (keepResumes) keep?.onPlay else keep?.onClick) ?: {}
-    val keepHold: (() -> Unit)? = if (keepResumes) keep?.onClick else null
+    val keepHold: (() -> Unit)? = when {
+        keep?.onRemove != null -> ({ removeFor = keep })
+        keepResumes -> keep?.onClick
+        else -> null
+    }
     val liveTab = tabs.firstOrNull { (it.row == HomeRow.RECENT_CHANNELS || it.row == HomeRow.FAVORITE_CHANNELS) && it.items.isNotEmpty() }
     val live = liveTab?.items?.firstOrNull()
     // Tonight: one line per programme (the same one on several channels shows once), by start.
@@ -362,6 +368,7 @@ internal fun ForYouHome(
                                 val resumes = t.row == HomeRow.HERO && x.onPlay != null
                                 val cardClick: () -> Unit = (if (resumes) x.onPlay else null) ?: x.onClick
                                 val cardHold: (() -> Unit)? = x.match?.let { m -> holdMatch?.let { h -> { h(m) } } }
+                                    ?: x.onRemove?.let { { removeFor = x } }
                                     ?: (if (resumes) ({ x.onClick() }) else null)
                                 StageStill(
                                     title = x.title, line = x.line, onClick = cardClick, onLongClick = cardHold, width = FY_CARD_W.mpx, height = FY_CARD_H.mpx,
@@ -394,6 +401,23 @@ internal fun ForYouHome(
                 }
             }
         }
+    }
+    removeFor?.let { item ->
+        val forgetAll = item.onRemoveAll
+        KeepWatchingMenu(
+            title = item.title,
+            onRemove = { item.onRemove?.invoke() },
+            onDismiss = { removeFor = null },
+            label = if (forgetAll != null) stringResource(R.string.glcn_recent_forget_one, item.title)
+            else stringResource(R.string.glcn_remove_from_continue),
+            // On Recently watched the second choice forgets them all; on the large card it is the way to the
+            // title's page, which a hold used to open on its own.
+            onMove = forgetAll ?: (if (item === keep && keepResumes) ({ keep?.onClick?.invoke() }) else null),
+            secondLabel = if (forgetAll != null) stringResource(R.string.glcn_recent_forget_all)
+            else stringResource(R.string.glcn_dock_details),
+            secondIcon = if (forgetAll != null) tv.own.owntv.ui.components.OwnTVIcon.TRASH
+            else tv.own.owntv.ui.components.OwnTVIcon.INFO,
+        )
     }
     if (sportsVm != null) menuFor?.let { m ->
         val cfg by sportsVm.sportsConfig.collectAsStateWithLifecycle()

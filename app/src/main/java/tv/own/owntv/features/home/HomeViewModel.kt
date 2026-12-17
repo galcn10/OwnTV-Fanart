@@ -375,6 +375,15 @@ class HomeViewModel(
         }
     }
 
+    /** glcn: empty Recent channels. Films and series are not touched. */
+    fun clearRecentChannels() {
+        viewModelScope.launch {
+            val pid = currentProfileId() ?: return@launch
+            userDataWriter.clearHistory(pid, MediaType.LIVE)
+            refresh(pid)
+        }
+    }
+
     fun setHeroFocused(focused: Boolean) {
         _heroFocused.value = focused
     }

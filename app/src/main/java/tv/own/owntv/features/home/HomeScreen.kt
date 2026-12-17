@@ -2015,6 +2015,9 @@ internal fun KeepWatchingMenu(
     label: String = stringResource(R.string.glcn_remove_from_continue),
     /** glcn: a second choice, "Move row" (the Dock's tabs). */
     onMove: (() -> Unit)? = null,
+    /** glcn: that second choice's own words and mark, when it is not "Move row" — "Forget them all", "Details". */
+    secondLabel: String? = null,
+    secondIcon: OwnTVIcon = OwnTVIcon.MOVE,
 ) {
     androidx.activity.compose.BackHandler { onDismiss() }
     val first = androidx.compose.runtime.remember { FocusRequester() }
@@ -2036,9 +2039,9 @@ internal fun KeepWatchingMenu(
                     modifier = Modifier.focusRequester(first),
                 )
                 if (onMove != null) tv.own.owntv.ui.stage.StageMenuItem(
-                    stringResource(R.string.settings_home_move_row),
+                    secondLabel ?: stringResource(R.string.settings_home_move_row),
                     onClick = { onDismiss(); onMove() },
-                    icon = OwnTVIcon.MOVE,
+                    icon = secondIcon,
                 )
             }
         }

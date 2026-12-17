@@ -102,6 +102,10 @@ internal class LumenItem(
     /** glcn: the main button above the dock ("Play", "Resume", "Watch") and what it does. */
     val playLabel: Int? = null,
     val onPlay: (() -> Unit)? = null,
+    /** glcn: hold OK on the card — forget this recent channel, or take this title out of Keep watching. */
+    val onRemove: (() -> Unit)? = null,
+    /** glcn: and, on Recently watched, forget the lot at once. */
+    val onRemoveAll: (() -> Unit)? = null,
     val onClick: () -> Unit,
 )
 
@@ -153,7 +157,7 @@ fun LumenHome(
     val tabs = remember(state, matches, tvOnly) {
         val now = System.currentTimeMillis()
         val timeFmt = android.text.format.DateFormat.getTimeFormat(context)
-        fun channelItem(ch: ChannelEntity, guide: tv.own.owntv.core.home.GuideSliceState, all: List<ChannelEntity>): LumenItem {
+        fun channelItem(ch: ChannelEntity, guide: tv.own.owntv.core.home.GuideSliceState, all: List<ChannelEntity>, recent: Boolean = false): LumenItem {
             val p = guide.programmes[ch.id]?.firstOrNull { now >= it.startMs && now < it.stopMs }
             val total = p?.let { (it.stopMs - it.startMs).coerceAtLeast(1L) }
             return LumenItem(
@@ -165,6 +169,9 @@ fun LumenHome(
                 progress = p?.let { (now - it.startMs).toFloat() / total!! }, landscape = true,
                 logo = ch.displayLogoUrl?.takeIf { it.isNotBlank() } ?: "",
                 playLabel = R.string.glcn_dock_watch, onPlay = { onPlayChannel(ch.id, all) },
+                // glcn: only Recently watched can be forgotten; a favourite is taken out from Favourites.
+                onRemove = if (recent) ({ vm.removeRecentChannel(ch.id) }) else null,
+                onRemoveAll = if (recent) ({ vm.clearRecentChannels() }) else null,
                 onClick = { onPlayChannel(ch.id, all) },
             )
         }
@@ -184,12 +191,14 @@ fun LumenHome(
                 .sortedByDescending { it.first.lastEngagementAt }
                 .map { (c, isSeries) ->
                     if (!isSeries) LumenItem("p" + c.stableKey, c.title, c.subtitle, c.plot, c.posterUrl, c.backdropUrl, c.durationMs.takeIf { it > 0 }?.let { c.positionMs.toFloat() / it }, false,
-                        playLabel = R.string.glcn_dock_resume, onPlay = { onPlayMovie(c.sourceItemId, c.positionMs) }) { onOpenContinueMovie?.invoke(c.sourceItemId) ?: onPlayMovie(c.sourceItemId, c.positionMs) }
+                        playLabel = R.string.glcn_dock_resume, onPlay = { onPlayMovie(c.sourceItemId, c.positionMs) },
+                        onRemove = { vm.removeContinueMovie(c.sourceItemId) }) { onOpenContinueMovie?.invoke(c.sourceItemId) ?: onPlayMovie(c.sourceItemId, c.positionMs) }
                     else LumenItem("p" + c.stableKey, episodeSeries(c), episodeLine(c), c.plot, c.posterUrl, c.backdropUrl, c.durationMs.takeIf { it > 0 }?.let { c.positionMs.toFloat() / it }, false,
-                        playLabel = R.string.glcn_dock_resume, onPlay = { onPlayEpisode(0L, c.targetItemId, c.positionMs) }) { onOpenContinueSeries?.invoke(c.sourceItemId) ?: onPlayEpisode(0L, c.targetItemId, c.positionMs) }
+                        playLabel = R.string.glcn_dock_resume, onPlay = { onPlayEpisode(0L, c.targetItemId, c.positionMs) },
+                        onRemove = { vm.removeContinueEpisode(c.sourceItemId) }) { onOpenContinueSeries?.invoke(c.sourceItemId) ?: onPlayEpisode(0L, c.targetItemId, c.positionMs) }
                 }
             if (keep.isNotEmpty() && order.any { it == HomeRow.HERO || it == HomeRow.CONTINUE_MOVIES || it == HomeRow.CONTINUE_SERIES }) add(LumenTab(HomeRow.HERO, keep))
-            if (state.recentLive.isNotEmpty() && HomeRow.RECENT_CHANNELS in order) add(LumenTab(HomeRow.RECENT_CHANNELS, state.recentLive.map { channelItem(it, state.recentGuide, state.recentLive) }))
+            if (state.recentLive.isNotEmpty() && HomeRow.RECENT_CHANNELS in order) add(LumenTab(HomeRow.RECENT_CHANNELS, state.recentLive.map { channelItem(it, state.recentGuide, state.recentLive, recent = true) }))
             if (state.favoriteLive.isNotEmpty() && HomeRow.FAVORITE_CHANNELS in order) add(LumenTab(HomeRow.FAVORITE_CHANNELS, state.favoriteLive.map { channelItem(it, state.favoriteGuide, state.favoriteLive) }))
             if (matches.isNotEmpty() && HomeRow.LIVE_SPORTS in order) add(
                 LumenTab(
