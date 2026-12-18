@@ -1453,8 +1453,7 @@ if (searchQuery.isBlank()) emptyList() else {
     val pageCount = when {
         searching && searchQuery.isBlank() -> ""
         searching -> pluralStringResource(R.plurals.settings_match_count, searchResults.size, searchResults.size)
-        group.video != null -> videoGroupCount(group.video, settingsVm).let { n ->
-            val all = n + if (group == SettingsGroup.WATCHING) 4 + tv.own.owntv.features.settings.PROFILE_WATCHING_ROW_COUNT else 0
+        group.video != null -> videoCardCount(group, settingsVm).let { all ->
             pluralStringResource(R.plurals.settings_setting_count, all, all)
         }
         group == SettingsGroup.PROFILE -> tv.own.owntv.features.settings.profileCount().let { n ->
@@ -3637,3 +3636,8 @@ private fun LookPopupHost(settingsVm: tv.own.owntv.features.settings.SettingsVie
         onDismiss = { onOpen(LOOK_CLOSE) },
     )
 }
+/** Rows a Video player group's page shows right now — its heading count and its card's on More › Settings. */
+@Composable
+internal fun videoCardCount(group: SettingsGroup, vm: tv.own.owntv.features.settings.SettingsViewModel): Int =
+    videoGroupCount(requireNotNull(group.video), vm) +
+        if (group == SettingsGroup.WATCHING) 4 + tv.own.owntv.features.settings.PROFILE_WATCHING_ROW_COUNT else 0

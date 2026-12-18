@@ -242,6 +242,11 @@ internal fun SettingsPage(entry: FocusRequester, pinned: Int, onOpenGroup: (Int)
     val profiles = tv.own.owntv.features.settings.profileCount()
     val newContext = androidx.compose.ui.platform.LocalContext.current
     val liveSummaries = tv.own.owntv.features.shell.components.settingsCardSummaries()
+    val settingsVm: tv.own.owntv.features.settings.SettingsViewModel = org.koin.androidx.compose.koinViewModel()
+    // The Video player groups count their rows live, as their pages do: some rows exist only on some TVs.
+    val videoCounts = tv.own.owntv.features.shell.components.SettingsGroup.entries.map { g ->
+        if (g.video != null) tv.own.owntv.features.shell.components.videoCardCount(g, settingsVm) else null
+    }
     Column(Modifier.fillMaxSize().focusGroup()) {
         PageHead(stringResource(R.string.common_nav_settings)) {
             Spacer(Modifier.weight(1f))
@@ -284,7 +289,8 @@ internal fun SettingsPage(entry: FocusRequester, pinned: Int, onOpenGroup: (Int)
                                         tv.own.owntv.features.settings.StageRowBadge(stringResource(R.string.glcn_badge_new), filled = true)
                                         Spacer(Modifier.width(12.mpx))
                                     }
-                                    Text((if (index == 2) profiles else card.count ?: pinned).toString(), style = stageText(17, 700), color = StageColors.Dim)
+                                    // glcn: profiles sit at 2 here, not at 1 — our Fanart group comes before them.
+                                    Text((if (index == 2) profiles else videoCounts.getOrNull(index) ?: card.count ?: pinned).toString(), style = stageText(17, 700), color = StageColors.Dim)
                                 }
                                 Text(stringResource(card.nameRes), style = stageText(24, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 14.mpx))
                                 Text(liveSummaries[index] ?: stringResource(card.summaryRes), style = stageText(16, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.mpx))
