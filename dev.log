@@ -1,20 +1,27 @@
-run=50126773908 sha=6a4f467d325e926727ca270c31ed60d8103140f2
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt:294:33 Argument already passed for this parameter.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt:664:9 Argument already passed for this parameter.
-
-> Task :app:compileStandardReleaseKotlin FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797532286123.json
+run=50296464788 sha=c8ca6e7440212d06b1602397a57951824bd01666
+> Task :core-src:core:compileReleaseKotlin FAILED
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:537:13 Conflicting declarations:
+local val stored: SportsBoard
+local val stored: SportsBoard
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:541:1 Syntax error: Expecting an element.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:541:4 Syntax error: Unexpected tokens (use ';' to separate expressions on the same line).
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:543:13 Conflicting declarations:
+local val stored: SportsBoard
+local val stored: SportsBoard
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:545:1 Syntax error: Expecting an element.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:545:2 Syntax error: Unexpected tokens (use ';' to separate expressions on the same line).
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797597377743.json
 
 --
 * What went wrong:
-Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
+Execution failed for task ':core-src:core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: ARGUMENT_PASSED_TWICE
+   > Kotlin compiler: REDECLARATION
 --
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':core-src:core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 --
-BUILD FAILED in 1m 19s
-112 actionable tasks: 75 executed, 37 from cache
+BUILD FAILED in 1m 11s
+80 actionable tasks: 61 executed, 19 from cache
 Configuration cache entry stored.
