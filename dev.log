@@ -1,27 +1,19 @@
-run=50296464788 sha=c8ca6e7440212d06b1602397a57951824bd01666
-> Task :core-src:core:compileReleaseKotlin FAILED
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:537:13 Conflicting declarations:
-local val stored: SportsBoard
-local val stored: SportsBoard
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:541:1 Syntax error: Expecting an element.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:541:4 Syntax error: Unexpected tokens (use ';' to separate expressions on the same line).
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:543:13 Conflicting declarations:
-local val stored: SportsBoard
-local val stored: SportsBoard
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:545:1 Syntax error: Expecting an element.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:545:2 Syntax error: Unexpected tokens (use ';' to separate expressions on the same line).
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797597377743.json
+run=50298147505 sha=69ce1d3396ae55756ce1f0729ea3eaa408660417
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/MpvCore.kt:41:18 Return type of 'fun command(cmd: Array<String>): Long' is not a subtype of the return type of the overridden member 'fun command(cmd: Array<String>): Unit' defined in 'tv.own.owntv.player.MpvCore'.
 
+> Task :core-src:player-core:compileReleaseKotlin FAILED
+> Task :core-src:core:lintVitalAnalyzeRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797598004104.json
 --
 * What went wrong:
-Execution failed for task ':core-src:core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
+Execution failed for task ':core-src:player-core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: REDECLARATION
+   > Kotlin compiler: RETURN_TYPE_MISMATCH_ON_OVERRIDE
 --
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':core-src:core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':core-src:player-core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 --
-BUILD FAILED in 1m 11s
-80 actionable tasks: 61 executed, 19 from cache
+BUILD FAILED in 4m 32s
+96 actionable tasks: 77 executed, 19 from cache
 Configuration cache entry stored.
