@@ -112,10 +112,16 @@ object MemoryWatch {
             // glcn: with the box at ease (plenty free) the app may run a little past its mark before anything is let
             // go — on a SHIELD the brake came on at 497 MB with 880 MB free, and browsing then loaded its pictures again.
             val limitMb = if (!boxShort && freeMb >= FREE_EASY_MB) brakeMb * EASY_PCT / 100 else brakeMb
-            if ((mb >= limitMb || boxShort) && now - lastBrakeAt >= BRAKE_GAP_MS) {
+            // glcn: a short box does press on us, but letting our pictures go only helps when they are a real part
+            // of what is being used. Below this share of the mark the app is not what is filling the box, and a box
+            // that stays short braked every BRAKE_GAP_MS for ever — fetching the same pictures again each time.
+            val oursWorthLettingGo = mb >= brakeMb * SHORT_FLOOR_PCT / 100
+            if ((mb >= limitMb || (boxShort && oursWorthLettingGo)) && now - lastBrakeAt >= BRAKE_GAP_MS) {
                 lastBrakeAt = now
                 brake(app, mb, brakeMb, boxShort)
-            } else if (tight && !boxShort && mb < brakeMb * 85 / 100) {
+            } else if (tight && mb < brakeMb * 85 / 100) {
+                // glcn: lifted on our own figure alone. Tied to the box as well, a box that stays short kept the
+                // brake on for good: pictures ahead of time never came back.
                 tight = false
             }
         }
@@ -156,4 +162,6 @@ object MemoryWatch {
     private const val MIN_STEP_MB = 40
     private const val STEP_PCT = 15
     private const val BRAKE_GAP_MS = 3 * 60_000L
+    /** The share of its mark the app must be using before a short box is reason enough to let its pictures go. */
+    private const val SHORT_FLOOR_PCT = 60
 }
