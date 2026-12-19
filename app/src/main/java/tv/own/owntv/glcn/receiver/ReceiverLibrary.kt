@@ -3,6 +3,7 @@ package tv.own.owntv.glcn.receiver
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.size
@@ -15,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.tv.material3.Text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tv.own.owntv.R
@@ -28,10 +30,15 @@ import tv.own.owntv.features.downloads.recordingWhen
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.stageText
 
 /**
- * glcn: what the receiver's disk holds, for the Recordings tab. Read when the tab opens and after each change; an
- * unreachable receiver leaves the list empty rather than showing an error nobody can act on from a list.
+ * glcn: what the receiver's disk holds, for the Recordings tab. Read when the tab opens and after each change.
+ *
+ * An unreachable receiver used to leave the list empty on purpose — the thought being that an error in a list is
+ * nothing anyone can act on. In use that was wrong: an empty group is indistinguishable from a receiver with
+ * nothing recorded, so a wrong address or a changed password looks like an app that simply shows nothing. The
+ * reason is kept in [problem] and the group says it.
  */
 object ReceiverLibrary {
     var movies by mutableStateOf<List<ReceiverMovie>>(emptyList())
@@ -39,6 +46,10 @@ object ReceiverLibrary {
     var timers by mutableStateOf<List<ReceiverTimer>>(emptyList())
         private set
     var disk by mutableStateOf<ReceiverDisk?>(null)
+        private set
+
+    /** Why the last read did not work, in the network's own words; null when the receiver answered. */
+    var problem by mutableStateOf<String?>(null)
         private set
 
     /** 0 newest first, 1 by name, 2 biggest first — Downloads' order, applied to what the receiver holds. */
@@ -60,13 +71,15 @@ object ReceiverLibrary {
         timers.indices.map(::timerId) + movies.indices.map(::movieId)
 
     suspend fun refresh() {
-        if (!ReceiverStore.config.configured) { movies = emptyList(); timers = emptyList(); disk = null; return }
+        if (!ReceiverStore.config.configured) { movies = emptyList(); timers = emptyList(); disk = null; problem = null; return }
         val client = OpenWebifClient(ReceiverStore.config)
         withContext(Dispatchers.IO) {
-            val m = client.movies().getOrNull()
+            val asked = client.movies()
+            val m = asked.getOrNull()
             val t = client.timers().getOrNull()
             val d = client.disk().getOrNull()
             withContext(Dispatchers.Main) {
+                problem = asked.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
                 if (m != null) movies = sorted(m)
                 if (t != null) timers = t.filter { !it.disabled && it.endSec * 1000 > System.currentTimeMillis() }.sortedBy { it.beginSec }
                 disk = d
@@ -101,8 +114,10 @@ fun LazyListScope.receiverItems(
 ) {
     val timers = ReceiverLibrary.timers
     val movies = ReceiverLibrary.movies
-    if (!ReceiverStore.config.configured || (timers.isEmpty() && movies.isEmpty())) return
+    val problem = ReceiverLibrary.problem
+    if (!ReceiverStore.config.configured || (timers.isEmpty() && movies.isEmpty() && problem == null)) return
     item(key = "rx_hdr") { ReceiverHeader() }
+    if (problem != null) item(key = "rx_problem") { ReceiverProblem(problem) }
     itemsIndexed(timers) { i, t ->
         val id = ReceiverLibrary.timerId(i)
         StageDownloadRow(
@@ -129,6 +144,16 @@ fun LazyListScope.receiverItems(
             onClick = { onPlay(m) }, art = { ReceiverArt() },
         ) { StageReady() }
     }
+}
+
+/** glcn: why the receiver's recordings are not here. Saying nothing read as "nothing recorded". */
+@Composable
+private fun ReceiverProblem(why: String) {
+    Text(
+        stringResource(R.string.glcn_rx_fail_why, why),
+        style = stageText(15, 500), color = StageColors.Warn,
+        modifier = Modifier.padding(start = 20.mpx, end = 20.mpx, bottom = 8.mpx),
+    )
 }
 
 @Composable
