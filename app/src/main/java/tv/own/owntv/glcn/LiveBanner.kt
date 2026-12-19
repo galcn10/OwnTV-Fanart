@@ -89,10 +89,11 @@ private fun Label(text: String, color: Color) {
 
 @Composable
 private fun Bar(progress: Float, modifier: Modifier = Modifier) {
-    val accent = stageAccent.accent
     val accentInk = stageAccent.ink
+    // glcn: read here, not in the draw lambda — a DrawScope is not composable, so it cannot ask for the theme.
+    val fill = EmberFocus.progress(stageAccent)
     Box(modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(hudInk.copy(alpha = 0.2f)).drawBehind {
-        drawRoundRect(accent, size = Size(size.width * progress, size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
+        drawRoundRect(fill, size = Size(size.width * progress, size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
     })
 }
 
@@ -216,12 +217,13 @@ private val CINE_ART_W = 220.dp
 @Composable
 fun LiveBannerCine(epg: EpgNowNext?, art: String?, modifier: Modifier = Modifier) {
     val f = epg?.let { facts(it) } ?: return
-    val ink = Color.White
-    val accent = stageAccent.accent
+    // glcn: the player's own ink and veil, so Cine follows the light theme like the rest of the chrome does.
+    val ink = hudInk
     val accentInk = stageAccent.ink
+    val fill = EmberFocus.progress(stageAccent)
     Column(
         modifier.fillMaxWidth()
-            .background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Black.copy(alpha = 0.42f), 1f to Color.Black.copy(alpha = 0.62f)))
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Transparent, 0.45f to hudShade(0.42f), 1f to hudShade(0.62f)))
             .padding(start = 56.dp, end = 56.dp, top = 64.dp, bottom = 10.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
@@ -262,7 +264,7 @@ fun LiveBannerCine(epg: EpgNowNext?, art: String?, modifier: Modifier = Modifier
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(f.start, style = stageText(15, 600), color = ink.copy(alpha = 0.75f), maxLines = 1)
             Box(Modifier.weight(1f).height(3.dp).clip(RoundedCornerShape(2.dp)).background(ink.copy(alpha = 0.25f)).drawBehind {
-                drawRoundRect(accent, size = Size(size.width * f.progress, size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
+                drawRoundRect(fill, size = Size(size.width * f.progress, size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
             })
             Text(f.stop, style = stageText(15, 600), color = ink.copy(alpha = 0.75f), maxLines = 1)
         }

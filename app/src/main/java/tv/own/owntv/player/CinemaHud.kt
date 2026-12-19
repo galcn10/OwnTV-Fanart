@@ -62,6 +62,8 @@ import tv.own.owntv.ui.components.displayLabel
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageTitleArt
 import tv.own.owntv.ui.stage.StageTool
+import tv.own.owntv.ui.theme.hudInk
+import tv.own.owntv.ui.theme.hudShade
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
@@ -189,11 +191,11 @@ internal fun CinemaBadgeView(b: CinemaBadge, height: Int = 30) {
         )
     } else {
         Box(
-            Modifier.height(height.mpx).border(1.5.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(5.mpx))
+            Modifier.height(height.mpx).border(1.5.dp, hudInk.copy(alpha = 0.7f), RoundedCornerShape(5.mpx))
                 .padding(horizontal = 9.mpx),
             contentAlignment = Alignment.Center,
         ) {
-            Text(b.label.uppercase(), style = stageText(15, 800, letterSpacing = 1.2.sp), color = Color.White, maxLines = 1)
+            Text(b.label.uppercase(), style = stageText(15, 800, letterSpacing = 1.2.sp), color = hudInk, maxLines = 1)
         }
     }
 }
@@ -210,7 +212,7 @@ private fun CinemaTitle(info: CinemaInfo, widthPx: Int, heightPx: Int, textSize:
             onFailed = { failed = true }, onDarkScreen = true,
         )
     } else {
-        Text(info.show ?: info.title, style = stageText(textSize, 800), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(info.show ?: info.title, style = stageText(textSize, 800), color = hudInk, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -262,13 +264,13 @@ internal fun CinemaBanner(
     Box(modifier.fillMaxSize()) {
         Box(
             Modifier.align(Alignment.BottomStart).fillMaxWidth().fillMaxHeight(0.62f).background(
-                Brush.verticalGradient(0f to Color.Transparent, 0.38f to Color.Black.copy(alpha = 0.5f), 1f to Color.Black.copy(alpha = 0.9f)),
+                Brush.verticalGradient(0f to Color.Transparent, 0.38f to hudShade(0.5f), 1f to hudShade(0.9f)),
             ),
         )
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 80.mpx, end = 80.mpx, bottom = 44.mpx)) {
             Box(Modifier.staggerIn(0)) { CinemaTitle(info, widthPx = 620, heightPx = 140, textSize = 56) }
             episodeLine(info)?.let {
-                Text(it, style = stageText(24, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.staggerIn(40).padding(top = 10.mpx))
+                Text(it, style = stageText(24, 700), color = hudInk, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.staggerIn(40).padding(top = 10.mpx))
             }
             Row(
                 Modifier.staggerIn(80).padding(top = 14.mpx),
@@ -276,14 +278,14 @@ internal fun CinemaBanner(
                 horizontalArrangement = Arrangement.spacedBy(10.mpx),
             ) {
                 cinemaBadges(tech, info).forEach { CinemaBadgeView(it) }
-                Text(metaLine(info, duration, position()), style = stageText(21, 600), color = Color.White.copy(alpha = 0.78f), maxLines = 1, modifier = Modifier.padding(start = 6.mpx))
+                Text(metaLine(info, duration, position()), style = stageText(21, 600), color = hudInk.copy(alpha = 0.78f), maxLines = 1, modifier = Modifier.padding(start = 6.mpx))
             }
             if (duration > 0) {
                 val seekStep by player.seekStepMs.collectAsStateWithLifecycle()
                 val buffered by player.bufferedMs.collectAsStateWithLifecycle()
                 val pos = position()
                 Row(Modifier.staggerIn(120).padding(top = 22.mpx).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(formatTime(pos), style = stageText(20, 700), color = Color.White.copy(alpha = 0.85f))
+                    Text(formatTime(pos), style = stageText(20, 700), color = hudInk.copy(alpha = 0.85f))
                     Spacer(Modifier.width(16.mpx))
                     Box(Modifier.weight(1f)) {
                         // glcn: the Emby/Jellyfin seek previews, fetched once the controls are up.
@@ -296,7 +298,7 @@ internal fun CinemaBanner(
                         )
                     }
                     Spacer(Modifier.width(16.mpx))
-                    Text(stringResource(R.string.player_time_remaining, formatTime((duration - pos).coerceAtLeast(0))), style = stageText(20, 700), color = Color.White.copy(alpha = 0.85f))
+                    Text(stringResource(R.string.player_time_remaining, formatTime((duration - pos).coerceAtLeast(0))), style = stageText(20, 700), color = hudInk.copy(alpha = 0.85f))
                 }
             }
             Row(
@@ -331,8 +333,8 @@ internal fun CinemaBackdrop(url: String?, shown: Boolean, modifier: Modifier = M
     if (a <= 0f || url == null) return
     Box(modifier.graphicsLayer { alpha = a }) {
         coil3.compose.AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
-        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.35f), 0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.7f))))
+        Box(Modifier.fillMaxSize().background(hudShade(0.45f)))
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to hudShade(0.35f), 0.55f to Color.Transparent, 1f to hudShade(0.7f))))
     }
 }
 
@@ -404,12 +406,12 @@ internal fun CinemaPanel(
                         modifier = Modifier.height(44.mpx)
                             .then(if (selected) Modifier.focusRequester(focus) else Modifier)
                             .onFocusChanged { if (it.isFocused && !selected) onTab(t) },
-                        idle = if (selected) Modifier.background(Color.White.copy(alpha = 0.16f), RoundedCornerShape(22.mpx)) else Modifier,
+                        idle = if (selected) Modifier.background(hudInk.copy(alpha = 0.16f), RoundedCornerShape(22.mpx)) else Modifier,
                     ) { focused ->
                         Text(
                             stringResource(tabLabel(t)),
                             style = stageText(18, 700),
-                            color = if (focused) stageAccent.onAccent else if (selected) Color.White else Color.White.copy(alpha = 0.6f),
+                            color = if (focused) stageAccent.onAccent else if (selected) hudInk else hudInk.copy(alpha = 0.6f),
                             modifier = Modifier.padding(horizontal = if (many) 12.mpx else 16.mpx),
                             maxLines = 1,
                         )
@@ -445,7 +447,7 @@ private fun tabLabel(t: CinemaTab): Int = when (t) {
 @Composable
 private fun PanelRow(text: String, onClick: () -> Unit, selected: Boolean = false, detail: String? = null, trailing: String? = null) {
     StageSurface(onClick = onClick, radius = if (tv.own.owntv.glcn.WindowLook.isNew) 16.mpx else 14.mpx, modifier = Modifier.fillMaxWidth().heightIn(min = 56.mpx)) { focused ->
-        val ink = if (focused) stageAccent.onAccent else Color.White
+        val ink = if (focused) stageAccent.onAccent else hudInk
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.mpx, vertical = 10.mpx), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(text, style = stageText(20, if (selected) 800 else 600), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -461,17 +463,17 @@ private fun PanelRow(text: String, onClick: () -> Unit, selected: Boolean = fals
 private fun InfoTab(info: CinemaInfo, tech: CinemaTech, actions: CinemaActions) {
     Column(verticalArrangement = Arrangement.spacedBy(12.mpx)) {
         CinemaTitle(info, widthPx = 420, heightPx = 96, textSize = 34)
-        episodeLine(info)?.let { Text(it, style = stageText(19, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        episodeLine(info)?.let { Text(it, style = stageText(19, 700), color = hudInk, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         info.rating?.takeIf { it > 0 }?.let { r ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
                 Text(STAR + tv.own.owntv.core.metadata.ProgrammeArtResolver.format(r), style = stageText(30, 800), color = StageColors.RatingStar)
-                Text(stringResource(R.string.glcn_cine_rating), style = stageText(17, 600), color = Color.White.copy(alpha = 0.6f))
+                Text(stringResource(R.string.glcn_cine_rating), style = stageText(17, 600), color = hudInk.copy(alpha = 0.6f))
             }
         }
         val facts = (listOfNotNull(info.year?.toString()) + info.genres.take(3)).joinToString("  ·  ")
-        if (facts.isNotBlank()) Text(facts, style = stageText(18, 600), color = Color.White.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (facts.isNotBlank()) Text(facts, style = stageText(18, 600), color = hudInk.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         info.overview?.takeIf { it.isNotBlank() }?.let {
-            Text(it, style = stageText(18, 400), color = Color.White.copy(alpha = 0.85f), maxLines = 6, overflow = TextOverflow.Ellipsis)
+            Text(it, style = stageText(18, 400), color = hudInk.copy(alpha = 0.85f), maxLines = 6, overflow = TextOverflow.Ellipsis)
         }
         val people = info.people.ifEmpty { info.cast.map { tv.own.owntv.core.metadata.CastMember(it) } }
         if (people.isNotEmpty()) {
@@ -499,8 +501,8 @@ private fun InfoTab(info: CinemaInfo, tech: CinemaTech, actions: CinemaActions) 
 private fun TechLine(label: String, value: String?) {
     if (value.isNullOrBlank()) return
     Row {
-        Text(label, style = stageText(17, 700), color = Color.White.copy(alpha = 0.55f), modifier = Modifier.width(150.mpx), maxLines = 1)
-        Text(value, style = stageText(17, 600), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(label, style = stageText(17, 700), color = hudInk.copy(alpha = 0.55f), modifier = Modifier.width(150.mpx), maxLines = 1)
+        Text(value, style = stageText(17, 600), color = hudInk, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -664,21 +666,21 @@ private fun ChaptersTab(
                     )
                     // No frame of its own: the number, large, over the film's picture.
                     if (pic == null) Text(
-                        "${i + 1}", style = stageText(64, 800), color = Color.White.copy(alpha = 0.85f),
+                        "${i + 1}", style = stageText(64, 800), color = hudInk.copy(alpha = 0.85f),
                         modifier = Modifier.align(Alignment.Center),
                     )
-                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f))))
+                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to hudShade(0.85f))))
                     Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 12.mpx, vertical = 10.mpx)) {
-                        Text(title, style = stageText(17, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(title, style = stageText(17, 700), color = hudInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             if (playing) formatTime(c.startMs) + "  ·  " + stringResource(R.string.glcn_cine_now_playing) else formatTime(c.startMs),
-                            style = stageText(14, 500), color = if (playing) stageAccent.accent else Color.White.copy(alpha = 0.7f), maxLines = 1,
+                            style = stageText(14, 500), color = if (playing) stageAccent.accent else hudInk.copy(alpha = 0.7f), maxLines = 1,
                         )
                     }
                     if (playing) {
                         val end = chapters.getOrNull(i + 1)?.startMs
                         val frac = if (end != null && end > c.startMs) ((pos - c.startMs).toFloat() / (end - c.startMs)).coerceIn(0f, 1f) else 0f
-                        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.mpx).background(Color.White.copy(alpha = 0.18f))) {
+                        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.mpx).background(hudInk.copy(alpha = 0.18f))) {
                             Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(tv.own.owntv.glcn.EmberFocus.progress(stageAccent)))
                         }
                     }
@@ -769,7 +771,7 @@ internal fun CinemaPauseScreen(info: CinemaInfo, position: () -> Long, duration:
     Box(modifier.fillMaxSize().graphicsLayer { alpha = a.value }) {
         Box(
             Modifier.fillMaxSize().background(
-                Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.88f), 0.5f to Color.Black.copy(alpha = 0.55f), 1f to Color.Black.copy(alpha = 0.15f)),
+                Brush.horizontalGradient(0f to hudShade(0.88f), 0.5f to hudShade(0.55f), 1f to hudShade(0.15f)),
             ),
         )
         Column(
@@ -778,20 +780,20 @@ internal fun CinemaPauseScreen(info: CinemaInfo, position: () -> Long, duration:
         ) {
             Text(
                 stringResource(R.string.glcn_cine_paused).uppercase(),
-                style = stageText(20, 800).copy(letterSpacing = 3.sp), color = Color.White.copy(alpha = 0.7f),
+                style = stageText(20, 800).copy(letterSpacing = 3.sp), color = hudInk.copy(alpha = 0.7f),
             )
             Spacer(Modifier.height(18.mpx))
             CinemaTitle(info, widthPx = 680, heightPx = 150, textSize = 60)
             episodeLine(info)?.let {
-                Text(it, style = stageText(26, 700), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 14.mpx))
+                Text(it, style = stageText(26, 700), color = hudInk, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 14.mpx))
             }
             Text(
-                metaLine(info, duration, position()), style = stageText(22, 600), color = Color.White.copy(alpha = 0.78f),
+                metaLine(info, duration, position()), style = stageText(22, 600), color = hudInk.copy(alpha = 0.78f),
                 maxLines = 1, modifier = Modifier.padding(top = 12.mpx),
             )
             info.overview?.takeIf { it.isNotBlank() }?.let {
                 Text(
-                    it, style = stageText(22, 400), color = Color.White.copy(alpha = 0.86f), maxLines = 6, overflow = TextOverflow.Ellipsis,
+                    it, style = stageText(22, 400), color = hudInk.copy(alpha = 0.86f), maxLines = 6, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 20.mpx),
                 )
             }
@@ -835,12 +837,12 @@ internal fun CinemaNextCard(
         if (!art.isNullOrBlank()) {
             Box(Modifier.fillMaxWidth().height(315.mpx)) {
                 coil3.compose.AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.7f))))
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to hudShade(0.7f))))
             }
         }
         // The countdown, filling along the picture's foot (or the card's top when there is no picture).
         val left = seconds().coerceAtLeast(0)
-        Box(Modifier.fillMaxWidth().height(5.mpx).background(Color.White.copy(alpha = 0.16f))) {
+        Box(Modifier.fillMaxWidth().height(5.mpx).background(hudInk.copy(alpha = 0.16f))) {
             Box(Modifier.fillMaxHeight().fillMaxWidth((1f - left.toFloat() / start).coerceIn(0f, 1f)).background(tv.own.owntv.glcn.EmberFocus.progress(tv.own.owntv.ui.theme.stageAccent)))
         }
         Column(Modifier.padding(horizontal = 24.mpx, vertical = 20.mpx)) {
@@ -848,9 +850,9 @@ internal fun CinemaNextCard(
                 stringResource(R.string.player_next_episode, left), style = stageText(18, 800),
                 color = tv.own.owntv.ui.theme.stageAccent.accent, maxLines = 1,
             )
-            code?.let { Text(it, style = stageText(17, 700), color = Color.White.copy(alpha = 0.62f), maxLines = 1, modifier = Modifier.padding(top = 8.mpx)) }
+            code?.let { Text(it, style = stageText(17, 700), color = hudInk.copy(alpha = 0.62f), maxLines = 1, modifier = Modifier.padding(top = 8.mpx)) }
             if (title.isNotBlank()) {
-                Text(title, style = stageText(24, 700), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.mpx))
+                Text(title, style = stageText(24, 700), color = hudInk, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.mpx))
             }
             Row(Modifier.padding(top = 18.mpx).focusGroup(), horizontalArrangement = Arrangement.spacedBy(12.mpx)) {
                 tv.own.owntv.ui.stage.StageButton(
@@ -880,7 +882,7 @@ private fun SeekThumb(src: tv.own.owntv.core.emby.EmbyTrickplay.Source, position
     Image(
         img, contentDescription = null, contentScale = ContentScale.Crop,
         modifier = Modifier.height(SEEK_PREVIEW_HEIGHT).aspectRatio(img.width.toFloat() / img.height.coerceAtLeast(1))
-            .clip(shape).border(2.dp, Color.White.copy(alpha = 0.85f), shape),
+            .clip(shape).border(2.dp, hudInk.copy(alpha = 0.85f), shape),
     )
 }
 
