@@ -83,7 +83,12 @@ object EmberFocus {
     /** The same for chrome that only has the accent colour in hand (the player's bars). */
     fun progress(accent: Color): androidx.compose.ui.graphics.Brush {
         val s = second ?: return androidx.compose.ui.graphics.SolidColor(accent)
-        return androidx.compose.ui.graphics.Brush.horizontalGradient(sweepOf(accent, s))
+        // glcn: a colour the person picked is drawn as it is, the same as the StageAccent version above. This one
+        // always went through sweepOf, which turns the second colour with partner() to sit near the accent — on a
+        // chosen pair that made the player's bars read as one flat colour while every other bar had its gradient.
+        return androidx.compose.ui.graphics.Brush.horizontalGradient(
+            if (ownSecond) stops(accent, s) else sweepOf(accent, s),
+        )
     }
 
     private fun parse(hex: String): Color? = runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrNull()
