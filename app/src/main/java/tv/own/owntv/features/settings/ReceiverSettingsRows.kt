@@ -72,6 +72,11 @@ private fun ReceiverForm(onDismiss: () -> Unit) {
     var password by remember { mutableStateOf(start.password) }
     var connectedTo by remember { mutableStateOf<String?>(null) }
     var failed by remember { mutableStateOf(false) }
+    // glcn: the test used to look dead. Nothing said it was running, and a receiver that never answers takes the
+    // connect and read timeouts (6 s + 12 s) to say so, which reads as a button that does nothing.
+    var testing by remember { mutableStateOf(false) }
+    /** What went wrong, in the library's own words: "Connection refused", "http 401", "timeout" — it names the fault. */
+    var why by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); runCatching { first.requestFocus() } }
@@ -86,14 +91,18 @@ private fun ReceiverForm(onDismiss: () -> Unit) {
         buttons = {
             StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19)
             StageButton(
-                stringResource(R.string.glcn_rx_test),
+                stringResource(if (testing) R.string.setup_testing else R.string.glcn_rx_test),
                 onClick = {
-                    val cfg = current()
-                    connectedTo = null; failed = false
-                    scope.launch {
-                        val r = withContext(Dispatchers.IO) { OpenWebifClient(cfg).ping() }
-                        failed = r.isFailure
-                        connectedTo = r.getOrNull()
+                    if (!testing) {
+                        val cfg = current()
+                        connectedTo = null; failed = false; why = null; testing = true
+                        scope.launch {
+                            val r = withContext(Dispatchers.IO) { OpenWebifClient(cfg).ping() }
+                            testing = false
+                            failed = r.isFailure
+                            connectedTo = r.getOrNull()
+                            why = r.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
+                        }
                     }
                 },
                 height = 56.mpx, textSize = 19,
@@ -120,6 +129,8 @@ private fun ReceiverForm(onDismiss: () -> Unit) {
                 onValueChange = { password = it }, password = true, modifier = Modifier.fillMaxWidth(),
             )
             val note = when {
+                testing -> stringResource(R.string.setup_testing)
+                failed && why != null -> stringResource(R.string.glcn_rx_fail_why, why.orEmpty())
                 failed -> stringResource(R.string.glcn_rx_fail)
                 connectedTo != null -> stringResource(R.string.glcn_rx_ok, connectedTo.orEmpty())
                 else -> null
