@@ -276,7 +276,11 @@ fun Modifier.stageGlass(radius: Dp, overContent: Boolean = false, share: Float =
     // glcn (new windows): on the light page (Alba) a sheet or menu over content is white and all but solid — the cards
     // behind showed through as grey smudges.
     val lightSheet = palette.isLight && overContent && tv.own.owntv.glcn.WindowLook.isNew
-    val fill0 = if (on) palette.glassTint.copy(alpha = if (lightSheet) 0.96f else if (overContent) 0.80f + 0.20f * config.alpha.coerceIn(0f, 1f) else flat) else palette.glassOff
+    // glcn: 0.96 is for a sheet over the page's own cards, where whatever shows through reads as a grey smudge.
+    // Over the picture (share < 1) that reasoning is backwards — the fanart behind is the thing worth seeing —
+    // so the light sheet starts lower there and [share] thins it the rest of the way.
+    val lightFill = if (share < 1f) 0.88f else 0.96f
+    val fill0 = if (on) palette.glassTint.copy(alpha = if (lightSheet) lightFill else if (overContent) 0.80f + 0.20f * config.alpha.coerceIn(0f, 1f) else flat) else palette.glassOff
     // glcn: [share] < 1 — a panel over the picture (the player's sheets) lets the video show through: a share of the
     // fill, no frosted slice behind it, a lighter shadow.
     // glcn: glass off means solid everywhere — the player's panels too, whatever "Panels over the video" says.

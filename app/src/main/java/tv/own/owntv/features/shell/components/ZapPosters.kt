@@ -324,7 +324,7 @@ private fun ZapPosterInfo(
         val span = (cur.stopMs - cur.startMs).coerceAtLeast(1L)
         val f = ((nowMs - cur.startMs).toFloat() / span).coerceIn(0f, 1f)
         Box(Modifier.fillMaxWidth().height(4.mpx).clip(RoundedCornerShape(2.mpx)).background(StageColors.Ink.copy(alpha = 0.12f))) {
-            Box(Modifier.fillMaxWidth(f).height(4.mpx).background(accent))
+            Box(Modifier.fillMaxWidth(f).height(4.mpx).background(tv.own.owntv.glcn.EmberFocus.progress(accent)))
         }
         // genre · year · age / rating: one quiet line
         val facts = (

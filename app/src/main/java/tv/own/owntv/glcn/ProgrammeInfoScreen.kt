@@ -499,7 +499,7 @@ fun ProgrammeInfoScreen(
                 val span = (cur.stopMs - cur.startMs).coerceAtLeast(1L)
                 val f = ((nowMs - cur.startMs).toFloat() / span).coerceIn(0f, 1f)
                 Box(Modifier.then(slideInLeft).padding(top = 14.mpx).width(560.mpx).height(5.mpx).clip(RoundedCornerShape(3.mpx)).background(Ink.copy(alpha = 0.2f))) {
-                    Box(Modifier.fillMaxWidth(f).height(5.mpx).background(accent))
+                    Box(Modifier.fillMaxWidth(f).height(5.mpx).background(tv.own.owntv.glcn.EmberFocus.progress(accent)))
                 }
                 // glcn: a match the sports board knows: both crests, the score and the minute.
                 tv.own.owntv.features.sports.rememberProgrammeMatch(cur.title, cur.startMs, cur.stopMs)?.let { m ->

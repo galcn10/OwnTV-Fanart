@@ -503,7 +503,7 @@ internal fun ZapPreviewPanel(
         val span = (p.stopMs - p.startMs).coerceAtLeast(1L)
         val f = ((System.currentTimeMillis() - p.startMs).toFloat() / span).coerceIn(0f, 1f)
         Box(Modifier.fillMaxWidth().height(4.mpx).clip(RoundedCornerShape(2.mpx)).background(StageColors.Ink.copy(alpha = 0.12f))) {
-            Box(Modifier.fillMaxWidth(f).height(4.mpx).background(stageAccent.accent))
+            Box(Modifier.fillMaxWidth(f).height(4.mpx).background(tv.own.owntv.glcn.EmberFocus.progress(stageAccent)))
         }
         p.description?.takeIf { it.isNotBlank() }?.let {
             DriftingSynopsis(it, style = stageText(16, 400), color = StageColors.Body, lines = if (framed) 4 else bareLines)
@@ -633,7 +633,7 @@ internal fun ZapSchedulePanel(
                         val span = (p.stopMs - p.startMs).coerceAtLeast(1L)
                         val f = ((now - p.startMs).toFloat() / span).coerceIn(0f, 1f)
                         Box(Modifier.padding(top = 6.mpx).fillMaxWidth().height(4.mpx).clip(RoundedCornerShape(2.mpx)).background(StageColors.Ink.copy(alpha = 0.12f))) {
-                            Box(Modifier.fillMaxWidth(f).height(4.mpx).background(accent))
+                            Box(Modifier.fillMaxWidth(f).height(4.mpx).background(tv.own.owntv.glcn.EmberFocus.progress(accent)))
                         }
                         p.description?.takeIf { it.isNotBlank() }?.let {
                             Text(it, style = stageText(15, 400), color = StageColors.Dim, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.mpx))

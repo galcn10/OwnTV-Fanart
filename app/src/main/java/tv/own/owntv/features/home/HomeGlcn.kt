@@ -801,7 +801,7 @@ private fun FocusInfoBlock(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.mpx), modifier = Modifier.padding(top = 12.mpx).step(2)) {
                 Text(fmt.format(java.util.Date(p.startMs)), style = stageText(16, 600), color = StageColors.Text.copy(alpha = 0.7f))
                 Box(Modifier.width(260.mpx).height(5.mpx).clip(RoundedCornerShape(3.mpx)).background(StageColors.Text.copy(alpha = 0.2f))) {
-                    Box(Modifier.fillMaxWidth(f).height(5.mpx).background(stageAccent.accent))
+                    Box(Modifier.fillMaxWidth(f).height(5.mpx).background(tv.own.owntv.glcn.EmberFocus.progress(stageAccent)))
                 }
                 Text(fmt.format(java.util.Date(p.stopMs)), style = stageText(16, 600), color = StageColors.Text.copy(alpha = 0.7f))
             }

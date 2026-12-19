@@ -207,6 +207,10 @@ internal fun LiveStageRow(
                     title, style = stageText(16, 400), color = if (focused) inkLine else StageColors.Muted,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
+                if (now != null) {
+                    Spacer(Modifier.height(4.mpx))
+                    TimeLeftBar(progressOf(now, nowMs), focused, ink)
+                }
             }
             // glcn: the focused row also says what comes next, so two channels can be compared without looking right.
             if (focused && next != null) {
@@ -229,8 +233,8 @@ internal fun LiveStageRow(
             if (channel.catchup) OwnTVIcon(OwnTVIcon.REWIND, StageColors.Dim, Modifier.size(22.mpx))
             if (isFavorite) OwnTVIcon(OwnTVIcon.FAVORITE, stageAccent.ink, Modifier.size(22.mpx), filled = true)
             mark?.let { StagePlaylistMark(it) }
-            // glcn: how much is left as a small ring with the minutes in it, instead of a cut-off "quedan …" and a thin line.
-            if (now != null) TimeLeftRing(progressOf(now, nowMs), minutesLeft(now, nowMs), focused, ink)
+            // glcn: what is left, as plain text; the progress itself is the hairline under the title.
+            if (now != null) TimeLeftText(minutesLeft(now, nowMs), focused, ink)
         }
     }
 }
@@ -255,23 +259,32 @@ private fun FitLines(modifier: Modifier, content: @Composable () -> Unit) {
     }
 }
 
-/** glcn: a 44 ring filling as the programme runs, the minutes left in it ("56'", "2h"). */
+/** glcn: the width a row's progress hairline always takes, so the rows can be read against each other. */
+private const val TIME_BAR_W = 240
+
+/**
+ * glcn: how far the programme has run, as a hairline under its title. It replaced a ring on every row: the eye
+ * compares lengths on a shared baseline and not angles, and a column of rings each filled with the accent left
+ * the focused row with nothing of its own. Away from the focus the fill is grey, so only the focused row has colour.
+ */
 @Composable
-private fun TimeLeftRing(progress: Float, minutes: Long, focused: Boolean, ink: Color = StageColors.FxText) {
-    val track = if (focused) ink.copy(alpha = 0.25f) else StageColors.Dim.copy(alpha = 0.3f)
-    val fill = if (focused) ink else stageAccent.accent
-    Box(Modifier.size(40.mpx), contentAlignment = Alignment.Center) {
-        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-            val w = 3.5f * density
-            val inset = w / 2
-            val size = androidx.compose.ui.geometry.Size(this.size.width - w, this.size.height - w)
-            val tl = androidx.compose.ui.geometry.Offset(inset, inset)
-            drawArc(track, 0f, 360f, false, tl, size, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
-            drawArc(fill, -90f, 360f * progress, false, tl, size, style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-        }
-        val label = if (minutes >= 60) "${minutes / 60}h" else "$minutes'"
-        Text(label, style = stageText(12, 700).copy(fontFeatureSettings = Tabular), color = if (focused) ink else StageColors.Muted, maxLines = 1)
+private fun TimeLeftBar(progress: Float, focused: Boolean, ink: Color) {
+    val track = if (focused) ink.copy(alpha = 0.22f) else StageColors.Dim.copy(alpha = 0.28f)
+    val fill = if (focused) tv.own.owntv.glcn.EmberFocus.progress(stageAccent)
+    else androidx.compose.ui.graphics.SolidColor(StageColors.Dim.copy(alpha = 0.8f))
+    Box(Modifier.width(TIME_BAR_W.mpx).height(3.mpx).clip(RoundedCornerShape(2.mpx)).background(track)) {
+        Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(fill))
     }
+}
+
+/** glcn: what is left of the programme ("56'", "2h"), in the same place on every row so it reads as a column. */
+@Composable
+private fun TimeLeftText(minutes: Long, focused: Boolean, ink: Color) {
+    val label = if (minutes >= 60) "${minutes / 60}h" else "$minutes'"
+    Text(
+        label, style = stageText(15, 600).copy(fontFeatureSettings = Tabular),
+        color = if (focused) ink else StageColors.Muted, maxLines = 1,
+    )
 }
 
 /**
