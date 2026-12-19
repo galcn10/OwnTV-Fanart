@@ -104,12 +104,16 @@ object IntroSkip {
         val meta by engine.currentMeta.collectAsStateWithLifecycle()
         val series = meta.subtitle?.takeIf { meta.episodeNumber != null && it.isNotBlank() }
         val position by engine.position.collectAsStateWithLifecycle()
-        // glcn: a file whose chapters name its intro ("Intro", "Opening") says exactly where it ends — films too.
         val duration by engine.duration.collectAsStateWithLifecycle()
         var creditsChapter by remember(meta) { mutableLongStateOf(-1L) }
+        // glcn: the chapter route is for episodes only now. A film's first chapter is very often called "Opening"
+        // or "Intro" and holds the studio logo and the title sequence — part of the film, not something anyone
+        // sits down meaning to skip. Offering it put "Skip intro" over the opening of every film whose rip was
+        // chaptered that way. The end credits below still work on a film, where skipping them is the point.
+        val episode = meta.episodeNumber != null
         val introChapterEnd by androidx.compose.runtime.produceState(-1L, meta, duration > 0) {
             val chapters = if (duration > 0) runCatching { engine.chapters() }.getOrDefault(emptyList()) else emptyList()
-            value = if (duration > 0) introEnd(chapters) else -1L
+            value = if (duration > 0 && episode) introEnd(chapters) else -1L
             chapterEnd = if (introOn) value else -1L
             creditsChapter = if (duration > 0) creditsStart(chapters, duration) else -1L
         }
