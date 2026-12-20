@@ -1701,8 +1701,18 @@ private fun EpisodeView(
     // only asked for when the person opens it: a series page should not cost a request to the server on the chance
     // that somebody wants to change this.
     var choosingVersion by remember { mutableStateOf(false) }
-    // Refilled every time the list is opened, so what it holds between times does not matter.
-    var serverVersions by remember { mutableStateOf(emptyList<tv.own.owntv.core.emby.EmbyPlayback.Version>()) }
+    // glcn: the server's files for this series, read from one of its episodes once the page is up. Only an Emby
+    // series is asked about, and only once: anywhere else there is nothing to choose and nothing to ask.
+    val versionProbe = episodes.firstOrNull { tv.own.owntv.core.emby.EmbyPlayback.isEmbyItem(it.streamUrl) }
+    val serverVersions by androidx.compose.runtime.produceState(
+        emptyList<tv.own.owntv.core.emby.EmbyPlayback.Version>(),
+        versionProbe?.streamUrl,
+    ) {
+        val url = versionProbe?.streamUrl ?: return@produceState
+        value = runCatching {
+            withContext(Dispatchers.IO) { tv.own.owntv.core.emby.EmbyPlayback.versionsOf(url) }
+        }.getOrDefault(emptyList())
+    }
     var seriesFlowOpen by remember { mutableStateOf(false) }
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
     var showSeriesDetails by remember { mutableStateOf(false) }
@@ -2150,6 +2160,8 @@ private fun EpisodeView(
                 favourite = favoriteIds.contains(series.id),
                 onToggleFavourite = { vm.toggleFavorite(series) },
                 onTrailer = coverTrailer?.let { k -> { trailerVideoKey = tv.own.owntv.core.metadata.TrailerKeys.split(k).firstOrNull() ?: k } },
+                versionCount = serverVersions.size,
+                onVersions = { choosingVersion = true },
                 onMore = { seriesMenuOpen = true },
                 onEpisodes = { cover = false },
             )
@@ -2286,18 +2298,6 @@ private fun EpisodeView(
             add(MenuAction("play_trailer", stringResource(R.string.content_play_trailer), OwnTVIcon.PLAY_CIRCLE, group = VodGroupWatch) {
                 trailerKey?.let { openWindow(); trailerVideoKey = it }
             })
-            // glcn: only for a series actually held on an Emby server -- anywhere else there is nothing to choose.
-            episodes.firstOrNull { tv.own.owntv.core.emby.EmbyPlayback.isEmbyItem(it.streamUrl) }?.let { probe ->
-                add(MenuAction("emby_version", stringResource(R.string.glcn_series_version), OwnTVIcon.LAYERS, group = VodGroupWatch) {
-                    close()
-                    scope.launch {
-                        serverVersions = withContext(Dispatchers.IO) {
-                            tv.own.owntv.core.emby.EmbyPlayback.versionsOf(probe.streamUrl)
-                        }
-                        choosingVersion = true
-                    }
-                })
-            }
             add(MenuAction("favourite", stringResource(if (favoriteIds.contains(series.id)) R.string.content_remove_favourite else R.string.content_add_favourite), OwnTVIcon.FAVORITE, group = VodGroupLibrary) {
                 vm.toggleFavorite(series); close()
             })

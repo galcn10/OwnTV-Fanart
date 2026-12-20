@@ -65,6 +65,10 @@ internal fun SeriesTitleCover(
     onTrailer: (() -> Unit)?,
     onMore: () -> Unit,
     onEpisodes: () -> Unit,
+    /** glcn: how many files the server holds of this series' episodes, and the chooser for them. Fewer than two
+     *  and the button stays away: a series held once has nothing to choose. */
+    versionCount: Int = 0,
+    onVersions: (() -> Unit)? = null,
 ) {
     val playFocus = remember { FocusRequester() }
     val episodesFocus = remember { FocusRequester() }
@@ -136,6 +140,9 @@ internal fun SeriesTitleCover(
                     stringResource(if (tv.own.owntv.features.home.CinemaTrailer.sound) R.string.glcn_trailer_sound_off else R.string.glcn_trailer_sound_on),
                     if (tv.own.owntv.features.home.CinemaTrailer.sound) OwnTVIcon.VOLUME_MUTE else OwnTVIcon.VOLUME_HIGH,
                 ) { tv.own.owntv.features.home.CinemaTrailer.sound = !tv.own.owntv.features.home.CinemaTrailer.sound }
+                if (versionCount > 1 && onVersions != null) roundButton(
+                    stringResource(R.string.glcn_title_versions, versionCount), OwnTVIcon.LAYERS, onClick = onVersions,
+                )
                 roundButton(
                     stringResource(if (favourite) R.string.content_favorited else R.string.content_favorite),
                     OwnTVIcon.FAVORITE, filled = favourite, onClick = onToggleFavourite,
