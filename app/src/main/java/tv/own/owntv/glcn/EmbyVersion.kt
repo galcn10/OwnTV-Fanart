@@ -67,7 +67,48 @@ object EmbyVersion {
         app?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit()?.remove(ONE + key)?.apply()
     }
 
+    /**
+     * glcn: the version chosen for a whole series, as a shape rather than as a file.
+     *
+     * Every episode is its own item on the server with its own media source ids, so the 4K file picked on episode
+     * one cannot name the file to play on episode two. What carries over is what the person actually chose -- how
+     * tall it is and which range it carries -- and each episode then plays whichever of its own files wears that
+     * shape. An episode the server only holds in one size, or in none that matches, falls back to [choose], so a
+     * season with a stray 1080 episode plays it instead of refusing.
+     */
+    fun shapeFor(seriesKey: String?): String? =
+        seriesKey?.let { app?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.getString(SHOW + it, null) }
+
+    fun rememberShapeFor(seriesKey: String?, version: tv.own.owntv.core.emby.EmbyPlayback.Version) {
+        val key = seriesKey ?: return
+        app?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit()?.putString(SHOW + key, shapeOf(version))?.apply()
+    }
+
+    /** Back to whatever [pick] says for this series. */
+    fun forgetShape(seriesKey: String?) {
+        val key = seriesKey ?: return
+        app?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit()?.remove(SHOW + key)?.apply()
+    }
+
+    /** Whichever of [versions] wears [shape], or null to let [choose] decide for this episode. */
+    fun matching(
+        shape: String?,
+        versions: List<tv.own.owntv.core.emby.EmbyPlayback.Version>,
+    ): tv.own.owntv.core.emby.EmbyPlayback.Version? {
+        val want = shape ?: return null
+        if (versions.isEmpty()) return null
+        versions.firstOrNull { shapeOf(it) == want }?.let { return it }
+        // The range can differ from one episode to the next; the height is the part they asked for.
+        val height = want.substringBefore(SHAPE_SEP).toIntOrNull() ?: return null
+        return versions.firstOrNull { it.height == height }
+    }
+
+    fun shapeOf(version: tv.own.owntv.core.emby.EmbyPlayback.Version): String =
+        version.height.toString() + SHAPE_SEP + version.range.lowercase()
+
     private const val FILE = "glcn_emby_version"
     private const val KEY = "pick"
     private const val ONE = "one_"
+    private const val SHOW = "show_"
+    private const val SHAPE_SEP = "|"
 }

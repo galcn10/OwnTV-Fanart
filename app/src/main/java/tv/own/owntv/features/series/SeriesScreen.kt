@@ -104,6 +104,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
@@ -1695,6 +1697,11 @@ private fun EpisodeView(
     var showSorting by remember { mutableStateOf(false) }
     // The ⋯ button's series options and the windows they open.
     var seriesMenuOpen by remember { mutableStateOf(false) }
+    // glcn: which of the server's files this series plays, when it holds its episodes more than once. The list is
+    // only asked for when the person opens it: a series page should not cost a request to the server on the chance
+    // that somebody wants to change this.
+    var choosingVersion by remember { mutableStateOf(false) }
+    var serverVersions by remember(seriesId) { mutableStateOf(emptyList<tv.own.owntv.core.emby.EmbyPlayback.Version>()) }
     var seriesFlowOpen by remember { mutableStateOf(false) }
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
     var showSeriesDetails by remember { mutableStateOf(false) }
@@ -2278,6 +2285,18 @@ private fun EpisodeView(
             add(MenuAction("play_trailer", stringResource(R.string.content_play_trailer), OwnTVIcon.PLAY_CIRCLE, group = VodGroupWatch) {
                 trailerKey?.let { openWindow(); trailerVideoKey = it }
             })
+            // glcn: only for a series actually held on an Emby server -- anywhere else there is nothing to choose.
+            episodes.firstOrNull { tv.own.owntv.core.emby.EmbyPlayback.isEmbyItem(it.streamUrl) }?.let { probe ->
+                add(MenuAction("emby_version", stringResource(R.string.glcn_series_version), OwnTVIcon.LAYERS, group = VodGroupWatch) {
+                    close()
+                    scope.launch {
+                        serverVersions = withContext(Dispatchers.IO) {
+                            tv.own.owntv.core.emby.EmbyPlayback.versionsOf(probe.streamUrl)
+                        }
+                        choosingVersion = true
+                    }
+                })
+            }
             add(MenuAction("favourite", stringResource(if (favoriteIds.contains(series.id)) R.string.content_remove_favourite else R.string.content_add_favourite), OwnTVIcon.FAVORITE, group = VodGroupLibrary) {
                 vm.toggleFavorite(series); close()
             })
@@ -2324,6 +2343,39 @@ private fun EpisodeView(
         )
     }
     // The menu, and any window it opened, returns focus to ⋯ once all of them are closed.
+    if (choosingVersion) {
+        val showKey = tv.own.owntv.core.player.enginePinKey(series.sourceId, "SERIES", series.remoteId)
+        val shape = tv.own.owntv.glcn.EmbyVersion.shapeFor(showKey)
+        tv.own.owntv.ui.stage.StagePopup(
+            onDismiss = { choosingVersion = false },
+            title = stringResource(R.string.glcn_title_versions, serverVersions.size),
+            width = 760.mpx,
+        ) {
+            // glcn: what is chosen here is the picture, not one file -- every episode is its own item on the server,
+            // so each plays whichever of its own files is this size. An episode held in no such size falls back to
+            // the setting, which is what this first row hands it back to.
+            tv.own.owntv.ui.stage.StagePopupOption(
+                title = stringResource(R.string.glcn_series_version_auto),
+                chosen = shape == null,
+                onClick = {
+                    choosingVersion = false
+                    tv.own.owntv.glcn.EmbyVersion.forgetShape(showKey)
+                },
+            )
+            serverVersions.forEach { sv ->
+                tv.own.owntv.ui.stage.StagePopupOption(
+                    title = tv.own.owntv.features.movies.serverVersionTitle(sv),
+                    subtitle = sv.codec?.uppercase(java.util.Locale.getDefault()),
+                    chosen = shape != null && shape == tv.own.owntv.glcn.EmbyVersion.shapeOf(sv),
+                    onClick = {
+                        choosingVersion = false
+                        tv.own.owntv.glcn.EmbyVersion.rememberShapeFor(showKey, sv)
+                    },
+                )
+            }
+        }
+    }
+
     LaunchedEffect(seriesMenuOpen, trailerVideoKey, showSeriesDetails, setTmdbName) {
         if (seriesMenuOpen) { seriesFlowOpen = true; return@LaunchedEffect }
         if (trailerVideoKey != null || showSeriesDetails || setTmdbName || !seriesFlowOpen) return@LaunchedEffect

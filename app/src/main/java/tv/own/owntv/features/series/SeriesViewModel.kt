@@ -12,10 +12,12 @@ import androidx.paging.PagingSource
 import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -1272,6 +1274,24 @@ class SeriesViewModel(
         }
     }
 
+    /**
+     * glcn: the URL of the file to play for one episode, when the server holds that episode more than once.
+     *
+     * The shape chosen on the series' page decides it ([tv.own.owntv.glcn.EmbyVersion.shapeFor]); an episode the
+     * server holds in no matching size falls back to the global setting, so a season with one odd episode plays it
+     * instead of refusing. Anything that goes wrong -- the server unreachable, a reply that makes no sense -- keeps
+     * the URL as it was, which is what played before any of this existed.
+     */
+    private suspend fun embyVersionUrl(showKey: String?, streamUrl: String): String =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val versions = tv.own.owntv.core.emby.EmbyPlayback.versionsOf(streamUrl)
+                val wanted = tv.own.owntv.glcn.EmbyVersion.matching(tv.own.owntv.glcn.EmbyVersion.shapeFor(showKey), versions)
+                    ?: tv.own.owntv.glcn.EmbyVersion.choose(versions)
+                wanted?.let { tv.own.owntv.core.emby.EmbyPlayback.urlForVersion(streamUrl, it.id) }
+            }.getOrNull() ?: streamUrl
+        }
+
     fun playEpisodeExternal(episode: EpisodeEntity) {
         _lastPlayedEpisodeId.value = episode.id
         viewModelScope.launch {
@@ -1383,6 +1403,11 @@ class SeriesViewModel(
                         ),
                         resolveUrl = if (needsResolve && source != null) {
                             { streamUrlResolver.resolve(source, ep.streamUrl, vod = true, episode = ep.episodeNumber) }
+                        } else if (tv.own.owntv.core.emby.EmbyPlayback.isEmbyItem(ep.streamUrl)) {
+                            // glcn: which of the server's files this episode plays, settled right before it loads
+                            // rather than for the whole queue at once -- the lookup is one call per episode and a
+                            // queue is usually abandoned long before its last episode.
+                            { embyVersionUrl(showKey, ep.streamUrl) }
                         } else null,
                         httpHeaders = tv.own.owntv.core.settings.SourceOverrides.headersWithReferer(ep.httpHeaders, source),
                         drmConfig = ep.drmConfig,
