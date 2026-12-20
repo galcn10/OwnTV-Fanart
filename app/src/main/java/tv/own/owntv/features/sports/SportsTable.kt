@@ -71,10 +71,52 @@ internal fun zoneInk(note: String?): Color? {
     val n = note?.lowercase() ?: return null
     return when {
         "descenso" in n || "relegat" in n || "descend" in n -> Color(0xFFEF5350)
-        "play-off" in n || "playoff" in n || "play off" in n || "promoci" in n || "europa" in n || "conference" in n -> Color(0xFFFFB74D)
+        // glcn: the Conference has a colour of its own. It shared the Europa League's orange, so a table that
+        // offered both -- most domestic leagues -- drew the two zones in one colour and the bars said nothing.
+        "conference" in n -> Color(0xFF4DD0E1)
+        "play-off" in n || "playoff" in n || "play off" in n || "promoci" in n || "europa" in n -> Color(0xFFFFB74D)
         "ascenso" in n || "promotion" in n || "champions" in n || "libertadores" in n || "ascend" in n -> Color(0xFF66BB6A)
         else -> Color(0xFF64B5F6)
     }
+}
+
+/** glcn: the places a zone covers, as the ranges they make: 1,2,3,4,5 -> "1–5"; 6,10 -> "6, 10". */
+internal fun rangesOf(ranks: List<Int>): String {
+    if (ranks.isEmpty()) return String()
+    val parts = ArrayList<String>()
+    var from = ranks.first()
+    var prev = from
+    for (r in ranks.drop(1)) {
+        if (r == prev + 1) { prev = r; continue }
+        parts += if (from == prev) from.toString() else "$from–$prev"
+        from = r; prev = r
+    }
+    parts += if (from == prev) from.toString() else "$from–$prev"
+    return parts.joinToString(", ")
+}
+
+/**
+ * glcn: a zone's name in the app's language.
+ *
+ * The note comes from the feed in English whatever the app is set to, so a Spanish table ended on "Relegation".
+ * The competitions keep their own names, which are the same in both; what is translated is what describes the
+ * place -- going down, coming up, a qualifying round. A note we have no word for is left as the feed wrote it.
+ */
+@Composable
+internal fun zoneLabel(note: String): String {
+    val n = note.lowercase()
+    val id = when {
+        "relegation play" in n || "relegation/promotion" in n -> R.string.glcn_zone_relegation_playoff
+        "relegat" in n -> R.string.glcn_zone_relegation
+        "promotion play" in n -> R.string.glcn_zone_promotion_playoff
+        "promotion" in n -> R.string.glcn_zone_promotion
+        else -> null
+    }
+    if (id != null) return stringResource(id)
+    // "Conference League qualifying" -> "Previa de la Conference League": the round is described, the name is not.
+    val qual = listOf(" qualifying", " qualification", " qualifiers").firstOrNull { it in n }
+    if (qual != null) return stringResource(R.string.glcn_zone_qualifying, note.dropLast(qual.length).trim())
+    return note
 }
 
 /**
@@ -84,27 +126,28 @@ internal fun zoneInk(note: String?): Color? {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ZoneLegend(rows: List<StandingsRow>, modifier: Modifier = Modifier) {
+    // glcn: one entry per competition, not per run of places. A league where the same prize is reached from places
+    // that are not next to each other -- LaLiga's Europa League, sixth and tenth -- listed it twice in the same
+    // colour, as if they were two different things, and the second entry read as a mistake on its own ("10 ·
+    // Europa League"). The places are gathered under their note and written as the ranges they make: "6, 10".
     val runs = remember(rows) {
-        val out = ArrayList<Triple<Int, Int, String>>()
+        val places = LinkedHashMap<String, MutableList<Int>>()
         rows.sortedBy { it.rank }.forEach { r ->
             val n = r.note?.trim()?.takeIf { it.isNotEmpty() } ?: return@forEach
-            val last = out.lastOrNull()
-            if (last != null && last.third == n && last.second == r.rank - 1) out[out.lastIndex] = Triple(last.first, r.rank, n)
-            else out += Triple(r.rank, r.rank, n)
+            places.getOrPut(n) { ArrayList() }.add(r.rank)
         }
-        out
+        places.map { (note, ranks) -> note to ranks }
     }
     if (runs.isEmpty()) return
     FlowRow(
         modifier.fillMaxWidth().padding(horizontal = 12.mpx, vertical = 12.mpx),
         horizontalArrangement = Arrangement.spacedBy(22.mpx), verticalArrangement = Arrangement.spacedBy(8.mpx),
     ) {
-        runs.forEach { (from, to, note) ->
+        runs.forEach { (note, ranks) ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(5.mpx, 20.mpx).background(zoneInk(note) ?: Color.Transparent, RoundedCornerShape(3.mpx)))
-                val places = if (from == to) from.toString() else "$from–$to"
                 Text(
-                    places + stringResource(R.string.content_epg_bits_separator) + note,
+                    rangesOf(ranks) + stringResource(R.string.content_epg_bits_separator) + zoneLabel(note),
                     style = stageText(17, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }

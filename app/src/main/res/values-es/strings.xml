@@ -260,6 +260,11 @@
     <string name="glcn_rx_fail_why">No se pudo conectar: %1$s. Revisa la dirección, el usuario y la contraseña.</string>
     <string name="glcn_dl_servers">En el servidor</string>
     <string name="glcn_series_version_auto">Automática (según el ajuste)</string>
+    <string name="glcn_zone_relegation">Descenso</string>
+    <string name="glcn_zone_relegation_playoff">Promoción de descenso</string>
+    <string name="glcn_zone_promotion">Ascenso</string>
+    <string name="glcn_zone_promotion_playoff">Promoción de ascenso</string>
+    <string name="glcn_zone_qualifying">Previa de la %1$s</string>
     <string name="glcn_emby_version_title">Mejor versión en Emby</string>
     <string name="glcn_emby_version_desc">Cuando el servidor tiene el mismo título más de una vez, reproduce el de mayor resolución, en películas y en series. Apagado se queda en 1080 o menos. Una serie puede fijar su propia calidad desde sus Opciones.</string>
     <string name="glcn_rx_target">Grabar en</string>

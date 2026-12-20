@@ -261,6 +261,11 @@
     <string name="glcn_rx_fail_why">Could not connect: %1$s. Check the address, user and password.</string>
     <string name="glcn_dl_servers">On a server</string>
     <string name="glcn_series_version_auto">Automatic (follow the setting)</string>
+    <string name="glcn_zone_relegation">Relegation</string>
+    <string name="glcn_zone_relegation_playoff">Relegation play-off</string>
+    <string name="glcn_zone_promotion">Promotion</string>
+    <string name="glcn_zone_promotion_playoff">Promotion play-off</string>
+    <string name="glcn_zone_qualifying">%1$s qualifying</string>
     <string name="glcn_emby_version_title">Best version on Emby</string>
     <string name="glcn_emby_version_desc">When the server holds the same title more than once, play the biggest picture, in films and in series. Off keeps to 1080 and under. A series can be set to one size of its own from its Options.</string>
     <string name="glcn_rx_target">Record to</string>
