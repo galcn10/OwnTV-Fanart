@@ -1701,7 +1701,8 @@ private fun EpisodeView(
     // only asked for when the person opens it: a series page should not cost a request to the server on the chance
     // that somebody wants to change this.
     var choosingVersion by remember { mutableStateOf(false) }
-    var serverVersions by remember(seriesId) { mutableStateOf(emptyList<tv.own.owntv.core.emby.EmbyPlayback.Version>()) }
+    // Refilled every time the list is opened, so what it holds between times does not matter.
+    var serverVersions by remember { mutableStateOf(emptyList<tv.own.owntv.core.emby.EmbyPlayback.Version>()) }
     var seriesFlowOpen by remember { mutableStateOf(false) }
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
     var showSeriesDetails by remember { mutableStateOf(false) }
