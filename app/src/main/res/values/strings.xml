@@ -259,6 +259,7 @@
     <string name="glcn_rx_ok">Connected to %1$s</string>
     <string name="glcn_rx_fail">Could not connect. Check the address, user and password.</string>
     <string name="glcn_rx_fail_why">Could not connect: %1$s. Check the address, user and password.</string>
+    <string name="glcn_dl_servers">On a server</string>
     <string name="glcn_rx_target">Record to</string>
     <string name="glcn_rx_target_device">This device</string>
     <string name="glcn_rx_target_receiver">Receiver</string>

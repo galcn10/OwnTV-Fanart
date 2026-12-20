@@ -796,6 +796,21 @@ fun PlayerHud(
                     }
                 }
             }
+            // glcn: whoever took the KeyDown finishes the press. A long action — the programme in full, say — ends
+            // the conditions of the block above, and the rest of that same press (its repeats and its KeyUp) used to
+            // arrive at the code below and open a second thing on top of the first. It was fixed for the arrows by
+            // keeping the old branches off while the remote is on; OK has its own path (playerOkPlan) and kept the
+            // leak. This closes it for every one of the five keys, wherever the conditions went.
+            val owned = liveKeyDown[0]
+            if (owned >= 0 && tv.own.owntv.glcn.LiveKey.of(e.key)?.ordinal == owned) {
+                if (e.type == KeyEventType.KeyUp) {
+                    liveKeyJob[0]?.cancel()
+                    liveKeyJob[0] = null
+                    liveKeyDown[0] = -1
+                    liveKeyFired[0] = false
+                }
+                return@onPreviewKeyEvent true
+            }
             // Player buttons: OK with the controls hidden. No plan (the default) leaves OK to the code below.
             if (isPlayerOkKey(e.key) && e.type != KeyEventType.Unknown) {
                 val okPlan = if (controlsVisible || showNextCard || showSkipPill || inert || dialog != HudDialog.NONE || digitsActive || onToastOk != null) null

@@ -43,7 +43,7 @@ import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 
 /** glcn: which kind of thing Downloads shows — the quick menu above the list. */
-enum class DlFilter { ALL, DOWNLOADING, RECORDINGS, RECEIVER, MOVIES, SERIES }
+enum class DlFilter { ALL, DOWNLOADING, RECORDINGS, RECEIVER, SERVERS, MOVIES, SERIES }
 
 /** glcn: how each group is ordered. */
 enum class DlSort { RECENT, NAME, SIZE }
@@ -103,6 +103,7 @@ private fun filterLabel(f: DlFilter): Int = when (f) {
     DlFilter.DOWNLOADING -> R.string.glcn_dl_downloading
     DlFilter.RECORDINGS -> R.string.glcn_dl_recordings
     DlFilter.RECEIVER -> R.string.glcn_rx_section
+    DlFilter.SERVERS -> R.string.glcn_dl_servers
     DlFilter.MOVIES -> R.string.common_nav_movies
     DlFilter.SERIES -> R.string.common_nav_series
 }

@@ -258,6 +258,7 @@
     <string name="glcn_rx_ok">Conectado a %1$s</string>
     <string name="glcn_rx_fail">No se pudo conectar. Revisa la dirección, el usuario y la contraseña.</string>
     <string name="glcn_rx_fail_why">No se pudo conectar: %1$s. Revisa la dirección, el usuario y la contraseña.</string>
+    <string name="glcn_dl_servers">En el servidor</string>
     <string name="glcn_rx_target">Grabar en</string>
     <string name="glcn_rx_target_device">Este dispositivo</string>
     <string name="glcn_rx_target_receiver">Receptor</string>

@@ -179,7 +179,11 @@ fun DownloadsScreen(
     val viewPrefs = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("glcn_downloads_view", android.content.Context.MODE_PRIVATE)
     var grid by rememberSaveable { mutableStateOf(viewPrefs.getBoolean("covers", true)) }
     LaunchedEffect(sort) { ReceiverLibrary.order = sort.ordinal; ReceiverLibrary.resort() }
-    fun shows(f: DlFilter) = filter == DlFilter.ALL || filter == f
+    // glcn: "On a server" is not one more kind but a place, the way the receiver's own group is: it shows the same
+    // kinds, each cut down to what was sent to a server, so it answers yes to all of them and no to the receiver,
+    // whose recordings live on the receiver's own disk and are not downloads of ours at all.
+    fun shows(f: DlFilter) = filter == DlFilter.ALL || filter == f ||
+        (filter == DlFilter.SERVERS && f != DlFilter.RECEIVER)
     // glcn: the rows build up one after another when the screen opens, and again when the tab changes.
     val listGate = rememberStaggerGate(filter)
 
@@ -208,18 +212,25 @@ fun DownloadsScreen(
             DlSort.SIZE -> recordings.sortedByDescending { it.bytes }
         }
     }
+    val serverView = filter == DlFilter.SERVERS
+    val downloadingShown = if (serverView) downloading.filter { tv.own.owntv.core.download.isServerDownload(it.filePath) } else downloading
+    val recordingsShown = if (serverView) recordingsSorted.filter { tv.own.owntv.core.download.isServerDownload(it.filePath) } else recordingsSorted
+    val moviesShown = if (serverView) moviesOnTv.filter { tv.own.owntv.core.download.isServerDownload(it.filePath) } else moviesOnTv
+    val seriesShown = if (serverView) seriesOnTv.filter { tv.own.owntv.core.download.isServerDownload(it.filePath) } else seriesOnTv
     // The ids in the list, top to bottom, for focus: entry, restore after playing, the neighbour after a delete.
     // A download and a recording can share a number, so a download's is moved out of the recordings' range ([dk]).
     val allIds: List<Long> = downloading.map { dk(it.id) } + recordingIdsInOrder(recordings, seriesRules) + tv.own.owntv.glcn.receiver.ReceiverLibrary.rowIds() + moviesOnTv.map { dk(it.id) } + seriesOnTv.map { dk(it.id) }
-    val listIds: List<Long> = (if (shows(DlFilter.DOWNLOADING)) downloading.map { dk(it.id) } else emptyList()) +
-        (if (shows(DlFilter.RECORDINGS)) recordingIdsInOrder(recordings, seriesRules) else emptyList()) +
+    val listIds: List<Long> = (if (shows(DlFilter.DOWNLOADING)) downloadingShown.map { dk(it.id) } else emptyList()) +
+        (if (shows(DlFilter.RECORDINGS)) recordingIdsInOrder(recordingsShown, seriesRules) else emptyList()) +
         (if (shows(DlFilter.RECEIVER)) tv.own.owntv.glcn.receiver.ReceiverLibrary.rowIds() else emptyList()) +
-        (if (shows(DlFilter.MOVIES)) moviesOnTv.map { dk(it.id) } else emptyList()) +
-        (if (shows(DlFilter.SERIES)) seriesOnTv.map { dk(it.id) } else emptyList())
+        (if (shows(DlFilter.MOVIES)) moviesShown.map { dk(it.id) } else emptyList()) +
+        (if (shows(DlFilter.SERIES)) seriesShown.map { dk(it.id) } else emptyList())
     val receiverCount = if (tv.own.owntv.glcn.receiver.ReceiverStore.config.configured) ReceiverLibrary.movies.size + ReceiverLibrary.timers.size else 0
+    val serverCount = (downloading + moviesOnTv + seriesOnTv).count { tv.own.owntv.core.download.isServerDownload(it.filePath) } +
+        recordings.count { tv.own.owntv.core.download.isServerDownload(it.filePath) }
     val counts = mapOf(
         DlFilter.DOWNLOADING to downloading.size, DlFilter.RECORDINGS to recordings.size, DlFilter.RECEIVER to receiverCount,
-        DlFilter.MOVIES to moviesOnTv.size, DlFilter.SERIES to seriesOnTv.size,
+        DlFilter.SERVERS to serverCount, DlFilter.MOVIES to moviesOnTv.size, DlFilter.SERIES to seriesOnTv.size,
     )
     // A kind that has emptied (the last one deleted) is no longer a tab: back to everything.
     LaunchedEffect(counts[filter]) { if (filter != DlFilter.ALL && (counts[filter] ?: 0) == 0) filter = DlFilter.ALL }
@@ -491,12 +502,12 @@ fun DownloadsScreen(
                         .focusGroup(),
                 ) {
                     val downloadFocused: (Long) -> Unit = { rowFocused(dk(it)) }
-                    if (shows(DlFilter.DOWNLOADING)) downloadGroup(R.string.content_downloads_group_downloading, downloading, first = true, gate = listGate) { d ->
+                    if (shows(DlFilter.DOWNLOADING)) downloadGroup(R.string.content_downloads_group_downloading, downloadingShown, first = true, gate = listGate) { d ->
                         DownloadItem(d, details[d.id], active?.takeIf { it.id == d.id }, downloading, vm, onFullscreen, externalPlayerOn, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
                     }
                     if (shows(DlFilter.RECORDINGS)) recordingItems(
                         gate = listGate,
-                        recordings = recordingsSorted,
+                        recordings = recordingsShown,
                         seriesRules = seriesRules,
                         focusOf = ::focusOf,
                         onFocused = rowFocused,
@@ -517,10 +528,10 @@ fun DownloadsScreen(
                         onDeleteMovie = { id, m -> confirmDelete = PendingDelete(id, m.title, recording = true) { scope.launch { ReceiverLibrary.delete(m) } } },
                         onCancelTimer = { id, t -> acted(id); scope.launch { ReceiverLibrary.cancel(t) } },
                     )
-                    if (shows(DlFilter.MOVIES)) downloadGroup(R.string.common_nav_movies, moviesOnTv, first = false, gate = listGate) { d ->
+                    if (shows(DlFilter.MOVIES)) downloadGroup(R.string.common_nav_movies, moviesShown, first = false, gate = listGate) { d ->
                         DownloadItem(d, details[d.id], null, downloading, vm, onFullscreen, externalPlayerOn, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
                     }
-                    if (shows(DlFilter.SERIES)) downloadGroup(R.string.common_nav_series, seriesOnTv, first = false, gate = listGate) { d ->
+                    if (shows(DlFilter.SERIES)) downloadGroup(R.string.common_nav_series, seriesShown, first = false, gate = listGate) { d ->
                         DownloadItem(d, details[d.id], null, downloading, vm, onFullscreen, externalPlayerOn, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
                     }
                 }

@@ -78,7 +78,14 @@ fun LiveEpgCard(
     Column(
         modifier = modifier
             .widthIn(min = 280.dp, max = if (bare) 400.dp else 440.dp)
-            .then(if (bare) Modifier else Modifier.clip(RoundedCornerShape(10.dp)).background(hudShade(0.72f)))
+            // glcn: this card sits over the picture every time the channel changes, so in the light theme it was a
+            // flash of near-white in a dark room — 0.72 there already means 0.83 after hudShade's lift. Lighter
+            // backing in the light theme lets the channel through and stops the flash; the dark theme is unchanged.
+            .then(
+                if (bare) Modifier
+                else Modifier.clip(RoundedCornerShape(10.dp))
+                    .background(hudShade(if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) 0.52f else 0.72f))
+            )
             .then(
                 if (archive) Modifier
                     .background(tv.own.owntv.ui.theme.stageAccent.accent.copy(alpha = 0.09f))
