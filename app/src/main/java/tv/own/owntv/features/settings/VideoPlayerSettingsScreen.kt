@@ -157,6 +157,7 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_hdr", SECTION_PICTURE, OwnTVIcon.VIDEO, R.string.settings_quick_prefer_sdr, R.string.settings_prefer_sdr_description),
     VideoQuickRef("vp_dolby_vision", SECTION_PICTURE, OwnTVIcon.VIDEO, R.string.glcn_settings_dolby_vision, R.string.glcn_settings_dolby_vision_desc),
     VideoQuickRef("vp_max_quality", SECTION_PICTURE, OwnTVIcon.VIDEO, R.string.settings_max_video_quality, R.string.settings_max_video_quality_description),
+    VideoQuickRef("glcn_emby_version", SECTION_PICTURE, OwnTVIcon.VIDEO, R.string.glcn_emby_version_title, R.string.glcn_emby_version_desc),
     VideoQuickRef("vp_tunneled", SECTION_PICTURE, OwnTVIcon.VIDEO, R.string.settings_tunneled_playback, R.string.settings_tunneled_playback_description),
     VideoQuickRef("vp_zoom", SECTION_PICTURE, OwnTVIcon.ASPECT, R.string.settings_default_zoom, R.string.settings_default_zoom_description),
     VideoQuickRef("vp_reset_zoom", SECTION_PICTURE, OwnTVIcon.ASPECT, R.string.settings_reset_saved_zoom, R.string.settings_reset_saved_zoom_description),
@@ -260,6 +261,12 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         "vp_max_quality" -> {
             val height by vm.maxVideoHeight.collectAsStateWithLifecycle()
             link(videoQualityLabel(height), height > 0)
+        }
+        "glcn_emby_version" -> {
+            val best = tv.own.owntv.glcn.EmbyVersion.pick == tv.own.owntv.glcn.EmbyPick.BEST
+            toggle(onOff(best), best) {
+                tv.own.owntv.glcn.EmbyVersion.set(if (best) tv.own.owntv.glcn.EmbyPick.UPTO_1080 else tv.own.owntv.glcn.EmbyPick.BEST)
+            }
         }
         "vp_tunneled" -> {
             val on by vm.tunneledPlayback.collectAsStateWithLifecycle()
@@ -871,6 +878,21 @@ internal fun VideoPlayerGroupRows(
             desc = stringResource(R.string.glcn_settings_dolby_vision_desc),
             value = SettingValue.Switch(dolbyVision),
             onClick = { vm.setDolbyVision(!dolbyVision) },
+        )
+        // glcn: when an Emby server holds the same film twice — a 4K remux and a 1080 — which one plays. On takes
+        // the biggest picture; off keeps to 1080 and under, for a slow line or a box that struggles with 4K.
+        val embyBest = tv.own.owntv.glcn.EmbyVersion.pick == tv.own.owntv.glcn.EmbyPick.BEST
+        KeyedSettingRow(
+            quickKey = "glcn_emby_version",
+            icon = OwnTVIcon.VIDEO,
+            title = stringResource(R.string.glcn_emby_version_title),
+            desc = stringResource(R.string.glcn_emby_version_desc),
+            value = SettingValue.Switch(embyBest),
+            onClick = {
+                tv.own.owntv.glcn.EmbyVersion.set(
+                    if (embyBest) tv.own.owntv.glcn.EmbyPick.UPTO_1080 else tv.own.owntv.glcn.EmbyPick.BEST,
+                )
+            },
         )
         // The Settings limit; the player's Quality button picks within a stream.
         KeyedSettingRow(

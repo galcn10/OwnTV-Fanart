@@ -1,0 +1,54 @@
+package tv.own.owntv.glcn
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+/**
+ * glcn: which file to play when an Emby server holds the same title more than once — the 4K and the 1080 of one film.
+ *
+ * Until now the server's first media source was taken, whichever that happened to be, so a 4K remux could sit on the
+ * server untouched while the 1080 played. The choice is made before the stream starts and costs one PlaybackInfo
+ * call, the same one Emby's own app makes, and only for a title that really has more than one file.
+ */
+enum class EmbyPick {
+    /** The biggest picture the server has. */
+    BEST,
+
+    /** The best that is no taller than 1080, for a slow line or a box that struggles with 4K. */
+    UPTO_1080,
+}
+
+object EmbyVersion {
+    var pick by mutableStateOf(EmbyPick.BEST)
+        private set
+    private var app: Context? = null
+
+    fun init(context: Context) {
+        app = context.applicationContext
+        val name = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, null)
+        pick = EmbyPick.entries.firstOrNull { it.name == name } ?: EmbyPick.BEST
+    }
+
+    fun set(value: EmbyPick) {
+        pick = value
+        app?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit()?.putString(KEY, value.name)?.apply()
+    }
+
+    /**
+     * The file to play out of [versions] (which [tv.own.owntv.core.emby.EmbyPlayback.versionsOf] already returns
+     * biggest first), or null to leave the server's own choice alone.
+     */
+    fun choose(versions: List<tv.own.owntv.core.emby.EmbyPlayback.Version>): tv.own.owntv.core.emby.EmbyPlayback.Version? {
+        if (versions.size < 2) return null
+        return when (pick) {
+            EmbyPick.BEST -> versions.first()
+            // Nothing at or below 1080 means every file is taller: take the smallest of them rather than none.
+            EmbyPick.UPTO_1080 -> versions.firstOrNull { it.height in 1..1080 } ?: versions.last()
+        }
+    }
+
+    private const val FILE = "glcn_emby_version"
+    private const val KEY = "pick"
+}

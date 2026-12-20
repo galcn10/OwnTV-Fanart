@@ -12,6 +12,7 @@ import androidx.paging.PagingSource
 import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
@@ -37,6 +38,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.customize.SectionCustomizations
@@ -879,7 +881,17 @@ class MovieViewModel(
             val sourceUa = source?.userAgent
             // Stalker: mint the playable URL right before playback (create_link, type=vod). The stored
             // streamUrl stays the cmd — it's the item's identity (engine pins, downloads, history).
-            val playUrl = if (jellyfin) movie.streamUrl else resolvedUrlOrNull(movie) ?: return@launch
+            val resolved = if (jellyfin) movie.streamUrl else resolvedUrlOrNull(movie) ?: return@launch
+            // glcn: an Emby server can hold the same film twice — a 4K remux and a 1080. Until now whichever the
+            // server listed first was played, so the 4K could sit there untouched. One PlaybackInfo call, the same
+            // one Emby's own app makes, and only for a film that really has more than one file.
+            val playUrl = withContext(Dispatchers.IO) {
+                runCatching {
+                    val versions = tv.own.owntv.core.emby.EmbyPlayback.versionsOf(resolved)
+                    tv.own.owntv.glcn.EmbyVersion.choose(versions)
+                        ?.let { tv.own.owntv.core.emby.EmbyPlayback.urlForVersion(resolved, it.id) }
+                }.getOrNull() ?: resolved
+            }
             Log.d(TAG, "play movieId=${movie.id} profile=$pid startPositionMs=$startPositionMs")
             val pinKey = tv.own.owntv.core.player.enginePinKey(movie.sourceId, "MOVIE", movie.remoteId)
             player.play(

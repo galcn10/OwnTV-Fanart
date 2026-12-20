@@ -146,6 +146,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         tv.own.owntv.glcn.LiveKeys.init(this)
         tv.own.owntv.glcn.ratings.MdbListClient.init(this)
         tv.own.owntv.glcn.MenuOkPref.init(this)
+        tv.own.owntv.glcn.EmbyVersion.init(this)
         tv.own.owntv.glcn.ListFocusPref.init(this)
         // This app's own releases, which the in-app updater asks about. Core defaults to exactly
         // this value, so the line changes nothing today — it is here so the television names its own
