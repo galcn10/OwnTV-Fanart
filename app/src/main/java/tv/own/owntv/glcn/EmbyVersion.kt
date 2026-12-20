@@ -49,6 +49,25 @@ object EmbyVersion {
         }
     }
 
+    /**
+     * The file chosen by hand for one title, from its page, or null when none was. It wins over [pick]: a 4K that
+     * stutters on this box is a fact about that film, not a reason to change what every other film does.
+     */
+    fun chosenFor(contentKey: String?): String? =
+        contentKey?.let { app?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.getString(ONE + it, null) }
+
+    fun rememberFor(contentKey: String?, versionId: String) {
+        val key = contentKey ?: return
+        app?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit()?.putString(ONE + key, versionId)?.apply()
+    }
+
+    /** Back to whatever [pick] says for this title. */
+    fun forget(contentKey: String?) {
+        val key = contentKey ?: return
+        app?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit()?.remove(ONE + key)?.apply()
+    }
+
     private const val FILE = "glcn_emby_version"
     private const val KEY = "pick"
+    private const val ONE = "one_"
 }

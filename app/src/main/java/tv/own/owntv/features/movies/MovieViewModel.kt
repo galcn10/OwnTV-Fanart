@@ -887,9 +887,12 @@ class MovieViewModel(
             // one Emby's own app makes, and only for a film that really has more than one file.
             val playUrl = withContext(Dispatchers.IO) {
                 runCatching {
-                    val versions = tv.own.owntv.core.emby.EmbyPlayback.versionsOf(resolved)
-                    tv.own.owntv.glcn.EmbyVersion.choose(versions)
-                        ?.let { tv.own.owntv.core.emby.EmbyPlayback.urlForVersion(resolved, it.id) }
+                    val byHand = tv.own.owntv.glcn.EmbyVersion.chosenFor(
+                        tv.own.owntv.core.player.enginePinKey(movie.sourceId, "MOVIE", movie.remoteId),
+                    )
+                    val id = byHand ?: tv.own.owntv.core.emby.EmbyPlayback.versionsOf(resolved)
+                        .let { tv.own.owntv.glcn.EmbyVersion.choose(it) }?.id
+                    id?.let { tv.own.owntv.core.emby.EmbyPlayback.urlForVersion(resolved, it) }
                 }.getOrNull() ?: resolved
             }
             Log.d(TAG, "play movieId=${movie.id} profile=$pid startPositionMs=$startPositionMs")

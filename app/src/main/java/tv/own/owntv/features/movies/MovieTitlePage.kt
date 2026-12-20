@@ -100,6 +100,19 @@ internal fun MovieTitlePage(
     var picking by remember { mutableStateOf<Picker?>(null) }
     val versions by produceState<List<Pair<MovieEntity, String?>>>(emptyList(), movie.id) { value = runCatching { loadVersions() }.getOrDefault(emptyList()) }
     var choosingVersion by remember { mutableStateOf(false) }
+    // glcn: the files an Emby server holds for this very title — the 4K and the 1080 of one film. Empty for a
+    // stream that is not Emby's, and empty when the server has only one, since there is then nothing to choose.
+    val serverVersions by produceState<List<tv.own.owntv.core.emby.EmbyPlayback.Version>>(emptyList(), movie.id) {
+        value = runCatching {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                tv.own.owntv.core.emby.EmbyPlayback.versionsOf(movie.streamUrl)
+            }
+        }.getOrDefault(emptyList())
+    }
+    var chosenSource by remember(movie.id) { mutableStateOf(tv.own.owntv.glcn.EmbyVersion.chosenFor(trackKey)) }
+    // The one row for this title in the catalogue is replaced by its server files, so nothing is counted twice.
+    val versionCount = maxOf(versions.size, 1) - (if (serverVersions.isNotEmpty()) 1 else 0) + serverVersions.size
+    val manyVersions = versions.size > 1 || serverVersions.isNotEmpty()
     // glcn: the copy the page will play — another version can be chosen (its quality shows), then Play plays it.
     var chosen by remember(movie.id) { mutableStateOf(movie) }
     val shownInfo = if (chosen.id == movie.id) info else info.copy(tags = versionBadges(chosen))
@@ -116,6 +129,7 @@ internal fun MovieTitlePage(
     androidx.activity.compose.BackHandler { if (lower) { lower = false; runCatching { playFocus.requestFocus() } } else onDismiss() }
     fullTrailer?.let { key -> tv.own.owntv.ui.components.TrailerPlayerScreen(videoKey = key, title = movie.name) { fullTrailer = null } }
     val locale = androidx.compose.ui.text.intl.Locale.current.platformLocale
+    val context = androidx.compose.ui.platform.LocalContext.current
     val page = tv.own.owntv.ui.theme.stageTone(Color(0xFF070B0E), tv.own.owntv.ui.theme.LocalStagePalette.current.page)
 
     if (inPlace) androidx.compose.runtime.DisposableEffect(Unit) {
@@ -256,7 +270,7 @@ internal fun MovieTitlePage(
                         roundButton(stringResource(R.string.glcn_title_audio, audioName), OwnTVIcon.AUDIO) { picking = Picker.AUDIO }
                         roundButton(stringResource(R.string.glcn_title_subtitles, subsName), OwnTVIcon.SUBTITLE) { picking = Picker.SUBTITLES }
                     }
-                    if (versions.size > 1) roundButton(stringResource(R.string.glcn_title_versions, versions.size), OwnTVIcon.LAYERS) { choosingVersion = true }
+                    if (manyVersions) roundButton(stringResource(R.string.glcn_title_versions, versionCount), OwnTVIcon.LAYERS) { choosingVersion = true }
                 }
                 // What the focused round button does, else the audio and subtitles chosen — and the way to the rest.
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.mpx)) {
@@ -378,10 +392,30 @@ internal fun MovieTitlePage(
 
     if (choosingVersion) tv.own.owntv.ui.stage.StagePopup(
         onDismiss = { choosingVersion = false },
-        title = stringResource(R.string.glcn_title_versions, versions.size),
+        title = stringResource(R.string.glcn_title_versions, versionCount),
         width = 760.mpx,
     ) {
+        // glcn: the server's own files for this title stand in for its single catalogue row. What tells them apart
+        // is the picture, so that is what the row says — height, range, codec and size — not "Version 1, Version 2".
+        serverVersions.forEach { sv ->
+            tv.own.owntv.ui.stage.StagePopupOption(
+                title = serverVersionTitle(sv),
+                subtitle = listOfNotNull(
+                    sv.codec?.uppercase(locale),
+                    sv.bytes.takeIf { it > 0 }?.let { android.text.format.Formatter.formatShortFileSize(context, it) },
+                ).joinToString(" · ").ifBlank { null },
+                chosen = sv.id == chosenSource,
+                onClick = {
+                    choosingVersion = false
+                    chosen = movie
+                    chosenSource = sv.id
+                    tv.own.owntv.glcn.EmbyVersion.rememberFor(trackKey, sv.id)
+                    runCatching { playFocus.requestFocus() }
+                },
+            )
+        }
         versions.forEach { (v, playlist) ->
+            if (serverVersions.isNotEmpty() && v.id == movie.id) return@forEach
             val tags = tv.own.owntv.core.live.ProviderTags.parse(v.name)
             val quality = versionBadges(v).joinToString(" ").ifBlank { null } ?: tags.tags.joinToString(" ").ifBlank { null }
             tv.own.owntv.ui.stage.StagePopupOption(
@@ -389,7 +423,13 @@ internal fun MovieTitlePage(
                 subtitle = listOfNotNull(tags.name.ifBlank { v.name }.takeIf { quality != null }, v.year?.toString(), playlist).joinToString(" · ").ifBlank { null },
                 chosen = v.id == chosen.id,
                 // glcn: picking a version makes it the page's copy (its quality shows); Play then plays it.
-                onClick = { choosingVersion = false; chosen = v; runCatching { playFocus.requestFocus() } },
+                onClick = {
+                    choosingVersion = false
+                    chosen = v
+                    chosenSource = null
+                    tv.own.owntv.glcn.EmbyVersion.forget(trackKey)
+                    runCatching { playFocus.requestFocus() }
+                },
             )
         }
     }
@@ -443,6 +483,18 @@ private const val LOWER_MS = 480
 private const val RESUME_MIN_MS = 60_000L
 
 /** glcn: a copy's quality marks — from its name, else what its source said outright (Emby's streams, a share's file). */
+/** glcn: what one server file is, at a glance: "4K HDR10", "1080p". */
+internal fun serverVersionTitle(v: tv.own.owntv.core.emby.EmbyPlayback.Version): String {
+    val shape = when {
+        v.height >= 2000 -> "4K"
+        v.height > 0 -> "${v.height}p"
+        else -> v.name
+    }
+    val range = v.range.takeIf { it.isNotBlank() && !it.equals("SDR", ignoreCase = true) }
+        ?.let { if (it.startsWith("DOVI", ignoreCase = true)) "Dolby Vision" else it.uppercase() }
+    return listOfNotNull(shape, range).joinToString(" ")
+}
+
 internal fun versionBadges(m: MovieEntity): List<String> =
     tv.own.owntv.core.catalog.ProviderCatalogMetadataParser.badges(m.name)
         .ifEmpty { tv.own.owntv.features.shell.components.cinematicQualityBadges(m.qualityRank, m.advertisedCapabilities) }
