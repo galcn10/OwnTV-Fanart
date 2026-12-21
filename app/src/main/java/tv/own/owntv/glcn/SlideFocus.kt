@@ -135,6 +135,20 @@ fun SlideFocusHost(
     LaunchedEffect(on) {
         if (on && st.arrived) { st.arrived = false; st.alpha.snapTo(1f) } else st.alpha.animateTo(if (on) 1f else 0f, fade)
     }
+    // glcn: the light that runs round the box -- once as the focus lands on something new, and again every few
+    // seconds while it rests there. It repaints the whole ring on every frame it runs, so a box that is not up to
+    // it, or anyone who has turned animations off, never starts it; Modo ligero draws no sliding box at all.
+    val beamOn = DeviceClass.richMotion && tv.own.owntv.ui.theme.animationsOn
+    val beam = remember { Animatable(BEAM_IDLE) }
+    LaunchedEffect(st.current, beamOn) {
+        if (!beamOn || st.current == null) { beam.snapTo(BEAM_IDLE); return@LaunchedEffect }
+        while (true) {
+            beam.snapTo(0f)
+            beam.animateTo(1f, tween(BEAM_RUN_MS, easing = androidx.compose.animation.core.LinearEasing))
+            beam.snapTo(BEAM_IDLE)
+            kotlinx.coroutines.delay(BEAM_REST_MS)
+        }
+    }
     Box(modifier) {
         Canvas(Modifier.matchParentSize().onGloballyPositioned { st.origin = it.positionInWindow() }) {
             val a = st.alpha.value
@@ -165,13 +179,19 @@ fun SlideFocusHost(
             if (a > 0.5f && st.current != null) { SlideFocusTrail.rect = st.drawn; SlideFocusTrail.at = android.os.SystemClock.uptimeMillis() }
             inset(l, t, size.width - l - w, size.height - t - h) {
                 drawAtAlpha(a, Rect(-SLIDE_GLOW_ROOM, -SLIDE_GLOW_ROOM, size.width + SLIDE_GLOW_ROOM, size.height + SLIDE_GLOW_ROOM)) {
-                    drawStageFocus(st.style, st.radius, accent, palette)
+                    drawStageFocus(st.style, st.radius, accent, palette, beam.value)
                 }
             }
         }
         CompositionLocalProvider(LocalSlideFocus provides st, LocalPinnedRows provides pinned) { content() }
     }
 }
+
+/** Out of the way: anything outside 0..1 means no light is travelling. */
+private const val BEAM_IDLE = -1f
+/** Once round in a little under a second: quick enough to feel like an arrival, slow enough to follow. */
+private const val BEAM_RUN_MS = 900
+private const val BEAM_REST_MS = 4200L
 
 /** Where the box goes when it is not the whole focusable — a poster's art, not its title — set by [slideRegion]. */
 class SlideRegion {

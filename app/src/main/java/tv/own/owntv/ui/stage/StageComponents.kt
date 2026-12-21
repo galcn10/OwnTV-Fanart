@@ -97,14 +97,63 @@ fun Modifier.stageFocusLook(style: StageFocus, radius: Dp): Modifier =
 private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAccent, palette: StagePalette) = drawBehind { drawStageFocus(style, radius, a, palette) }
 
 /** glcn: the focus treatment as a drawing, for an overlay that slides between items. */
-fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageFocus(style: StageFocus, radius: Dp, a: StageAccent, palette: StagePalette) {
+fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageFocus(
+    style: StageFocus,
+    radius: Dp,
+    a: StageAccent,
+    palette: StagePalette,
+    /** glcn: where the light has got to on its way round, 0 to 1, or anything outside that for no light at all. */
+    beam: Float = -1f,
+) {
     drawStageFocusInner(style, radius, a, palette)
+    if (beam in 0f..1f) drawFocusBeam(beam, radius, a, palette)
     // glcn: accessible mode — a thick ring round whatever has focus, white on dark, ink on light, never missed.
     if (tv.own.owntv.glcn.Accessible.on) {
         val px = 1.mpx.toPx()
         drawOuterRing(if (palette.isLight) palette.text else Color.White, ACCESSIBLE_RING * px, radius.toPx(), inset = 3 * px)
     }
 }
+
+/**
+ * glcn: a light that runs once round the edge of whatever has just taken focus, and again now and then while it
+ * rests there.
+ *
+ * It rides over the style's own drawing rather than replacing any of it, which is why one function covers the
+ * cards, the rows, the pills and the buttons alike: every one of them is painted by [drawStageFocusInner] first.
+ *
+ * The light is a sweep whose bright point sits at [phase] with a tail fading out behind it, so the whole ring is
+ * repainted each frame -- cheap for the one box that has focus, which is why only the sliding box asks for it and
+ * never the items drawing their own. White reads as a catch of light on a dark page, but would vanish on a pale
+ * one, where the accent itself is what stands out.
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeam(phase: Float, radius: Dp, a: StageAccent, palette: StagePalette) {
+    val px = 1.mpx.toPx()
+    val ring = BEAM_RING * px
+    val r = (radius.toPx() - ring / 2f).coerceAtLeast(0f)
+    val ink = if (palette.isLight) a.accent else Color.White
+    // Brightest as it arrives and fading as it goes, so it reads as one light travelling and not a ring blinking.
+    val carry = kotlin.math.sin(phase * Math.PI).toFloat()
+    val stops = Array(BEAM_STEPS + 1) { i ->
+        val at = i / BEAM_STEPS.toFloat()
+        var behind = phase - at
+        if (behind < 0f) behind += 1f
+        val lit = (1f - behind / BEAM_TAIL).coerceAtLeast(0f)
+        at to ink.copy(alpha = lit * lit * carry * BEAM_STRENGTH)
+    }
+    drawRoundRect(
+        Brush.sweepGradient(*stops, center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)),
+        topLeft = androidx.compose.ui.geometry.Offset(ring / 2f, ring / 2f),
+        size = androidx.compose.ui.geometry.Size(size.width - ring, size.height - ring),
+        cornerRadius = CornerRadius(r),
+        style = androidx.compose.ui.graphics.drawscope.Stroke(ring),
+    )
+}
+
+private const val BEAM_RING = 2.5f
+/** Enough to read as a smooth light; a stop every 15 degrees. */
+private const val BEAM_STEPS = 24
+private const val BEAM_TAIL = 0.22f
+private const val BEAM_STRENGTH = 0.85f
 
 private const val ACCESSIBLE_RING = 5f
 
