@@ -608,7 +608,10 @@ internal fun MatchCard(
             // last row was the one that ran past the bottom edge and the ground's name came out cut in half
             // ("Balaídos, Vigo" with the descenders shaved). Squeezed, it is better for a name to lose its last
             // letters sideways, which it is already built to do, than for a whole line to be sliced lengthwise.
-            Box(Modifier.weight(1f, fill = true)) {
+            // A column, not a box: Sides lays its lines out one under another by being inside one, and a box
+            // stacked them on top of each other -- two team names in the same place, "Betis" and "Athletic"
+            // printed over one another.
+            Column(Modifier.weight(1f, fill = true)) {
                 if (featured && m.sport !in LINE_SCORE_SPORTS) FeaturedScore(m, spoiler, homeBar, awayBar) else Sides(m, spoiler, homeBar, awayBar, config)
             }
             // glcn: Davis Cup — the players on court and their sets, above the footer.

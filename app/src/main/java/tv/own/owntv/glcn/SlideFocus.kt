@@ -31,6 +31,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.drawStageFocus
+import tv.own.owntv.ui.stage.stageFocusBeam
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageAccent
 import tv.own.owntv.ui.theme.mpx
@@ -203,7 +204,18 @@ fun Modifier.slideFocusReport(st: SlideFocusState, style: StageFocus, radius: Dp
     // glcn: the box wears the colours of the item it is on now, not those it had when focus came to it (a theme
     // applied while focus stays put — the Appearance sheet — would otherwise leave the old colour on it).
     androidx.compose.runtime.SideEffect { if (st.current === id && st.accent != accent) st.accent = accent }
+    // glcn: the light that travels round this item's edge while it holds the focus.
+    //
+    // Here, and not in the sliding box, because the box is painted before the content: a light carried there
+    // went under the artwork and showed only on things with nothing on top of them, the menu's pills. Every
+    // focusable that the box serves passes through this modifier, so this is the one place that reaches all of
+    // them and can draw over each one's own content.
+    //
+    // Cards only. A pill is the size of its word and the light would be round it in an instant, which is noise;
+    // on something the size of a card it is a slow shine along the border, which is the point.
+    val cardLike = style == StageFocus.POSTER || style == StageFocus.FX
     return this
+        .stageFocusBeam(cardLike && st.current === id, radius, accent)
         .onFocusChanged {
             if (it.isFocused) {
                 // The gap from where the box was drawn to this item, so it starts where it is and glides in.

@@ -1132,7 +1132,6 @@ fun StagePoster(
         Box(
             Modifier
                 .then(if (fillWidth) Modifier.fillMaxWidth().height(height) else Modifier.size(width, height))
-                .stageFocusBeam(focused, r, accent)
                 .then(if (slide != null) Modifier.slideRegion(region) else Modifier)
                 .then(
                     if (focused && slide != null) {
