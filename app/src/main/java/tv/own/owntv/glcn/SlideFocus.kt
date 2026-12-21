@@ -215,7 +215,7 @@ fun Modifier.slideFocusReport(st: SlideFocusState, style: StageFocus, radius: Dp
     // on something the size of a card it is a slow shine along the border, which is the point.
     val cardLike = style == StageFocus.POSTER || style == StageFocus.FX
     return this
-        .stageFocusBeam(cardLike && st.current === id, radius, accent)
+        .stageFocusBeam(cardLike && st.current === id, style, radius, accent)
         .onFocusChanged {
             if (it.isFocused) {
                 // The gap from where the box was drawn to this item, so it starts where it is and glides in.

@@ -123,7 +123,7 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageFocus(
  * Only the card with the focus animates: everything else returns without starting a clock.
  */
 @Composable
-fun Modifier.stageFocusBeam(active: Boolean, radius: Dp, a: StageAccent): Modifier {
+fun Modifier.stageFocusBeam(active: Boolean, style: StageFocus, radius: Dp, a: StageAccent): Modifier {
     if (!tv.own.owntv.ui.theme.animationsOn) return this
     val palette = LocalStagePalette.current
     val phase = remember { androidx.compose.animation.core.Animatable(-1f) }
@@ -143,7 +143,7 @@ fun Modifier.stageFocusBeam(active: Boolean, radius: Dp, a: StageAccent): Modifi
     return drawWithContent {
         drawContent()
         val p = phase.value
-        if (p in 0f..1f) drawFocusBeamOnly(p, radius, a, palette)
+        if (p in 0f..1f) drawFocusBeamOnly(p, style, radius, a, palette)
     }
 }
 
@@ -166,10 +166,22 @@ private const val BEAM_LAP_MS = 5_000
  * on a pale page, paints nothing and the whole thing looked switched off. A broad dim pass goes down first and
  * the sharp one over it, so what moves reads as a light with a halo rather than a line.
  */
-fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeamOnly(phase: Float, radius: Dp, a: StageAccent, palette: StagePalette) {
+fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeamOnly(phase: Float, style: StageFocus, radius: Dp, a: StageAccent, palette: StagePalette) {
     val px = 1.mpx.toPx()
-    val ring = BEAM_RING * px
-    val r = (radius.toPx() - ring / 2f).coerceAtLeast(0f)
+    // glcn: the ring's own line, whichever ring this style draws.
+    //
+    // Each style puts its ring somewhere else: a poster's sits outside the artwork behind a page-coloured gap,
+    // an FX card's sits just inside its edge, and in Lumen Noche both are the ember sweep rather than a flat
+    // line. Drawing the light at a fixed distance from the card's edge, as this did at first, put it beside the
+    // ring instead of on it -- near enough to be over the artwork, far enough never to look like the ring was
+    // lit. These are the same numbers the rings themselves are drawn with.
+    val (ring, outset) = when {
+        palette.isLight && style == StageFocus.POSTER -> 4f * px to (3f * px + 2f * px)
+        palette.isLight -> 2.5f * px to -(1.25f * px)
+        style == StageFocus.POSTER -> 3.5f * px to (3f * px + 1.75f * px)
+        else -> EMBER_RING * px to -(EMBER_RING * px / 2f)
+    }
+    val r = (radius.toPx() + outset).coerceAtLeast(0f)
     // glcn: the accent's own colour, lifted towards white rather than replaced by it. Pure white read as a
     // different thing passing over the border; lifted, it is the border itself catching the light.
     val ink = androidx.compose.ui.graphics.lerp(a.accent, Color.White, BEAM_WHITE)
@@ -190,8 +202,8 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeamOnly(phase: Fl
     for (width in listOf(ring * BEAM_HALO, ring)) {
         drawRoundRect(
             sweep,
-            topLeft = androidx.compose.ui.geometry.Offset(ring / 2f, ring / 2f),
-            size = androidx.compose.ui.geometry.Size(size.width - ring, size.height - ring),
+            topLeft = androidx.compose.ui.geometry.Offset(-outset, -outset),
+            size = androidx.compose.ui.geometry.Size(size.width + 2 * outset, size.height + 2 * outset),
             cornerRadius = CornerRadius(r),
             style = androidx.compose.ui.graphics.drawscope.Stroke(width),
             alpha = if (width > ring) BEAM_HALO_ALPHA else 1f,
@@ -200,7 +212,6 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeamOnly(phase: Fl
     }
 }
 
-private const val BEAM_RING = 2f
 /** Enough to read as a smooth light; a stop every 15 degrees. */
 private const val BEAM_STEPS = 24
 private const val BEAM_TAIL = 0.34f
