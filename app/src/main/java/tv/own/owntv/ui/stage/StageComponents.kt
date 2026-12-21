@@ -146,7 +146,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeam(phase
         at to ink.copy(alpha = lit * lit * carry * BEAM_STRENGTH)
     }
     val sweep = Brush.sweepGradient(*stops, center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f))
-    // The halo first and the light over it, both on the ring's own line.
+    // Added to what is already there, not painted over it. Laid on top, white hid the accent line it travels
+    // along -- worse on a pale page, where a wide pale halo simply rubbed the border out and the card ended up
+    // looking like it had no focus ring at all. Added, the same white can only brighten what it passes over.
     for (width in listOf(ring * BEAM_HALO, ring)) {
         drawRoundRect(
             sweep,
@@ -155,6 +157,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeam(phase
             cornerRadius = CornerRadius(r),
             style = androidx.compose.ui.graphics.drawscope.Stroke(width),
             alpha = if (width > ring) BEAM_HALO_ALPHA else 1f,
+            blendMode = androidx.compose.ui.graphics.BlendMode.Plus,
         )
     }
 }
@@ -165,8 +168,8 @@ private const val BEAM_STEPS = 24
 private const val BEAM_TAIL = 0.22f
 private const val BEAM_STRENGTH = 0.9f
 /** The halo: wider than the ring and much fainter, so the light has something to bleed into. */
-private const val BEAM_HALO = 3.2f
-private const val BEAM_HALO_ALPHA = 0.35f
+private const val BEAM_HALO = 2.4f
+private const val BEAM_HALO_ALPHA = 0.3f
 
 private const val ACCESSIBLE_RING = 5f
 
