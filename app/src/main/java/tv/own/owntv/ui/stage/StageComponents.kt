@@ -102,11 +102,8 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageFocus(
     radius: Dp,
     a: StageAccent,
     palette: StagePalette,
-    /** glcn: where the light has got to on its way round, 0 to 1, or anything outside that for no light at all. */
-    beam: Float = -1f,
 ) {
     drawStageFocusInner(style, radius, a, palette)
-    if (beam in 0f..1f) drawFocusBeam(beam, radius, a, palette)
     // glcn: accessible mode — a thick ring round whatever has focus, white on dark, ink on light, never missed.
     if (tv.own.owntv.glcn.Accessible.on) {
         val px = 1.mpx.toPx()
@@ -130,7 +127,7 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageFocus(
  * on a pale page, paints nothing and the whole thing looked switched off. A broad dim pass goes down first and
  * the sharp one over it, so what moves reads as a light with a halo rather than a line.
  */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeam(phase: Float, radius: Dp, a: StageAccent, palette: StagePalette) {
+fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeamOnly(phase: Float, radius: Dp, a: StageAccent, palette: StagePalette) {
     val px = 1.mpx.toPx()
     val ring = BEAM_RING * px
     val r = (radius.toPx() - ring / 2f).coerceAtLeast(0f)
@@ -162,14 +159,14 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeam(phase
     }
 }
 
-private const val BEAM_RING = 2.5f
+private const val BEAM_RING = 2f
 /** Enough to read as a smooth light; a stop every 15 degrees. */
 private const val BEAM_STEPS = 24
-private const val BEAM_TAIL = 0.22f
-private const val BEAM_STRENGTH = 0.9f
+private const val BEAM_TAIL = 0.34f
+private const val BEAM_STRENGTH = 0.55f
 /** The halo: wider than the ring and much fainter, so the light has something to bleed into. */
-private const val BEAM_HALO = 2.4f
-private const val BEAM_HALO_ALPHA = 0.3f
+private const val BEAM_HALO = 2.0f
+private const val BEAM_HALO_ALPHA = 0.22f
 
 private const val ACCESSIBLE_RING = 5f
 

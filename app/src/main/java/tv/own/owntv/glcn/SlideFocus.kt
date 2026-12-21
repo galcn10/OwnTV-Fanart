@@ -31,6 +31,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.drawStageFocus
+import tv.own.owntv.ui.stage.drawFocusBeamOnly
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageAccent
 import tv.own.owntv.ui.theme.mpx
@@ -184,18 +185,39 @@ fun SlideFocusHost(
             if (a > 0.5f && st.current != null) { SlideFocusTrail.rect = st.drawn; SlideFocusTrail.at = android.os.SystemClock.uptimeMillis() }
             inset(l, t, size.width - l - w, size.height - t - h) {
                 drawAtAlpha(a, Rect(-SLIDE_GLOW_ROOM, -SLIDE_GLOW_ROOM, size.width + SLIDE_GLOW_ROOM, size.height + SLIDE_GLOW_ROOM)) {
-                    drawStageFocus(st.style, st.radius, accent, palette, beam.value)
+                    drawStageFocus(st.style, st.radius, accent, palette)
                 }
             }
         }
         CompositionLocalProvider(LocalSlideFocus provides st, LocalPinnedRows provides pinned) { content() }
+        // glcn: the light goes over the cards, not under them.
+        //
+        // The box itself is drawn before the content, which is right -- it is a glow the card sits on. The light
+        // that travels along its edge is not: on a pill it showed, and on a poster the artwork covered it, so it
+        // appeared only where there was nothing on top. Its own layer above the content fixes that, and it draws
+        // the light alone, never the box, so nothing of the focus moves in front of what it surrounds.
+        if (beamOn) {
+            Canvas(Modifier.matchParentSize()) {
+                val a = st.alpha.value
+                val accent = st.accent
+                val phase = beam.value
+                if (a <= 0f || accent == null || phase !in 0f..1f) return@Canvas
+                val r = st.drawn
+                if (r.width <= 0f || r.height <= 0f) return@Canvas
+                inset(r.left - st.origin.x, r.top - st.origin.y, size.width - (r.right - st.origin.x), size.height - (r.bottom - st.origin.y)) {
+                    drawAtAlpha(a, Rect(0f, 0f, size.width, size.height)) {
+                        drawFocusBeamOnly(phase, st.radius, accent, palette)
+                    }
+                }
+            }
+        }
     }
 }
 
 /** Out of the way: anything outside 0..1 means no light is travelling. */
 private const val BEAM_IDLE = -1f
-/** Once round: slow enough to follow with the eye, quick enough that the card never looks still. */
-private const val BEAM_RUN_MS = 2200
+/** Once round, unhurried: a slow shine along the edge, not something going past. */
+private const val BEAM_RUN_MS = 4000
 
 /** Where the box goes when it is not the whole focusable — a poster's art, not its title — set by [slideRegion]. */
 class SlideRegion {
