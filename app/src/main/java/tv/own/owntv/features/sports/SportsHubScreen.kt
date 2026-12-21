@@ -602,8 +602,15 @@ internal fun MatchCard(
             }
             val spoiler = config.spoilerFree
             // The big "2 – 1" only for one score a side; sets and innings read as the two sides' lines.
-            if (featured && m.sport !in LINE_SCORE_SPORTS) FeaturedScore(m, spoiler, homeBar, awayBar) else Sides(m, spoiler, homeBar, awayBar, config)
-            Spacer(Modifier.weight(1f))
+            //
+            // glcn: the sides take what is left over rather than their full height, and the footer below keeps
+            // its own. The card is a fixed 204 high; when two long names made the content taller than that, the
+            // last row was the one that ran past the bottom edge and the ground's name came out cut in half
+            // ("Balaídos, Vigo" with the descenders shaved). Squeezed, it is better for a name to lose its last
+            // letters sideways, which it is already built to do, than for a whole line to be sliced lengthwise.
+            Box(Modifier.weight(1f, fill = true)) {
+                if (featured && m.sport !in LINE_SCORE_SPORTS) FeaturedScore(m, spoiler, homeBar, awayBar) else Sides(m, spoiler, homeBar, awayBar, config)
+            }
             // glcn: Davis Cup — the players on court and their sets, above the footer.
             davisOnCourt(m)?.takeIf { !spoiler }?.let { now ->
                 Text(davisLine(now), style = stageText(15, 600), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis,

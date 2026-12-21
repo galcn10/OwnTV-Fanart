@@ -123,14 +123,18 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageFocus(
  *
  * The light is a sweep whose bright point sits at [phase] with a tail fading out behind it, so the whole ring is
  * repainted each frame -- cheap for the one box that has focus, which is why only the sliding box asks for it and
- * never the items drawing their own. White reads as a catch of light on a dark page, but would vanish on a pale
- * one, where the accent itself is what stands out.
+ * never the items drawing their own.
+ *
+ * It is white on a pale page as much as on a dark one. It travels along the focus ring, not across the page, and
+ * that ring is already the accent colour: drawing the accent over the accent, which is what a first version did
+ * on a pale page, paints nothing and the whole thing looked switched off. A broad dim pass goes down first and
+ * the sharp one over it, so what moves reads as a light with a halo rather than a line.
  */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeam(phase: Float, radius: Dp, a: StageAccent, palette: StagePalette) {
     val px = 1.mpx.toPx()
     val ring = BEAM_RING * px
     val r = (radius.toPx() - ring / 2f).coerceAtLeast(0f)
-    val ink = if (palette.isLight) a.accent else Color.White
+    val ink = Color.White
     // Brightest as it arrives and fading as it goes, so it reads as one light travelling and not a ring blinking.
     val carry = kotlin.math.sin(phase * Math.PI).toFloat()
     val stops = Array(BEAM_STEPS + 1) { i ->
@@ -140,20 +144,28 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeam(phase
         val lit = (1f - behind / BEAM_TAIL).coerceAtLeast(0f)
         at to ink.copy(alpha = lit * lit * carry * BEAM_STRENGTH)
     }
-    drawRoundRect(
-        Brush.sweepGradient(*stops, center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)),
-        topLeft = androidx.compose.ui.geometry.Offset(ring / 2f, ring / 2f),
-        size = androidx.compose.ui.geometry.Size(size.width - ring, size.height - ring),
-        cornerRadius = CornerRadius(r),
-        style = androidx.compose.ui.graphics.drawscope.Stroke(ring),
-    )
+    val sweep = Brush.sweepGradient(*stops, center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f))
+    // The halo first and the light over it, both on the ring's own line.
+    for (width in listOf(ring * BEAM_HALO, ring)) {
+        drawRoundRect(
+            sweep,
+            topLeft = androidx.compose.ui.geometry.Offset(ring / 2f, ring / 2f),
+            size = androidx.compose.ui.geometry.Size(size.width - ring, size.height - ring),
+            cornerRadius = CornerRadius(r),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width),
+            alpha = if (width > ring) BEAM_HALO_ALPHA else 1f,
+        )
+    }
 }
 
 private const val BEAM_RING = 2.5f
 /** Enough to read as a smooth light; a stop every 15 degrees. */
 private const val BEAM_STEPS = 24
 private const val BEAM_TAIL = 0.22f
-private const val BEAM_STRENGTH = 0.85f
+private const val BEAM_STRENGTH = 0.9f
+/** The halo: wider than the ring and much fainter, so the light has something to bleed into. */
+private const val BEAM_HALO = 3.2f
+private const val BEAM_HALO_ALPHA = 0.35f
 
 private const val ACCESSIBLE_RING = 5f
 
