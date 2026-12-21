@@ -147,11 +147,11 @@ fun SlideFocusHost(
     val beam = remember { Animatable(BEAM_IDLE) }
     LaunchedEffect(st.current, beamOn) {
         if (!beamOn || st.current == null) { beam.snapTo(BEAM_IDLE); return@LaunchedEffect }
+        // Round and round while the focus rests there, not a single lap: one lap and a long pause was easy to
+        // look straight at and miss, which is most of what a light round the focused card is for.
         while (true) {
             beam.snapTo(0f)
             beam.animateTo(1f, tween(BEAM_RUN_MS, easing = androidx.compose.animation.core.LinearEasing))
-            beam.snapTo(BEAM_IDLE)
-            kotlinx.coroutines.delay(BEAM_REST_MS)
         }
     }
     Box(modifier) {
@@ -194,9 +194,8 @@ fun SlideFocusHost(
 
 /** Out of the way: anything outside 0..1 means no light is travelling. */
 private const val BEAM_IDLE = -1f
-/** Once round in a little under a second: quick enough to feel like an arrival, slow enough to follow. */
-private const val BEAM_RUN_MS = 900
-private const val BEAM_REST_MS = 4200L
+/** Once round: slow enough to follow with the eye, quick enough that the card never looks still. */
+private const val BEAM_RUN_MS = 2200
 
 /** Where the box goes when it is not the whole focusable — a poster's art, not its title — set by [slideRegion]. */
 class SlideRegion {

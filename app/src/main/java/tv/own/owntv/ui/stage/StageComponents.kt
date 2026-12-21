@@ -135,8 +135,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeam(phase
     val ring = BEAM_RING * px
     val r = (radius.toPx() - ring / 2f).coerceAtLeast(0f)
     val ink = Color.White
-    // Brightest as it arrives and fading as it goes, so it reads as one light travelling and not a ring blinking.
-    val carry = kotlin.math.sin(phase * Math.PI).toFloat()
+    // Even all the way round: it used to swell and fade across each lap, which read as the ring breathing rather
+    // than as something travelling along it, and between laps there was nothing to see at all.
+    val carry = 1f
     val stops = Array(BEAM_STEPS + 1) { i ->
         val at = i / BEAM_STEPS.toFloat()
         var behind = phase - at
