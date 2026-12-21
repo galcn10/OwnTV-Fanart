@@ -1920,9 +1920,10 @@
 1	technical	app/src/main/java/tv/own/owntv/glcn/Wallpapers.kt	✓
 1	technical	app/src/main/java/tv/own/owntv/glcn/WindowLook.kt	glcn_window_look
 1	technical	app/src/main/java/tv/own/owntv/glcn/WindowLook.kt	previous
+1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	%.1f
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	(
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	-
-1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	w342
+2	technical	app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt	w342
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	(en directo)
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	(t1)
 1	technical	app/src/main/java/tv/own/owntv/glcn/downloads/SportCover.kt	(t2)

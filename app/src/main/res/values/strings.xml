@@ -266,6 +266,9 @@
     <string name="glcn_zone_promotion">Promotion</string>
     <string name="glcn_zone_promotion_playoff">Promotion play-off</string>
     <string name="glcn_zone_qualifying">%1$s qualifying</string>
+    <string name="glcn_dl_details">Details</string>
+    <string name="glcn_dl_rating">%1$s out of 10</string>
+    <string name="glcn_dl_cast">Cast</string>
     <string name="glcn_emby_version_title">Best version on Emby</string>
     <string name="glcn_emby_version_desc">When the server holds the same title more than once, play the biggest picture, in films and in series. Off keeps to 1080 and under. A series can be set to one size of its own from its Options.</string>
     <string name="glcn_rx_target">Record to</string>

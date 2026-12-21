@@ -121,17 +121,105 @@ fun DlSort.next(): DlSort = DlSort.entries[(ordinal + 1) % DlSort.entries.size]
  * "(EN DIRECTO) …" or "A - B - Competition") are not looked up: a wrong film is worse than the channel's logo.
  */
 @Composable
-fun rememberFilmPoster(title: String, enabled: Boolean = true): String? {
+fun rememberFilmDetails(title: String, enabled: Boolean = true): tv.own.owntv.core.metadata.MovieDetails? {
     val clean = title.trim()
     val skip = !enabled || clean.startsWith("(") || clean.contains(" - ") || clean.length < 3
     val resolver: ProgrammeArtResolver = org.koin.compose.koinInject()
-    return produceState<String?>(null, clean) {
+    return produceState<tv.own.owntv.core.metadata.MovieDetails?>(null, clean) {
         value = if (skip) null else runCatching { resolver.filmFor(clean, null) }.getOrNull()
-            ?.posterPath?.let { MetadataImages.poster(it, "w342") }
     }.value
 }
 
-/** The pictures view: a card for each finished item, OK plays it, a long OK asks to delete it. */
+/** glcn: the poster of [rememberFilmDetails], which is all the card itself needs. */
+@Composable
+fun rememberFilmPoster(title: String, enabled: Boolean = true): String? =
+    rememberFilmDetails(title, enabled)?.posterPath?.let { MetadataImages.poster(it, "w342") }
+
+/** glcn: what can be done with the card under the focus. Only what applies is offered. */
+@Composable
+private fun DownloadCardMenu(
+    open: Boolean,
+    card: DlCard,
+    film: tv.own.owntv.core.metadata.MovieDetails?,
+    onClose: () -> Unit,
+    onDetails: () -> Unit,
+) {
+    if (!open) return
+    tv.own.owntv.ui.stage.StagePopup(onDismiss = onClose, title = card.title) {
+        card.play?.let { play ->
+            tv.own.owntv.ui.stage.StagePopupOption(
+                title = stringResource(R.string.content_play),
+                onClick = { onClose(); play() },
+            )
+        }
+        if (film != null) {
+            tv.own.owntv.ui.stage.StagePopupOption(
+                title = stringResource(R.string.glcn_dl_details),
+                onClick = onDetails,
+            )
+        }
+        tv.own.owntv.ui.stage.StagePopupOption(
+            title = stringResource(R.string.common_delete),
+            danger = true,
+            onClick = { onClose(); card.delete() },
+        )
+    }
+}
+
+/**
+ * glcn: what the film lookup knows about this recording — what it is about, what it scored, who is in it.
+ *
+ * It is the same lookup that found the card its poster, so nothing is asked of the network that was not asked
+ * already; this only shows what came back with it.
+ */
+@Composable
+private fun DownloadCardDetails(
+    open: Boolean,
+    film: tv.own.owntv.core.metadata.MovieDetails?,
+    onClose: () -> Unit,
+    onTrailer: (String) -> Unit,
+    onPlay: (() -> Unit)?,
+) {
+    if (!open || film == null) return
+    val facts = listOfNotNull(
+        film.year?.toString(),
+        film.rating?.takeIf { it > 0 }?.let { stringResource(R.string.glcn_dl_rating, String.format(java.util.Locale.getDefault(), "%.1f", it)) },
+        film.genres.take(2).takeIf { it.isNotEmpty() }?.joinToString(stringResource(R.string.content_epg_bits_separator)),
+    ).joinToString(stringResource(R.string.content_epg_bits_separator))
+    tv.own.owntv.ui.stage.StagePopup(
+        onDismiss = onClose,
+        title = film.title,
+        eyebrow = facts.takeIf { it.isNotEmpty() },
+        body = film.overview?.takeIf { it.isNotBlank() },
+    ) {
+        onPlay?.let {
+            tv.own.owntv.ui.stage.StagePopupOption(title = stringResource(R.string.content_play), onClick = it)
+        }
+        film.trailerKey?.let { key ->
+            tv.own.owntv.ui.stage.StagePopupOption(
+                title = stringResource(R.string.content_play_trailer),
+                onClick = { onTrailer(key) },
+            )
+        }
+        film.cast.take(4).takeIf { it.isNotEmpty() }?.let { cast ->
+            tv.own.owntv.ui.stage.StagePopupOption(
+                title = stringResource(R.string.glcn_dl_cast),
+                subtitle = cast.joinToString(stringResource(R.string.content_epg_bits_separator)) { it.name },
+                enabled = false,
+                onClick = {},
+            )
+        }
+    }
+}
+
+/**
+ * The pictures view: a card for each finished item, OK plays it, a long OK opens what can be done with it.
+ *
+ * glcn: a long OK used to go straight to "delete this?", which was the only thing a card could do besides play.
+ * A recording the guide's own film lookup recognises -- the same one that found the card its poster -- knows far
+ * more than that: what it is about, what it scored, whether there is a trailer. None of it was reachable, so the
+ * long OK now opens a short list, and the details sit behind it.
+ */
 @Composable
 fun DownloadsGrid(
     cards: List<DlCard>,
@@ -149,13 +237,30 @@ fun DownloadsGrid(
     ) {
         items(cards, key = { it.id }) { c ->
             val sport = if (c.art == null) coverSportOf(c.title, c.channel) else null
-            val found = if (c.art == null) rememberFilmPoster(c.title, enabled = sport == null || sport == CoverSport.OTHER || sport == CoverSport.DOCUMENTARY) else null
-            val picture = c.art ?: found
+            val film = if (c.art == null) rememberFilmDetails(c.title, enabled = sport == null || sport == CoverSport.OTHER || sport == CoverSport.DOCUMENTARY) else null
+            val picture = c.art ?: film?.posterPath?.let { MetadataImages.poster(it, "w342") }
+            var menuOpen by remember(c.id) { mutableStateOf(false) }
+            var detailsOpen by remember(c.id) { mutableStateOf(false) }
+            var trailer by remember(c.id) { mutableStateOf<String?>(null) }
+            DownloadCardMenu(
+                open = menuOpen, card = c, film = film,
+                onClose = { menuOpen = false },
+                onDetails = { menuOpen = false; detailsOpen = true },
+            )
+            DownloadCardDetails(
+                open = detailsOpen, film = film,
+                onClose = { detailsOpen = false },
+                onTrailer = { key -> detailsOpen = false; trailer = key },
+                onPlay = c.play?.let { play -> { detailsOpen = false; play() } },
+            )
+            trailer?.let { key ->
+                tv.own.owntv.ui.components.TrailerPlayerScreen(videoKey = key, title = c.title, onExit = { trailer = null })
+            }
             StagePoster(
                 title = c.title,
                 line = c.line,
                 onClick = { c.play?.invoke() ?: c.delete() },
-                onLongClick = c.delete,
+                onLongClick = { menuOpen = true },
                 width = 188.mpx,
                 height = 282.mpx,
                 modifier = Modifier.focusRequester(focusOf(c.id)).onFocusChanged { if (it.hasFocus) onFocused(c.id) },
