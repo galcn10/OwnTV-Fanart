@@ -31,7 +31,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.drawStageFocus
-import tv.own.owntv.ui.stage.drawFocusBeamOnly
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageAccent
 import tv.own.owntv.ui.theme.mpx
@@ -136,25 +135,6 @@ fun SlideFocusHost(
     LaunchedEffect(on) {
         if (on && st.arrived) { st.arrived = false; st.alpha.snapTo(1f) } else st.alpha.animateTo(if (on) 1f else 0f, fade)
     }
-    // glcn: the light that runs round the box -- once as the focus lands on something new, and again every few
-    // seconds while it rests there.
-    //
-    // Only the animations setting turns it off. It was behind DeviceClass.richMotion at first, with the slow zoom
-    // and the drifting backdrops, and that was the wrong company: those run without pause for as long as
-    // something is on screen, while this is nine tenths of a second every five, on the one box that has focus.
-    // A SHIELD read as modest -- its first core reports a modest clock -- lost an effect it can carry easily.
-    // Modo ligero never gets here at all: it draws no sliding box.
-    val beamOn = tv.own.owntv.ui.theme.animationsOn
-    val beam = remember { Animatable(BEAM_IDLE) }
-    LaunchedEffect(st.current, beamOn) {
-        if (!beamOn || st.current == null) { beam.snapTo(BEAM_IDLE); return@LaunchedEffect }
-        // Round and round while the focus rests there, not a single lap: one lap and a long pause was easy to
-        // look straight at and miss, which is most of what a light round the focused card is for.
-        while (true) {
-            beam.snapTo(0f)
-            beam.animateTo(1f, tween(BEAM_RUN_MS, easing = androidx.compose.animation.core.LinearEasing))
-        }
-    }
     Box(modifier) {
         Canvas(Modifier.matchParentSize().onGloballyPositioned { st.origin = it.positionInWindow() }) {
             val a = st.alpha.value
@@ -190,34 +170,8 @@ fun SlideFocusHost(
             }
         }
         CompositionLocalProvider(LocalSlideFocus provides st, LocalPinnedRows provides pinned) { content() }
-        // glcn: the light goes over the cards, not under them.
-        //
-        // The box itself is drawn before the content, which is right -- it is a glow the card sits on. The light
-        // that travels along its edge is not: on a pill it showed, and on a poster the artwork covered it, so it
-        // appeared only where there was nothing on top. Its own layer above the content fixes that, and it draws
-        // the light alone, never the box, so nothing of the focus moves in front of what it surrounds.
-        if (beamOn) {
-            Canvas(Modifier.matchParentSize()) {
-                val a = st.alpha.value
-                val accent = st.accent
-                val phase = beam.value
-                if (a <= 0f || accent == null || phase !in 0f..1f) return@Canvas
-                val r = st.drawn
-                if (r.width <= 0f || r.height <= 0f) return@Canvas
-                inset(r.left - st.origin.x, r.top - st.origin.y, size.width - (r.right - st.origin.x), size.height - (r.bottom - st.origin.y)) {
-                    drawAtAlpha(a, Rect(0f, 0f, size.width, size.height)) {
-                        drawFocusBeamOnly(phase, st.radius, accent, palette)
-                    }
-                }
-            }
-        }
     }
 }
-
-/** Out of the way: anything outside 0..1 means no light is travelling. */
-private const val BEAM_IDLE = -1f
-/** Once round, unhurried: a slow shine along the edge, not something going past. */
-private const val BEAM_RUN_MS = 4000
 
 /** Where the box goes when it is not the whole focusable — a poster's art, not its title — set by [slideRegion]. */
 class SlideRegion {
@@ -325,7 +279,6 @@ fun Modifier.slidePop(st: SlideFocusState?, focused: Boolean): Modifier =
 const val CHANNEL_FOCUS_STIFFNESS = 760f
 const val CHANNEL_FOCUS_DAMPING = 0.76f
 
-/** glcn: a launcher-like pop — a small overshoot (about 6 % past the step), settled in a quarter of a second. */
 /** glcn: the farthest (in design px) a box travels from one list or menu to another; beyond it, no journey. */
 private const val CROSS_MAX_MPX = 300
 /** glcn: a pinned box holds only between cards of (nearly) one size, for at least / at most this long. */
@@ -334,6 +287,7 @@ private const val PIN_SAME_ROW = 0.25f
 private const val PIN_STILL_FRAMES = 3
 private const val PIN_MIN_MS = 90L
 private const val PIN_MAX_MS = 700L
+/** glcn: a launcher-like pop — a small overshoot (about 6 % past the step), settled in a quarter of a second. */
 private const val POP_DAMPING = 0.55f
 private const val POP_STIFFNESS = 420f
 

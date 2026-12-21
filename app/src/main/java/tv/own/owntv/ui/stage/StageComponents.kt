@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -112,6 +113,44 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageFocus(
 }
 
 /**
+ * glcn: a light that travels round the edge of this card while it holds the focus.
+ *
+ * It is drawn by the card, over its own artwork, and not by the sliding focus box. The box is painted before
+ * the content -- as it should be, since it is a glow the card sits on -- so a light carried there went under
+ * the artwork and showed only on things with nothing on top of them, the menu's pills. Here it belongs to the
+ * card, lands exactly on its border, and reaches nothing else.
+ *
+ * Only the card with the focus animates: everything else returns without starting a clock.
+ */
+@Composable
+fun Modifier.stageFocusBeam(active: Boolean, radius: Dp, a: StageAccent): Modifier {
+    if (!tv.own.owntv.ui.theme.animationsOn) return this
+    val palette = LocalStagePalette.current
+    val phase = remember { androidx.compose.animation.core.Animatable(-1f) }
+    androidx.compose.runtime.LaunchedEffect(active) {
+        if (!active) {
+            phase.snapTo(-1f)
+            return@LaunchedEffect
+        }
+        while (true) {
+            phase.snapTo(0f)
+            phase.animateTo(
+                1f,
+                androidx.compose.animation.core.tween(BEAM_LAP_MS, easing = androidx.compose.animation.core.LinearEasing),
+            )
+        }
+    }
+    return drawWithContent {
+        drawContent()
+        val p = phase.value
+        if (p in 0f..1f) drawFocusBeamOnly(p, radius, a, palette)
+    }
+}
+
+/** Once round, unhurried: a shine moving along the edge, not something going past. */
+private const val BEAM_LAP_MS = 5_000
+
+/**
  * glcn: a light that runs once round the edge of whatever has just taken focus, and again now and then while it
  * rests there.
  *
@@ -131,7 +170,9 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeamOnly(phase: Fl
     val px = 1.mpx.toPx()
     val ring = BEAM_RING * px
     val r = (radius.toPx() - ring / 2f).coerceAtLeast(0f)
-    val ink = Color.White
+    // glcn: the accent's own colour, lifted towards white rather than replaced by it. Pure white read as a
+    // different thing passing over the border; lifted, it is the border itself catching the light.
+    val ink = androidx.compose.ui.graphics.lerp(a.accent, Color.White, BEAM_WHITE)
     // Even all the way round: it used to swell and fade across each lap, which read as the ring breathing rather
     // than as something travelling along it, and between laps there was nothing to see at all.
     val carry = 1f
@@ -163,7 +204,9 @@ private const val BEAM_RING = 2f
 /** Enough to read as a smooth light; a stop every 15 degrees. */
 private const val BEAM_STEPS = 24
 private const val BEAM_TAIL = 0.34f
-private const val BEAM_STRENGTH = 0.55f
+private const val BEAM_STRENGTH = 0.5f
+/** How far towards white the accent is lifted: a glow of its own colour, not a white light. */
+private const val BEAM_WHITE = 0.3f
 /** The halo: wider than the ring and much fainter, so the light has something to bleed into. */
 private const val BEAM_HALO = 2.0f
 private const val BEAM_HALO_ALPHA = 0.22f
@@ -1089,6 +1132,7 @@ fun StagePoster(
         Box(
             Modifier
                 .then(if (fillWidth) Modifier.fillMaxWidth().height(height) else Modifier.size(width, height))
+                .stageFocusBeam(focused, r, accent)
                 .then(if (slide != null) Modifier.slideRegion(region) else Modifier)
                 .then(
                     if (focused && slide != null) {
