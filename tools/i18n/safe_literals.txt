@@ -69,6 +69,7 @@
 1	technical	app/src/main/java/tv/own/owntv/OwnTVApp.kt	kotlinx.
 1	technical	app/src/main/java/tv/own/owntv/OwnTVApp.kt	libcore.
 1	technical	app/src/main/java/tv/own/owntv/OwnTVApp.kt	memory warning (level $level) ·
+1	log	app/src/main/java/tv/own/owntv/OwnTVApp.kt	motion rich=${tv.own.owntv.glcn.DeviceClass.richMotion} modest=${tv.own.owntv.glcn.DeviceClass.modest}
 1	technical	app/src/main/java/tv/own/owntv/OwnTVApp.kt	okhttp3.
 1	technical	app/src/main/java/tv/own/owntv/OwnTVApp.kt	okio.
 1	technical	app/src/main/java/tv/own/owntv/OwnTVApp.kt	org.apache.

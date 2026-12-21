@@ -136,9 +136,14 @@ fun SlideFocusHost(
         if (on && st.arrived) { st.arrived = false; st.alpha.snapTo(1f) } else st.alpha.animateTo(if (on) 1f else 0f, fade)
     }
     // glcn: the light that runs round the box -- once as the focus lands on something new, and again every few
-    // seconds while it rests there. It repaints the whole ring on every frame it runs, so a box that is not up to
-    // it, or anyone who has turned animations off, never starts it; Modo ligero draws no sliding box at all.
-    val beamOn = DeviceClass.richMotion && tv.own.owntv.ui.theme.animationsOn
+    // seconds while it rests there.
+    //
+    // Only the animations setting turns it off. It was behind DeviceClass.richMotion at first, with the slow zoom
+    // and the drifting backdrops, and that was the wrong company: those run without pause for as long as
+    // something is on screen, while this is nine tenths of a second every five, on the one box that has focus.
+    // A SHIELD read as modest -- its first core reports a modest clock -- lost an effect it can carry easily.
+    // Modo ligero never gets here at all: it draws no sliding box.
+    val beamOn = tv.own.owntv.ui.theme.animationsOn
     val beam = remember { Animatable(BEAM_IDLE) }
     LaunchedEffect(st.current, beamOn) {
         if (!beamOn || st.current == null) { beam.snapTo(BEAM_IDLE); return@LaunchedEffect }

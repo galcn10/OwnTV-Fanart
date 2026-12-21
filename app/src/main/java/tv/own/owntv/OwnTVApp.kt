@@ -193,6 +193,10 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         // the id rather than owning the assets (see SubtitleFontAssets).
         tv.own.owntv.player.SubtitleFontAssets.resourceOf = { it.subtitleFontResource }
         tv.own.owntv.glcn.DeviceClass.detect(this) // glcn: a modest box skips purely decorative motion
+        // glcn: and in the report, so an effect that fails to appear can be answered rather than guessed at.
+        tv.own.owntv.core.util.Perf.stamp(
+            "motion rich=${tv.own.owntv.glcn.DeviceClass.richMotion} modest=${tv.own.owntv.glcn.DeviceClass.modest}",
+        )
         Perf.stamp("prefs-loaded")
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.ERROR else Level.NONE)
