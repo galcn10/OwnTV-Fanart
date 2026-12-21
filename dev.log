@@ -1,8 +1,17 @@
-run=50675480721 sha=7b76caa01b9adba85b05cb21dfb3de29b0e27d3d
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt:1704:36 Unresolved reference 'seriesId'.
+run=50751446178 sha=578cee65163828a7edfd8478ca6c698d6255d8d7
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt:242:29 Unresolved reference 'remember'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt:242:46 Unresolved reference 'mutableStateOf'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt:243:32 Unresolved reference 'remember'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt:243:49 Unresolved reference 'mutableStateOf'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt:244:28 Unresolved reference 'remember'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt:244:45 Unresolved reference 'mutableStateOf'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt:256:22 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt:256:22 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt:256:22 Candidate 'fun <T, R> T.let(block: (T) -> R): R' is inapplicable because of a receiver type mismatch.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt:256:28 Cannot infer type for type parameter 'T'. Specify it explicitly.
 
 > Task :app:compileStandardReleaseKotlin FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797798268509.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797838128860.json
 
 --
 * What went wrong:
@@ -10,18 +19,18 @@ Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plu
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
    > Kotlin compiler: UNRESOLVED_REFERENCE
 --
-         Unresolved reference 'seriesId'.
-         Location: /home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt:1704
+         Unresolved reference 'remember'.
+         Location: /home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/glcn/downloads/DownloadsLayout.kt:242
 
 --
 org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 --
-Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'seriesId'.
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'remember'.
 	at org.jetbrains.kotlin.gradle.plugin.diagnostics.DefaultCompilerDiagnosticsProblemsReporter.reportCompilerMessage(CompilerDiagnosticsProblemsReporter.kt:63)
 	at org.jetbrains.kotlin.compilerRunner.btapi.ProblemsApiCompilerMessageRenderer.replayTo(ProblemsApiCompilerMessageRenderer.kt:88)
 --
-BUILD FAILED in 3m 48s
+BUILD FAILED in 5m 38s
 112 actionable tasks: 94 executed, 18 from cache
 Configuration cache entry stored.
