@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.CornerRadius
@@ -152,7 +153,7 @@ fun Modifier.stageFocusBeam(active: Boolean, style: StageFocus, radius: Dp, a: S
         if (box == null) {
             drawFocusBeamOnly(p, style, radius, a, palette)
         } else {
-            androidx.compose.ui.graphics.drawscope.inset(box.left, box.top, size.width - box.right, size.height - box.bottom) {
+            inset(box.left, box.top, size.width - box.right, size.height - box.bottom) {
                 drawFocusBeamOnly(p, style, radius, a, palette)
             }
         }
