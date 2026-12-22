@@ -188,12 +188,9 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeamOnly(phase: Fl
     // line. Drawing the light at a fixed distance from the card's edge, as this did at first, put it beside the
     // ring instead of on it -- near enough to be over the artwork, far enough never to look like the ring was
     // lit. These are the same numbers the rings themselves are drawn with.
-    val (ring, outset) = when {
-        palette.isLight && style == StageFocus.POSTER -> 4f * px to (3f * px + 2f * px)
-        palette.isLight -> 2.5f * px to -(1.25f * px)
-        style == StageFocus.POSTER -> 3.5f * px to (3f * px + 1.75f * px)
-        else -> EMBER_RING * px to -(EMBER_RING * px / 2f)
-    }
+    // TEMPORAL (prueba): grueso y pegado por dentro del borde, para que no pueda caer fuera de ningun recorte.
+    val ring = 6f * px
+    val outset = -(ring / 2f)
     val r = (radius.toPx() + outset).coerceAtLeast(0f)
     // glcn: the accent's own colour, lifted towards white rather than replaced by it. Pure white read as a
     // different thing passing over the border; lifted, it is the border itself catching the light.
@@ -220,7 +217,6 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeamOnly(phase: Fl
             cornerRadius = CornerRadius(r),
             style = androidx.compose.ui.graphics.drawscope.Stroke(width),
             alpha = if (width > ring) BEAM_HALO_ALPHA else 1f,
-            blendMode = androidx.compose.ui.graphics.BlendMode.Plus,
         )
     }
 }
@@ -228,12 +224,12 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeamOnly(phase: Fl
 /** Enough to read as a smooth light; a stop every 15 degrees. */
 private const val BEAM_STEPS = 24
 private const val BEAM_TAIL = 0.34f
-private const val BEAM_STRENGTH = 0.5f
+private const val BEAM_STRENGTH = 1f
 /** How far towards white the accent is lifted: a glow of its own colour, not a white light. */
-private const val BEAM_WHITE = 0.3f
+private const val BEAM_WHITE = 0.85f
 /** The halo: wider than the ring and much fainter, so the light has something to bleed into. */
-private const val BEAM_HALO = 2.0f
-private const val BEAM_HALO_ALPHA = 0.22f
+private const val BEAM_HALO = 3.5f
+private const val BEAM_HALO_ALPHA = 0.7f
 
 private const val ACCESSIBLE_RING = 5f
 
