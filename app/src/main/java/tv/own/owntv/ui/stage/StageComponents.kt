@@ -161,7 +161,7 @@ fun Modifier.stageFocusBeam(active: Boolean, style: StageFocus, radius: Dp, a: S
 }
 
 /** Once round, unhurried: a shine moving along the edge, not something going past. */
-private const val BEAM_LAP_MS = 5_000
+private const val BEAM_LAP_MS = 4_000
 
 /**
  * glcn: a light that runs once round the edge of whatever has just taken focus, and again now and then while it
@@ -188,9 +188,12 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeamOnly(phase: Fl
     // line. Drawing the light at a fixed distance from the card's edge, as this did at first, put it beside the
     // ring instead of on it -- near enough to be over the artwork, far enough never to look like the ring was
     // lit. These are the same numbers the rings themselves are drawn with.
-    // TEMPORAL (prueba): grueso y pegado por dentro del borde, para que no pueda caer fuera de ningun recorte.
-    val ring = 6f * px
-    val outset = -(ring / 2f)
+    val (ring, outset) = when {
+        palette.isLight && style == StageFocus.POSTER -> 4f * px to (3f * px + 2f * px)
+        palette.isLight -> 2.5f * px to -(1.25f * px)
+        style == StageFocus.POSTER -> 3.5f * px to (3f * px + 1.75f * px)
+        else -> EMBER_RING * px to -(EMBER_RING * px / 2f)
+    }
     val r = (radius.toPx() + outset).coerceAtLeast(0f)
     // glcn: the accent's own colour, lifted towards white rather than replaced by it. Pure white read as a
     // different thing passing over the border; lifted, it is the border itself catching the light.
@@ -217,6 +220,7 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeamOnly(phase: Fl
             cornerRadius = CornerRadius(r),
             style = androidx.compose.ui.graphics.drawscope.Stroke(width),
             alpha = if (width > ring) BEAM_HALO_ALPHA else 1f,
+            blendMode = androidx.compose.ui.graphics.BlendMode.Plus,
         )
     }
 }
@@ -224,12 +228,12 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeamOnly(phase: Fl
 /** Enough to read as a smooth light; a stop every 15 degrees. */
 private const val BEAM_STEPS = 24
 private const val BEAM_TAIL = 0.34f
-private const val BEAM_STRENGTH = 1f
+private const val BEAM_STRENGTH = 0.7f
 /** How far towards white the accent is lifted: a glow of its own colour, not a white light. */
-private const val BEAM_WHITE = 0.85f
+private const val BEAM_WHITE = 0.45f
 /** The halo: wider than the ring and much fainter, so the light has something to bleed into. */
-private const val BEAM_HALO = 3.5f
-private const val BEAM_HALO_ALPHA = 0.7f
+private const val BEAM_HALO = 2.4f
+private const val BEAM_HALO_ALPHA = 0.3f
 
 private const val ACCESSIBLE_RING = 5f
 
@@ -1153,6 +1157,12 @@ fun StagePoster(
             Modifier
                 .then(if (fillWidth) Modifier.fillMaxWidth().height(height) else Modifier.size(width, height))
                 .then(if (slide != null) Modifier.slideRegion(region) else Modifier)
+                // glcn: here, on the piece itself, because here the size already is what the ring frames. Put on
+                // the column above -- artwork with the title under it -- the light needed that piece worked out
+                // from window coordinates, and that sum never came out: the posters of Inicio, Peliculas and
+                // Series showed nothing at all, while the live cards, which frame the whole of themselves and so
+                // skip the sum, showed it fine.
+                .stageFocusBeam(focused, StageFocus.POSTER, r, accent)
                 .then(
                     if (focused && slide != null) {
                         // glcn: the popped card lifts off the page — a deeper shadow that grows with the pop.
@@ -1300,6 +1310,12 @@ fun StageStill(
             Modifier
                 .size(width, height)
                 .then(if (slide != null) Modifier.slideRegion(region) else Modifier)
+                // glcn: here, on the piece itself, because here the size already is what the ring frames. Put on
+                // the column above -- artwork with the title under it -- the light needed that piece worked out
+                // from window coordinates, and that sum never came out: the posters of Inicio, Peliculas and
+                // Series showed nothing at all, while the live cards, which frame the whole of themselves and so
+                // skip the sum, showed it fine.
+                .stageFocusBeam(focused, StageFocus.POSTER, r, accent)
                 // glcn: Home's landscape cards pop with the sliding box, as a launcher's tiles do.
                 .then(if (slide != null) Modifier.slidePop(slide, focused) else Modifier)
                 .then(
