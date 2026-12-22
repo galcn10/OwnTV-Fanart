@@ -214,8 +214,18 @@ fun Modifier.slideFocusReport(st: SlideFocusState, style: StageFocus, radius: Dp
     // Cards only. A pill is the size of its word and the light would be round it in an instant, which is noise;
     // on something the size of a card it is a slow shine along the border, which is the point.
     val cardLike = style == StageFocus.POSTER || style == StageFocus.FX
+    // Where this item sits, so the piece the box frames can be placed inside it.
+    var self by remember { mutableStateOf(Rect.Zero) }
     return this
-        .stageFocusBeam(cardLike && st.current === id, style, radius, accent)
+        .onGloballyPositioned { self = it.boundsInWindow() }
+        .stageFocusBeam(cardLike && st.current === id, style, radius, accent) {
+            val framed = if (region != null) rect else Rect.Zero
+            if (framed == Rect.Zero || self == Rect.Zero) {
+                null
+            } else {
+                Rect(framed.left - self.left, framed.top - self.top, framed.right - self.left, framed.bottom - self.top)
+            }
+        }
         .onFocusChanged {
             if (it.isFocused) {
                 // The gap from where the box was drawn to this item, so it starts where it is and glides in.

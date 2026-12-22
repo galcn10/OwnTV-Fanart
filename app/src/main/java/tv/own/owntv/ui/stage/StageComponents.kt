@@ -123,7 +123,7 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageFocus(
  * Only the card with the focus animates: everything else returns without starting a clock.
  */
 @Composable
-fun Modifier.stageFocusBeam(active: Boolean, style: StageFocus, radius: Dp, a: StageAccent): Modifier {
+fun Modifier.stageFocusBeam(active: Boolean, style: StageFocus, radius: Dp, a: StageAccent, area: () -> androidx.compose.ui.geometry.Rect? = { null }): Modifier {
     if (!tv.own.owntv.ui.theme.animationsOn) return this
     val palette = LocalStagePalette.current
     val phase = remember { androidx.compose.animation.core.Animatable(-1f) }
@@ -143,7 +143,19 @@ fun Modifier.stageFocusBeam(active: Boolean, style: StageFocus, radius: Dp, a: S
     return drawWithContent {
         drawContent()
         val p = phase.value
-        if (p in 0f..1f) drawFocusBeamOnly(p, style, radius, a, palette)
+        if (p !in 0f..1f) return@drawWithContent
+        // glcn: round the part the ring frames, which is not always the whole of what takes the focus. A poster
+        // reports its column -- artwork with its title underneath -- and names the artwork alone as the piece the
+        // box wraps. Drawn round the column, the light ran below the picture and nowhere near the ring, which is
+        // why it showed on the live cards, where the two are the same thing, and on nothing else.
+        val box = area()
+        if (box == null) {
+            drawFocusBeamOnly(p, style, radius, a, palette)
+        } else {
+            androidx.compose.ui.graphics.drawscope.inset(box.left, box.top, size.width - box.right, size.height - box.bottom) {
+                drawFocusBeamOnly(p, style, radius, a, palette)
+            }
+        }
     }
 }
 
