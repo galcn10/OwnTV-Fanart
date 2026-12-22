@@ -161,7 +161,7 @@ fun Modifier.stageFocusBeam(active: Boolean, style: StageFocus, radius: Dp, a: S
 }
 
 /** Once round, unhurried: a shine moving along the edge, not something going past. */
-private const val BEAM_LAP_MS = 4_000
+private const val BEAM_LAP_MS = 5_200
 
 /**
  * glcn: a light that runs once round the edge of whatever has just taken focus, and again now and then while it
@@ -227,13 +227,13 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBeamOnly(phase: Fl
 
 /** Enough to read as a smooth light; a stop every 15 degrees. */
 private const val BEAM_STEPS = 24
-private const val BEAM_TAIL = 0.34f
-private const val BEAM_STRENGTH = 0.7f
+private const val BEAM_TAIL = 0.2f
+private const val BEAM_STRENGTH = 0.6f
 /** How far towards white the accent is lifted: a glow of its own colour, not a white light. */
-private const val BEAM_WHITE = 0.45f
+private const val BEAM_WHITE = 0.22f
 /** The halo: wider than the ring and much fainter, so the light has something to bleed into. */
 private const val BEAM_HALO = 2.4f
-private const val BEAM_HALO_ALPHA = 0.3f
+private const val BEAM_HALO_ALPHA = 0.25f
 
 private const val ACCESSIBLE_RING = 5f
 
@@ -419,6 +419,10 @@ fun StageSurface(
             // glcn: under a pinned box a poster card does not grow — the box behind it would be hidden by it.
             .stageLift(focused && !(slide != null && focusStyle == StageFocus.POSTER), focusStyle)
             .then(if (slide != null) Modifier.slideFocusReport(slide, focusStyle, radius, accent) else Modifier)
+            // glcn: the light round the focus belongs to the card, not to the sliding box, so it reaches cards on
+            // screens that have no box at all -- the sports cards were missing it for exactly that reason. Cards
+            // only: on a pill the size of a word the light would be round it in an instant, which is noise.
+            .stageFocusBeam(focused && (focusStyle == StageFocus.FX || focusStyle == StageFocus.POSTER), focusStyle, radius, accent)
             .then(if (focused && focusDecor && !sliding) Modifier.stageFocusDecor(focusStyle, radius, accent, palette) else if (focused) Modifier else idle)
             .stageClickable(interaction, enabled, onClick, onLongClick)
             // glcn: where the focused item is, so a long-press menu can open beside it (MenuAnchor).

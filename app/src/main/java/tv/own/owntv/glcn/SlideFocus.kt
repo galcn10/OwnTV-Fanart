@@ -31,7 +31,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.drawStageFocus
-import tv.own.owntv.ui.stage.stageFocusBeam
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageAccent
 import tv.own.owntv.ui.theme.mpx
@@ -213,11 +212,7 @@ fun Modifier.slideFocusReport(st: SlideFocusState, style: StageFocus, radius: Dp
     //
     // Cards only. A pill is the size of its word and the light would be round it in an instant, which is noise;
     // on something the size of a card it is a slow shine along the border, which is the point.
-    val cardLike = style == StageFocus.POSTER || style == StageFocus.FX
-    // Only where the item frames the whole of itself. A poster frames a part of its column, and that part
-    // draws its own light, over the artwork, where no coordinates have to be worked out.
     return this
-        .stageFocusBeam(cardLike && region == null && st.current === id, style, radius, accent)
         .onFocusChanged {
             if (it.isFocused) {
                 // The gap from where the box was drawn to this item, so it starts where it is and glides in.
