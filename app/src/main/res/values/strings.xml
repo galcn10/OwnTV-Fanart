@@ -325,4 +325,8 @@
     <string name="glcn_foryou_keep_title">Keep For you?</string>
     <string name="glcn_foryou_keep_body">You can change the Home layout at any time in Settings › Fanart.</string>
     <string name="glcn_foryou_keep_back">Back to the previous one</string>
+    <string name="glcn_setup_community_title">Join the community</string>
+    <string name="glcn_setup_community_sub">News, help and polls on what comes next, in our Telegram group. Scan the code with your phone to join.</string>
+    <string name="glcn_setup_community_name">OwnTV Fanart on Telegram</string>
+    <string name="glcn_setup_community_qr">QR code to the OwnTV Fanart Telegram group</string>
 </resources>

@@ -69,7 +69,7 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
-private enum class Step { WELCOME, DISPLAY_SIZE, DISCLAIMER, GLCN_STYLE, GLCN_HOME, SETUP_CHOICE, SYNC_DEVICE, CREATE_PROFILE, ADD_CONTENT, ADD_SOURCE_REMOTE, ADD_SOURCE, IMPORTING, EXISTING, IMPORT_BACKUP_CHOOSER, IMPORT_BACKUP_REMOTE, IMPORT_BACKUP }
+private enum class Step { WELCOME, DISPLAY_SIZE, DISCLAIMER, GLCN_STYLE, GLCN_HOME, GLCN_COMMUNITY, SETUP_CHOICE, SYNC_DEVICE, CREATE_PROFILE, ADD_CONTENT, ADD_SOURCE_REMOTE, ADD_SOURCE, IMPORTING, EXISTING, IMPORT_BACKUP_CHOOSER, IMPORT_BACKUP_REMOTE, IMPORT_BACKUP }
 
 /**
  * Onboarding for one profile. [firstRun] shows language/welcome/disclaimer; otherwise it
@@ -121,7 +121,9 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
             )
             // glcn: the style and Home's layout, chosen before anything else so the rest of setup wears them.
             Step.GLCN_STYLE -> StyleStep(onNext = { step = Step.GLCN_HOME }, onBack = { step = Step.DISCLAIMER })
-            Step.GLCN_HOME -> HomeLayoutStep(onNext = { step = Step.SETUP_CHOICE }, onBack = { step = Step.GLCN_STYLE })
+            Step.GLCN_HOME -> HomeLayoutStep(onNext = { step = Step.GLCN_COMMUNITY }, onBack = { step = Step.GLCN_STYLE })
+            // glcn: the Telegram group, once, on the way to the setup choice.
+            Step.GLCN_COMMUNITY -> CommunityStep(onNext = { step = Step.SETUP_CHOICE }, onBack = { step = Step.GLCN_HOME })
             // First decision: start fresh or bring everything back from a backup (profiles included —
             // no point creating a profile first that the restore would replace).
             Step.SETUP_CHOICE -> {
@@ -130,7 +132,7 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                     step = WizardStep.PROFILE,
                     title = stringResource(R.string.setup_set_up_owntv),
                     sub = stringResource(R.string.setup_setup_choice_description),
-                    back = WizardAction(stringResource(R.string.common_back), { step = Step.GLCN_HOME }),
+                    back = WizardAction(stringResource(R.string.common_back), { step = Step.GLCN_COMMUNITY }),
                     next = null,
                 ) {
                     WizardCards(

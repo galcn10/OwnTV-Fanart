@@ -323,4 +323,8 @@
     <string name="glcn_foryou_keep_title">¿Te quedas con Para ti?</string>
     <string name="glcn_foryou_keep_body">Puedes cambiar el diseño del Inicio cuando quieras en Ajustes › Fanart.</string>
     <string name="glcn_foryou_keep_back">Volver al anterior</string>
+    <string name="glcn_setup_community_title">Únete a la comunidad</string>
+    <string name="glcn_setup_community_sub">Novedades, ayuda y encuestas sobre lo que viene, en nuestro grupo de Telegram. Escanea el código con el móvil para unirte.</string>
+    <string name="glcn_setup_community_name">OwnTV Fanart en Telegram</string>
+    <string name="glcn_setup_community_qr">Código QR del grupo de Telegram de OwnTV Fanart</string>
 </resources>

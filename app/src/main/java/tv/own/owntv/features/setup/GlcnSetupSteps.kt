@@ -131,3 +131,40 @@ internal fun HomeLayoutStep(onNext: () -> Unit, onBack: () -> Unit) {
         )
     }
 }
+
+/**
+ * glcn: first-run "Join the community" — the Telegram group's QR, once, before the setup choice. It sits here
+ * and not at the very end because setup ends in many places (new playlist, restore, sync from another
+ * device, continuing in the background); this is the last screen every new install passes through.
+ */
+@Composable
+internal fun CommunityStep(onNext: () -> Unit, onBack: () -> Unit) {
+    WizardFrame(
+        step = WizardStep.DISPLAY,
+        title = stringResource(R.string.glcn_setup_community_title),
+        sub = stringResource(R.string.glcn_setup_community_sub),
+        back = WizardAction(stringResource(R.string.common_back), onBack),
+        next = WizardAction(stringResource(R.string.setup_continue), onNext, rememberFirstFocus()),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(28.mpx),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            modifier = Modifier.padding(top = 8.mpx),
+        ) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.telegram_qr_fanart),
+                contentDescription = stringResource(R.string.glcn_setup_community_qr),
+                modifier = Modifier.size(200.mpx).background(Color.White, RoundedCornerShape(16.mpx)),
+            )
+            Column {
+                Text(stringResource(R.string.glcn_setup_community_name), style = stageText(22, 800), color = StageColors.Text)
+                Text(
+                    tv.own.owntv.features.shell.components.GLCN_TELEGRAM_LINK,
+                    style = stageText(19, 600),
+                    color = StageColors.Muted,
+                    modifier = Modifier.padding(top = 6.mpx),
+                )
+            }
+        }
+    }
+}
