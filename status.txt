@@ -1,0 +1,4 @@
+status=cancelled
+app=5227e53ebc160e358b1850416dbbdc3b83dc1046
+core=42897f3c0951e49c404f0e4d47067ec893893dad
+run=https://github.com/galcn10/OwnTV-Fanart/actions/runs/51942656847
