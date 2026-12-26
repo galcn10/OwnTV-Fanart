@@ -63,3 +63,5 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 
 - 🩹 La lista grande del reproductor ya no cierra la app en polaco (y otros idiomas con forma «many»): el texto «N films» esperaba un número y recibía el número ya formateado. Lo reportó un usuario de Reddit.
 - 🔄 Local sync no longer fails on a device that has just been installed. With no profile yet, the active one is "nobody", and sync maps the other device's data onto it instead of creating one, so every row was written against a profile that does not exist and all the screen could say was that something went wrong. Creating a profile by hand first was the only way through. The profile is now made on arrival, with the name it has on the device being copied from. Reported by a user of the original app.
+
+- 🇵🇱 Polaco completo: los ~920 textos propios de Fanart (app y núcleo) que salían en inglés. Comprobados los marcadores (%1$s, %d…) y las formas de plural polacas (one/few/many/other).

@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- glcn: Polish for the texts OwnTV Fanart adds. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="glcn_stat_names">
+        <item>Posiadanie piłki</item>
+        <item>Strzały na bramkę</item>
+        <item>Celne</item>
+        <item>Próby strzałów</item>
+        <item>Strzały</item>
+        <item>Faule</item>
+        <item>Żółte kartki</item>
+        <item>Czerwone kartki</item>
+        <item>Spalone</item>
+        <item>Rzuty rożne</item>
+        <item>Obrony</item>
+        <item>Celność %</item>
+        <item>Gole z karnych</item>
+        <item>Wykonane karne</item>
+        <item>Celne podania</item>
+        <item>Podania</item>
+        <item>Skuteczność podań %</item>
+        <item>Celne dośrodkowania</item>
+        <item>Dośrodkowania</item>
+        <item>Dośrodkowania %</item>
+        <item>Długie podania</item>
+        <item>Celne długie podania</item>
+        <item>Długie podania %</item>
+        <item>Zablokowane strzały</item>
+        <item>Skuteczne odbiory</item>
+        <item>Odbiory</item>
+        <item>Odbiory %</item>
+        <item>Przechwyty</item>
+        <item>Skuteczne wybicia</item>
+        <item>Wybicia</item>
+        <item>Bilans bramek</item>
+        <item>Gole łącznie</item>
+        <item>Asysty</item>
+        <item>Gole stracone</item>
+        <item>Gole</item>
+        <item>Mecze</item>
+        <item>Zwycięstwa</item>
+        <item>Porażki</item>
+        <item>Remisy</item>
+        <item>Rzuty z gry %</item>
+        <item>Za trzy %</item>
+        <item>Rzuty wolne %</item>
+        <item>Zbiórki</item>
+        <item>Zbiórki w ataku</item>
+        <item>Zbiórki w obronie</item>
+        <item>Przechwyty</item>
+        <item>Bloki</item>
+        <item>Straty</item>
+        <item>Straty łącznie</item>
+        <item>Straty drużyny</item>
+        <item>Punkty po stratach</item>
+        <item>Punkty z kontry</item>
+        <item>Punkty spod kosza</item>
+        <item>Największa przewaga</item>
+        <item>Faule techniczne</item>
+        <item>Faule techniczne łącznie</item>
+        <item>Faule niesportowe</item>
+        <item>Punkty</item>
+    </string-array>
+    <string name="content_search_channels">Szukaj kanałów\u2026</string>
+    <string name="content_search_movies">Szukaj filmów…</string>
+    <string name="content_search_series">Szukaj seriali…</string>
+    <string name="glcn_star_action">Daj gwiazdkę na GitHubie</string>
+    <string name="glcn_star_title">Podoba Ci się OwnTV Fanart?</string>
+    <string name="glcn_star_body">Wesprzyj projekt ⭐ na GitHubie. Dziękujemy!</string>
+    <string name="glcn_star_scan">Zeskanuj kod QR telefonem.</string>
+    <string name="glcn_star_qr">Kod QR do tego projektu na GitHubie</string>
+    <string name="glcn_star_close">Zamknij</string>
+    <string name="glcn_star_google">Możesz zalogować się kontem Google.</string>
+    <string name="glcn_star_later">Nie teraz</string>
+    <string name="glcn_star_done">Już dałem ⭐</string>
+    <string name="glcn_apps_recent">Ostatnio używane</string>
+    <string name="glcn_apps_group_video">Wideo</string>
+    <string name="glcn_apps_group_music">Muzyka</string>
+    <string name="glcn_apps_group_games">Gry</string>
+    <string name="glcn_apps_group_other">Inne aplikacje</string>
+    <string name="glcn_wall_title">Tapety</string>
+    <string name="glcn_wall_animated">Animowane</string>
+    <string name="glcn_wall_ondas">Fale</string>
+    <string name="glcn_wall_brillos">Błyski</string>
+    <string name="glcn_wall_desc">Przesuwaj się po nich, aby zobaczyć każdą w tle · OK ustawia · Wstecz zostawia Twoją</string>
+    <string name="glcn_wall_dark">Ciemne</string>
+    <string name="glcn_wall_light">Jasne</string>
+    <string name="glcn_wall_photos">Zdjęcia</string>
+    <string name="glcn_wall_downloading">Pobieranie… %1$d%%</string>
+    <string name="glcn_wall_failed">Nie udało się pobrać. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="glcn_wall_credit">Tapety: zdjęcia z Unsplash (licencja Unsplash)</string>
+    <string name="glcn_wall_bruma_perla">Perłowa mgła</string>
+    <string name="glcn_wall_amanecer_pastel">Pastelowy świt</string>
+    <string name="glcn_wall_arena">Piasek</string>
+    <string name="glcn_src_synced_ago">Zaktualizowano %s</string>
+    <string name="glcn_src_never_synced">Jeszcze nie zaktualizowano</string>
+    <string name="glcn_src_expires_today">Wygasa dziś</string>
+    <string name="glcn_src_expired">Wygasła</string>
+    <plurals name="glcn_src_expires_days">
+        <item quantity="one">Wygasa jutro</item>
+        <item quantity="few">Wygasa za %d dni</item>
+        <item quantity="many">Wygasa za %d dni</item>
+        <item quantity="other">Wygasa za %d dnia</item>
+    </plurals>
+    <string name="glcn_src_state_ok">Aktualna</string>
+    <string name="glcn_src_state_stale">Stara</string>
+    <string name="glcn_src_state_error">Błąd</string>
+    <string name="glcn_src_state_expiring">Wkrótce wygasa</string>
+    <string name="glcn_src_state_off">Wyłączona</string>
+    <string name="glcn_src_off_line">Wyłączona: niewidoczna i nieaktualizowana</string>
+    <string name="glcn_src_update">Aktualizuj</string>
+    <string name="glcn_src_retry">Spróbuj ponownie</string>
+    <string name="glcn_src_more">Więcej opcji</string>
+    <string name="glcn_src_status">Stan i połączenie</string>
+    <string name="glcn_src_turn_off">Wyłącz</string>
+    <string name="glcn_src_turn_on">Włącz</string>
+    <string name="glcn_src_turn_off_line">Zostaje, ale jest wszędzie ukryta i przestaje się aktualizować</string>
+    <string name="glcn_src_mark">Kolor i etykieta</string>
+    <string name="glcn_src_mark_line">Oznaczenie, z której listy pochodzi rząd</string>
+    <string name="glcn_src_mark_tag">Etykieta</string>
+    <string name="glcn_src_mark_tag_hint">Do 6 liter. Zostaw puste, aby użyć automatycznej.</string>
+    <string name="glcn_src_mark_auto">Automatyczna</string>
+    <string name="glcn_src_mark_colour">Kolor %d</string>
+    <string name="glcn_src_expiry_toast">Lista %1$s wygasa %2$s</string>
+    <string name="glcn_wall_humo">Turkusowa mgiełka</string>
+    <string name="glcn_wall_via_lactea">Droga Mleczna</string>
+    <string name="glcn_wall_aurora_nieve">Zorza nad śniegiem</string>
+    <string name="glcn_wall_aurora_pinos">Zorza i sosny</string>
+    <string name="glcn_wall_puerto">Port w czasie burzy</string>
+    <string name="glcn_wall_bosque">Mglisty las</string>
+    <string name="glcn_wall_nieve_violeta">Fioletowy śnieg</string>
+    <string name="glcn_wall_siluetas">Grzbiety o zmierzchu</string>
+    <string name="glcn_wall_pico_lila">Liliowy szczyt</string>
+    <string name="glcn_wall_nubes_rosa">Różowe morze chmur</string>
+    <string name="glcn_wall_duna">Biała wydma</string>
+    <string name="glcn_wall_mar_beige">Blade morze</string>
+    <string name="glcn_wall_muelle">Molo</string>
+    <string name="glcn_wall_valle">Mglista dolina</string>
+    <string name="glcn_wall_cordillera">Różowe pasmo górskie</string>
+    <string name="glcn_gate_wall_title">Tło ekranu profili</string>
+    <string name="glcn_gate_wall_desc">Co ekran profili pokazuje za nazwami.</string>
+    <string name="glcn_gate_wall_basic">Podstawowe</string>
+    <string name="glcn_gate_wall_none">Brak</string>
+    <string name="glcn_gate_wall_app">Tło aplikacji</string>
+    <string name="glcn_theme_fixed">Ustalone przez styl %1$s</string>
+    <string name="glcn_theme_fixed_help">Każdy styl jest stworzony do swojego tonu, jasnego lub ciemnego. Aby samemu wybrać ton, najpierw wyłącz styl w Styl.</string>
+    <string name="glcn_avatar_characters">Postacie</string>
+    <string name="glcn_avatar_objects">Przedmioty</string>
+    <string name="glcn_wall_nieve">Opady śniegu</string>
+    <string name="glcn_wall_fugaces">Spadające gwiazdy</string>
+    <string name="glcn_wall_bokeh">Światła miasta</string>
+    <string name="glcn_wall_nacar">Perła</string>
+    <string name="glcn_wall_amanecer">Świt</string>
+    <string name="glcn_wall_petalos">Płatki</string>
+    <string name="glcn_recent_clear_all">Wyczyść wszystkie ostatnie kanały</string>
+    <string name="glcn_wall_option">Tapety aplikacji</string>
+    <plurals name="glcn_deck_films">
+        <item quantity="one">%1$s film</item>
+        <item quantity="few">%1$s filmy</item>
+        <item quantity="many">%1$s filmów</item>
+        <item quantity="other">%1$s filmu</item>
+    </plurals>
+    <plurals name="glcn_deck_channels">
+        <item quantity="one">%1$s kanał</item>
+        <item quantity="few">%1$s kanały</item>
+        <item quantity="many">%1$s kanałów</item>
+        <item quantity="other">%1$s kanału</item>
+    </plurals>
+    <plurals name="glcn_deck_series">
+        <item quantity="one">%1$s serial</item>
+        <item quantity="few">%1$s seriale</item>
+        <item quantity="many">%1$s seriali</item>
+        <item quantity="other">%1$s serialu</item>
+    </plurals>
+    <string name="glcn_deck_group_hidden">Grupa ukryta. Pokażesz ją ponownie w Ustawienia › Dostosuj.</string>
+    <string name="glcn_deck_manage_title">Zarządzaj grupami</string>
+    <string name="glcn_deck_manage_hint">OK pokazuje lub ukrywa · Wstecz wraca</string>
+    <string name="glcn_guide_matches">W przewodniku: %1$d · OK przenosi do programu</string>
+    <string name="glcn_on_air_now">TERAZ NA ANTENIE</string>
+    <string name="glcn_recent_forget_body">Wyczyść ostatnio oglądane kanały: tylko ten albo wszystkie. Filmy i seriale mają swoje osobno.</string>
+    <string name="glcn_recent_forget_one">Usuń %1$s</string>
+    <string name="glcn_recent_forget_all">Wyczyść wszystkie</string>
+    <string name="glcn_recent_forget_hint">Usuń</string>
+    <string name="glcn_badges_title">Oznaczenia jakości</string>
+    <string name="glcn_badges_text">Tekst</string>
+    <string name="glcn_badges_elite">Elite Badges (leonevz)</string>
+    <string name="glcn_badges_custom">Inny pakiet (adres)</string>
+    <string name="glcn_badges_loading">Pobieranie pakietu oznaczeń…</string>
+    <string name="glcn_badges_failed">Nie udało się wczytać pakietu oznaczeń — pokazuję oznaczenia tekstowe</string>
+    <string name="glcn_badges_ready">Używane oznaczenia graficzne: %1$d</string>
+    <string name="glcn_badges_desc">4K, HDR, Atmos… jako tekst lub jako obrazki z pakietu oznaczeń</string>
+    <string name="glcn_badges_help">Pokazuj oznaczenia jakości (4K, Dolby Vision, TrueHD, 5.1…) jako tekstowe oznaczenia aplikacji albo jako obrazki z pakietu. Aplikacja nie zawiera żadnego pakietu: wybrany jest raz pobierany ze strony autora i zachowywany. Elite Badges tworzy leonevz. Oznaczenie, dla którego pakiet nie ma obrazka, zostaje tekstem.</string>
+    <string name="glcn_badges_url">Adres pakietu (badges.json)</string>
+    <string name="glcn_dream_hint">OK · otwórz</string>
+    <string name="glcn_dream_title">Wygaszacz Fanart</string>
+    <string name="glcn_dream_desc">Gdy TV odpoczywa: obrazy tego, co teraz leci, oraz Twoich filmów i seriali. OK otwiera to, co jest na ekranie. Wybierz go na stronie wygaszacza ekranu Androida.</string>
+    <string name="glcn_dream_on">W użyciu</string>
+    <string name="glcn_dream_choose">Wybierz</string>
+    <string name="glcn_mark_season_watched">Oznacz sezon %1$d jako obejrzany</string>
+    <string name="glcn_mark_season_unwatched">Oznacz sezon %1$d jako nieobejrzany</string>
+    <string name="glcn_mark_series_watched">Oznacz cały serial jako obejrzany</string>
+    <string name="glcn_mark_series_unwatched">Oznacz cały serial jako nieobejrzany</string>
+    <string name="glcn_strip_setting_title">„Oglądaj dalej” w Filmach i Serialach</string>
+    <string name="glcn_strip_setting_desc">Rząd tego, co oglądasz, nad plakatami, we Wszystkich. Przytrzymaj OK na karcie, aby oznaczyć ją jako obejrzaną lub usunąć.</string>
+    <string name="glcn_sync_queued">W kolejce</string>
+    <string name="glcn_deck_search">Szukaj kanału</string>
+    <string name="glcn_fixed_focus_title">Lista kanałów ze stałym zaznaczeniem</string>
+    <string name="glcn_fixed_focus_desc">W TV na żywo podświetlenie zostaje na jednej wysokości, a kanały przesuwają się pod nim, zamiast podświetlenia schodzącego w dół listy.</string>
+    <string name="glcn_style_invite_eyebrow">Nowość</string>
+    <string name="glcn_style_invite_title">Nowy styl: Brasa</string>
+    <string name="glcn_style_invite_body">Ciepły grafit, akcent od bursztynu do koralu i zaznaczenie konturem, które pozwala widzieć obraz. Wypróbuj teraz — wrócisz jednym naciśnięciem.</string>
+    <string name="glcn_style_invite_try">Wypróbuj</string>
+    <string name="glcn_style_keep_title">Zostawić Brasa?</string>
+    <string name="glcn_style_keep_body">Styl możesz zmienić w każdej chwili w Ustawienia › Wygląd.</string>
+    <string name="glcn_style_keep_yes">Zostaw</string>
+    <string name="glcn_style_keep_back">Wróć do %1$s</string>
+    <string name="glcn_vod_layout_shelves">Półki</string>
+    <string name="glcn_vod_layout_shelves_description">Kinowy, z rzędami nad plakatami we Wszystkich: popularne teraz, ostatnie premiery i najlepiej oceniane.</string>
+    <string name="glcn_shelf_rated">Najlepiej oceniane</string>
+    <string name="glcn_shelf_added">Dodane w tym tygodniu</string>
+    <string name="glcn_shelf_uhd">W 4K</string>
+    <string name="glcn_shelf_recent">Ostatnie premiery</string>
+    <string name="glcn_shelf_popular">Popularne teraz</string>
+    <string name="glcn_top_bar_shape_title">Kształt górnego paska</string>
+    <string name="glcn_top_bar_shape_desc">Jak rysowany jest górny pasek (gdy Nawigacja to Górny pasek). Każde naciśnięcie przechodzi do następnego: Kapsuła, Wyspa, Karty, Pigułki, Ikony.</string>
+    <string name="glcn_top_bar_capsule">Kapsuła</string>
+    <string name="glcn_top_bar_island">Wyspa</string>
+    <string name="glcn_top_bar_tabs">Karty</string>
+    <string name="glcn_top_bar_pills">Pigułki</string>
+    <string name="glcn_top_bar_icons">Ikony</string>
+    <string name="glcn_rail_shape_title">Kształt menu bocznego</string>
+    <string name="glcn_rail_shape_desc">Jak rysowane jest menu boczne (gdy Nawigacja jest z boku). Każde naciśnięcie przechodzi do następnego: Szkło, Zanikanie, Kolumna, Etykieta.</string>
+    <string name="glcn_rail_glass">Szkło</string>
+    <string name="glcn_rail_fade">Zanikanie</string>
+    <string name="glcn_rail_column">Kolumna</string>
+    <string name="glcn_rail_label">Etykieta</string>
+    <string name="glcn_broadcasts_rights_title">Gdzie oglądać w: %1$s</string>
+    <string name="glcn_broadcasts_free">Niekodowane</string>
+    <string name="glcn_broadcasts_yours">Twoja lista: %1$s</string>
+    <string name="glcn_broadcasts_rights_line">%1$s: %2$s</string>
+    <string name="glcn_region_south_america">Ameryka Południowa</string>
+    <string name="glcn_region_central_america">Ameryka Środkowa i Karaiby</string>
+    <string name="glcn_home_backdrop_foryou">Dla Ciebie</string>
+    <string name="glcn_setup_home_foryou">Mozaika: duże „Oglądaj dalej”, kanał na żywo, mecz, nowości i dzisiejszy wieczór; Twoje rzędy poniżej.</string>
+    <string name="glcn_home_foryou_new">Nowe na Twoich listach</string>
+    <string name="glcn_home_foryou_tonight">Dziś wieczorem</string>
+    <string name="glcn_home_foryou_no_match">Dziś brak meczów</string>
+    <string name="glcn_menu_peek_hint">OK otwiera</string>
+    <string name="glcn_menu_peek_empty">Jeszcze nic tu nie ma</string>
+    <string name="glcn_channel_logo">Logo</string>
+    <string name="glcn_channel_logo_auto_line">Własne: z przewodnika lub z listy</string>
+    <string name="glcn_venue_photo_credit">Zdjęcie: %1$s</string>
+    <string name="glcn_sports_in_minutes">za %1$d min</string>
+    <string name="glcn_sports_in_hours">za %1$d godz. %2$d min</string>
+    <string name="glcn_guide_type_title">Rodzaj</string>
+    <string name="glcn_guide_type_hint">Tylko kanały, które to teraz pokazują</string>
+    <string name="glcn_guide_type_all">Wszystko</string>
+    <string name="glcn_tennis_clay">Mączka</string>
+    <string name="glcn_tennis_grass">Trawa</string>
+    <string name="glcn_tennis_hard">Kort twardy</string>
+    <string name="glcn_tennis_indoor">Kort twardy w hali</string>
+    <string name="glcn_brisk_title">Szybka reakcja</string>
+    <string name="glcn_menu_ok_title">Otwieraj sekcje przyciskiem OK</string>
+    <string name="glcn_menu_ok_desc">W menu TV na żywo, Przewodnik, Sport i pozostałe otwierają się po naciśnięciu OK, jak w oryginalnej aplikacji. Wyłączone: otwierają się same, gdy się na nich zatrzymasz.</string>
+    <string name="glcn_brisk_desc">Zaznaczenie, listy i menu reagują na pilota dwa razy szybciej. Wyłączone: łagodniejsze tempo, jak wcześniej.</string>
+    <string name="glcn_sports_rider_place">%1$s · P%2$d</string>
+    <string name="glcn_race_result">Wynik</string>
+    <string name="glcn_more_today">Dziś</string>
+    <string name="glcn_more_yesterday">Wczoraj</string>
+    <plurals name="glcn_more_days_ago">
+        <item quantity="one">%d dzień temu</item>
+        <item quantity="few">%d dni temu</item>
+        <item quantity="many">%d dni temu</item>
+        <item quantity="other">%d dnia temu</item>
+    </plurals>
+    <string name="glcn_about_block_community">Społeczność</string>
+    <string name="glcn_about_block_credits">Podziękowania</string>
+    <string name="glcn_kofi_title">Postaw mi kawę</string>
+    <string name="glcn_sports_finished">Zakończony</string>
+    <string name="glcn_look_glass">Szkło</string>
+    <string name="glcn_downloads_empty_title">Jeszcze nic tu nie ma</string>
+    <string name="glcn_downloads_empty_body">Twoje pobrane pliki i nagrania pojawiają się na tej stronie. Otwórz film lub odcinek i naciśnij Pobierz albo naciśnij Nagraj na programie w przewodniku TV.</string>
+    <string name="glcn_davis_pending">Zawodnicy do potwierdzenia</string>
+    <string name="glcn_favs_recover_title">Ulubione do odzyskania</string>
+    <string name="glcn_favs_recover_body">Ulubione kanały, które straciły swój kanał, a teraz są na Twoich listach: %1$d z %2$d. Oznaczyć je ponownie jako ulubione?</string>
+    <string name="glcn_favs_recover_yes">Odzyskaj</string>
+    <string name="glcn_favs_recover_no">Nie teraz</string>
+    <string name="glcn_auto_backup_title">Cotygodniowa kopia automatyczna</string>
+    <string name="glcn_auto_backup_need">Najpierw zrób jedną kopię ręcznie przez „Plik na tym TV”: automatyczna powtarza jej folder, zawartość i profile.</string>
+    <string name="glcn_auto_backup_desc">Co tydzień do %1$s, bez hasła. Zachowywanych jest 5 ostatnich; kopie zapisane przez Ciebie nigdy nie są usuwane.</string>
+    <string name="glcn_windows_label">Okna</string>
+    <string name="glcn_windows_new">Nowe</string>
+    <string name="glcn_windows_previous">Poprzednie</string>
+    <string name="glcn_key_back">Wstecz</string>
+    <string name="glcn_keys_choose">Wybierz</string>
+    <string name="glcn_keys_move">Przesuń</string>
+    <string name="glcn_keys_close">Zamknij</string>
+    <string name="glcn_look_kind_outline">Zaznaczenie konturem</string>
+    <string name="glcn_look_kind_glass">Szkło</string>
+    <string name="glcn_look_kind_filled">Zaznaczenie wypełnione</string>
+    <string name="glcn_live_open_list_desc">Kanały po lewej, a trwający program w dużym formacie po prawej.</string>
+    <string name="glcn_live_open_guide_desc">Siatka: kanały w rzędach, programy wzdłuż czasu, z linią „teraz”.</string>
+    <string name="glcn_theme_line_ria">Granat, od turkusu do zieleni</string>
+    <string name="glcn_theme_line_brasa">Grafit, od bursztynu do koralu</string>
+    <string name="glcn_theme_line_lumen">Czarne i turkusowe szkło</string>
+    <string name="glcn_theme_line_aurora">Fioletowe i niebieskie światła</string>
+    <string name="glcn_theme_line_crepusculo">Różowo-fioletowy zachód słońca</string>
+    <string name="glcn_theme_line_estudio">Neutralna szarość, łagodny błękit</string>
+    <string name="glcn_theme_line_neon">Czerń i wyrazisty róż</string>
+    <string name="glcn_theme_line_vitrina">Czysta czerń i biel</string>
+    <string name="glcn_gradient">Gradient</string>
+    <string name="glcn_gradient_theme">Z motywu</string>
+    <string name="glcn_gradient_none">Bez gradientu</string>
+    <string name="glcn_gradient_pick">Drugi kolor…</string>
+    <string name="glcn_gradient_second">Drugi kolor gradientu</string>
+    <string name="glcn_home_foryou_pick">Polecane</string>
+    <string name="glcn_home_foryou_next_match">Następny mecz</string>
+    <string name="sports_tab_broadcasts">Transmisje</string>
+    <string name="glcn_rx_title">Nagrywaj na odbiorniku</string>
+    <string name="glcn_rx_desc">Nagrywaj na dysk odbiornika Enigma2 (VU+, Dreambox…) przez jego OpenWebif. Wyłączone, dopóki nie wpiszesz adresu.</string>
+    <string name="glcn_rx_address">Adres odbiornika</string>
+    <string name="glcn_rx_user">Użytkownik</string>
+    <string name="glcn_rx_pass">Hasło</string>
+    <string name="glcn_rx_test">Testuj połączenie</string>
+    <string name="glcn_rx_ok">Połączono z %1$s</string>
+    <string name="glcn_rx_fail">Nie udało się połączyć. Sprawdź adres, użytkownika i hasło.</string>
+    <string name="glcn_rx_fail_why">Nie udało się połączyć: %1$s. Sprawdź adres, użytkownika i hasło.</string>
+    <string name="glcn_dl_servers">Na serwerze</string>
+    <string name="glcn_series_version_auto">Automatycznie (według ustawienia)</string>
+    <string name="glcn_zone_relegation">Spadek</string>
+    <string name="glcn_zone_relegation_playoff">Baraż o utrzymanie</string>
+    <string name="glcn_zone_promotion">Awans</string>
+    <string name="glcn_zone_promotion_playoff">Baraż o awans</string>
+    <string name="glcn_zone_qualifying">Kwalifikacje: %1$s</string>
+    <string name="glcn_dl_details">Szczegóły</string>
+    <string name="glcn_dl_rating">%1$s na 10</string>
+    <string name="glcn_dl_cast">Obsada</string>
+    <string name="glcn_emby_version_title">Najlepsza wersja w Emby</string>
+    <string name="glcn_emby_version_desc">Gdy serwer ma ten sam tytuł więcej niż raz, odtwarzaj największy obraz, w filmach i serialach. Wyłączone: do 1080 włącznie. Serial może mieć własny rozmiar ustawiony w jego Opcjach.</string>
+    <string name="glcn_rx_target">Nagrywaj na</string>
+    <string name="glcn_rx_target_device">To urządzenie</string>
+    <string name="glcn_rx_target_receiver">Odbiornik</string>
+    <string name="glcn_rx_sent">Nagranie wysłane do odbiornika</string>
+    <string name="glcn_rx_nochannel">Odbiornik nie ma kanału o nazwie %1$s</string>
+    <string name="glcn_rx_error">Odbiornik nie przyjął nagrania</string>
+    <string name="glcn_rx_section">Na odbiorniku</string>
+    <string name="glcn_rx_free">Wolne: %1$s</string>
+    <string name="glcn_rx_empty">Brak nagrań na odbiorniku</string>
+    <string name="glcn_rx_delete">Usuń z odbiornika</string>
+    <string name="glcn_mdb_title">Oceny z MDBList</string>
+    <string name="glcn_mdb_help">Pokazuje oceny IMDb, Rotten Tomatoes, Metacritic i Letterboxd na stronie tytułu. Zdobądź darmowy klucz na mdblist.com (Preferences › API) i wklej go tutaj. Zostaw puste, aby wyłączyć.</string>
+    <string name="glcn_mdb_style_title">Wygląd ocen</string>
+    <string name="glcn_mdb_style_desc">Pokazuj oceny IMDb, Rotten Tomatoes, Metacritic i Letterboxd z nazwą lub ze znakiem serwisu.</string>
+    <string name="glcn_mdb_style_icons">Znaki</string>
+    <string name="glcn_livekeys_title">Pilot w TV na żywo</string>
+    <string name="glcn_livekeys_desc">Przypisz zadanie ▲ ▼ ◀ ▶ i OK, gdy kanał gra na pełnym ekranie, po naciśnięciu lub przytrzymaniu. W menu i na listach strzałki nadal służą do nawigacji.</string>
+    <string name="glcn_livekeys_strip">Pasek kanałów</string>
+    <string name="glcn_livekeys_history">Ostatnie kanały</string>
+    <string name="glcn_livekeys_hold">Po przytrzymaniu</string>
+    <string name="glcn_livekeys_press">Po naciśnięciu</string>
+    <string name="glcn_livekeys_hold_line">Przytrzymanie: %1$s</string>
+    <string name="glcn_livekeys_hint">Wybierz przycisk na pilocie: OK zmienia, co robi po naciśnięciu; przytrzymane OK — co robi po przytrzymaniu.</string>
+    <string name="glcn_livekeys_reset">Resetuj przyciski</string>
+    <string name="glcn_ratinglinks_title">Oceny w sieci</string>
+    <string name="glcn_ratinglinks_scan">Zeskanuj telefonem, aby otworzyć tytuł w każdym serwisie.</string>
+    <string name="glcn_mdb_style_logos">Loga</string>
+    <string name="glcn_mdb_style_text">Tekst</string>
+    <string name="glcn_mdb_placeholder">Klucz API MDBList</string>
+    <string name="glcn_sports_bench">Ławka: %1$s</string>
+    <string name="glcn_dl_all">Wszystko</string>
+    <string name="glcn_dl_downloading">Pobieranie</string>
+    <string name="glcn_dl_recordings">Nagrania</string>
+    <string name="glcn_dl_sort">Kolejność: %1$s</string>
+    <string name="glcn_dl_sort_recent">Najnowsze</string>
+    <string name="glcn_dl_sort_name">Nazwa</string>
+    <string name="glcn_dl_sort_size">Rozmiar</string>
+    <string name="glcn_cover_f1">Formuła 1</string>
+    <string name="glcn_cover_motor">Motorsport</string>
+    <string name="glcn_cover_tennis">Tenis</string>
+    <string name="glcn_cover_basket">Koszykówka</string>
+    <string name="glcn_cover_football">Piłka nożna</string>
+    <string name="glcn_cover_sport">Sport</string>
+    <string name="glcn_cover_series">Serial</string>
+    <string name="glcn_cover_doc">Dokument</string>
+    <string name="glcn_cover_other">Nagranie</string>
+    <string name="glcn_dl_view_list">Widok: lista</string>
+    <string name="glcn_dl_view_grid">Widok: okładki</string>
+    <string name="glcn_foryou_invite_title">Nowy ekran główny: Dla Ciebie</string>
+    <string name="glcn_foryou_invite_body">Mozaika z tym, co oglądasz, w dużym formacie, kanałem na żywo, meczem, nowościami i dzisiejszym wieczorem, a Twoje rzędy poniżej. Wypróbuj teraz — wrócisz jednym naciśnięciem.</string>
+    <string name="glcn_foryou_keep_title">Zostawić Dla Ciebie?</string>
+    <string name="glcn_foryou_keep_body">Układ ekranu głównego możesz zmienić w każdej chwili w Ustawienia › Fanart.</string>
+    <string name="glcn_foryou_keep_back">Wróć do poprzedniego</string>
+    <string name="more_about_description">Twój własny odtwarzacz dla Android TV. Nie dostarcza żadnych kanałów ani treści; korzystasz z własnych, legalnie dostępnych źródeł.</string>
+    <string name="more_about_description_mobile">Twój własny odtwarzacz dla Androida. Nie dostarcza żadnych kanałów ani treści; korzystasz z własnych, legalnie dostępnych źródeł.</string>
+    <string name="setup_welcome_sub">Twój własny odtwarzacz TV. Wybierz język, aby zacząć — możesz go zmienić później w Ustawieniach.</string>
+</resources>
