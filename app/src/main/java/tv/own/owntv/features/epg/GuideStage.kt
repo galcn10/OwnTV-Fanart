@@ -260,7 +260,9 @@ internal fun GuideRuler(
             }
         },
     ) { measurables, constraints ->
-        val scrollPx = scrollPx()
+        // glcn: the scroll is read only when placing. Read here as well (as it was), every pixel of a guide
+        // scroll measured again every time label of the whole window (days × 48), allocating text layouts
+        // on each frame: the Guide froze the box (ANR in the ruler's text layout, SHIELD 28 Dec).
         val ppm = GuideGridDefaults.PxPerMin.toPx()
         val chipShift = 34.mpx.toPx()
         val placeables = measurables.map { it.measure(Constraints()) }
