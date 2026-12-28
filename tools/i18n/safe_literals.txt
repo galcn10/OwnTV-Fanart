@@ -1863,6 +1863,7 @@
 1	technical	app/src/main/java/tv/own/owntv/glcn/StripPref.kt	shown
 1	technical	app/src/main/java/tv/own/owntv/glcn/StyleInvite.kt	brasa
 1	technical	app/src/main/java/tv/own/owntv/glcn/StyleInvite.kt	glcn_style_invite
+1	technical	app/src/main/java/tv/own/owntv/glcn/TennisSurfaces.kt	atp finals|paris masters|rolex paris|vienna|erste bank|basel|swiss indoors|stockholm|antwerp|metz|rotterdam|marseille|montpellier|dallas|sofia|astana|almaty|next gen|six kings|davis cup|billie jean king cup finals|linz|ostrava|st. petersburg|belgrade|brussels|athens
 1	technical	app/src/main/java/tv/own/owntv/glcn/TennisSurfaces.kt	roland garros|french open|monte-carlo|monte carlo|madrid|rome|internazionali|italian open|barcelona|godo|hamburg|munich|bmw open|estoril|geneva|lyon|bastad|gstaad|umag|kitzbuhel|buenos aires|rio open|santiago|cordoba|marrakech|bucharest|houston|charleston|bogota|rabat|strasbourg|palermo|prague|budapest|lausanne|iasi|parma
 1	technical	app/src/main/java/tv/own/owntv/glcn/TennisSurfaces.kt	wimbledon|queen|halle|eastbourne|mallorca|hertogenbosch|libema|newport|nottingham|birmingham|bad homburg|berlin|stuttgart|boss open
 1	technical	app/src/main/java/tv/own/owntv/glcn/TennisSurfaces.kt	|
