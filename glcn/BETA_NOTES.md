@@ -76,3 +76,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 
 - 🩹 Guía: la regla de horas ya no vuelve a medir todas sus etiquetas (todos los días del rango) en cada píxel de desplazamiento. Eso cargaba la app al moverse por la Guía hasta dejarla congelada («no responde»).
 - 📺 Channels your provider marks as a test now find their guide. A name like "TEST M+ HITS HD." never matched, because the guide knows that channel as "M+ Hits HD" and the provider's own marker was the only thing keeping them apart. The marker is ignored at the front of a name, and only when two words remain behind it, so a channel that really is called that keeps its name.
+- 🔍 Guide matching you start yourself now goes through the whole line-up instead of the first slice, so a channel far down a long list is no longer left without a guide.

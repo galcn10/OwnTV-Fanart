@@ -970,7 +970,9 @@ class EpgViewModel(
                 if (playlistIds.isEmpty()) { _matchSummary.value = EpgMatchSummary.AddPlaylist; return@launch }
                 val cust = customize.observe(pid, MediaType.LIVE).first()
 
-                val outcome = autoMatcher.run(cust, playlistIds)
+                // glcn: the user asked for this one and is watching it run, so it covers the whole lineup
+                // instead of the per-start slice -- a channel at number 900 of a list got no guide otherwise.
+                val outcome = autoMatcher.run(cust, playlistIds, perRun = Int.MAX_VALUE)
                 if (!outcome.hadCandidates) { finishRun(EpgMatchSummary.NoData); return@launch }
 
                 runApplied = outcome.applied.map { it.second }
