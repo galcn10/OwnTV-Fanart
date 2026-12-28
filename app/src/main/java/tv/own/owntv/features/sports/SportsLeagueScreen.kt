@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -51,7 +52,7 @@ import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
 /** The league page's tabs. Top scorers is not offered: the feeds carry none. */
-private enum class LeagueTab { TABLE, FIXTURES, RESULTS }
+private enum class LeagueTab { TABLE, DRAW, FIXTURES, RESULTS }
 
 /**
  * A league: its name and Following, the tabs, the table on the left and this matchday's
@@ -66,6 +67,9 @@ fun SportsLeagueScreen(vm: SportsViewModel, onOpenMatch: (Match) -> Unit, onBack
     var tab by remember { mutableStateOf(LeagueTab.TABLE) }
     val tabFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { tabFocus.requestFocus() } }
+    // glcn: a tennis tournament's closing rounds, drawn from the matches the feed already gives.
+    val draw = tv.own.owntv.glcn.TennisDraw.of(state.season.ifEmpty { state.matches })
+    if (tab == LeagueTab.DRAW && draw == null) tab = LeagueTab.TABLE
     val sep = stringResource(R.string.content_epg_bits_separator)
     val myTeams = state.config.teams.map { it.id }.toSet()
 
@@ -84,11 +88,12 @@ fun SportsLeagueScreen(vm: SportsViewModel, onOpenMatch: (Match) -> Unit, onBack
             }
         }
         Row(Modifier.padding(top = 24.mpx).focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
-            LeagueTab.entries.forEach { t ->
+            LeagueTab.entries.filter { it != LeagueTab.DRAW || draw != null }.forEach { t ->
                 StageTab(
                     label = stringResource(
                         when (t) {
                             LeagueTab.TABLE -> R.string.sports_tab_table
+                            LeagueTab.DRAW -> R.string.glcn_draw_tab
                             LeagueTab.FIXTURES -> R.string.sports_tab_fixtures
                             LeagueTab.RESULTS -> R.string.sports_tab_results
                         },
@@ -98,9 +103,13 @@ fun SportsLeagueScreen(vm: SportsViewModel, onOpenMatch: (Match) -> Unit, onBack
                 )
             }
         }
+        if (tab == LeagueTab.DRAW && draw != null) {
+            TennisDrawBoard(draw, state.config.spoilerFree, onOpenMatch)
+            return@Column
+        }
         Row(Modifier.fillMaxSize().padding(top = 21.mpx, bottom = 42.mpx), horizontalArrangement = Arrangement.spacedBy(42.mpx)) {
             val matches = when (tab) {
-                LeagueTab.TABLE -> state.matches
+                LeagueTab.TABLE, LeagueTab.DRAW -> state.matches
                 // glcn: the season around now (the calendar), not only today's and tomorrow's board.
                 LeagueTab.FIXTURES -> state.season.ifEmpty { state.matches }.filter { it.state != MatchState.POST }
                 LeagueTab.RESULTS -> state.season.ifEmpty { state.matches }.filter { it.state == MatchState.POST }.reversed()
@@ -139,6 +148,37 @@ fun SportsLeagueScreen(vm: SportsViewModel, onOpenMatch: (Match) -> Unit, onBack
 }
 
 /** `.lrow` of "This matchday": LIVE or the day, "Frankfurt 2–1 Köln", then the minute or kick-off. */
+/**
+ * glcn: a tennis tournament's closing rounds, a column each and the matches centred in it, so the draw reads
+ * left to right the way it is played. OK on a match opens its page, as anywhere else.
+ */
+@Composable
+private fun TennisDrawBoard(draw: tv.own.owntv.glcn.TennisDraw.Draw, spoilerFree: Boolean, onOpenMatch: (Match) -> Unit) {
+    Row(
+        Modifier.fillMaxSize().padding(top = 21.mpx, bottom = 42.mpx).focusGroup(),
+        horizontalArrangement = Arrangement.spacedBy(42.mpx),
+    ) {
+        draw.rounds.forEach { (round, matches) ->
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                Text(
+                    stringResource(round.label),
+                    style = stageText(25.5f, 800),
+                    color = StageColors.Text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 18.mpx, bottom = 9.mpx),
+                )
+                Column(
+                    Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(10.mpx, Alignment.CenterVertically),
+                ) {
+                    matches.forEach { m -> LeagueMatchRow(m, spoilerFree) { onOpenMatch(m) } }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun LeagueMatchRow(m: Match, spoilerFree: Boolean, onClick: () -> Unit) {
     val locale = LocalConfiguration.current.locales[0]

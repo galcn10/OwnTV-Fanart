@@ -187,6 +187,10 @@
     <string name="glcn_guide_type_title">Type</string>
     <string name="glcn_guide_type_hint">Only the channels showing it now</string>
     <string name="glcn_guide_type_all">Everything</string>
+    <string name="glcn_draw_tab">Draw</string>
+    <string name="glcn_draw_quarters">Quarter-finals</string>
+    <string name="glcn_draw_semis">Semi-finals</string>
+    <string name="glcn_draw_final">Final</string>
     <string name="glcn_tennis_clay">Clay</string>
     <string name="glcn_tennis_grass">Grass</string>
     <string name="glcn_tennis_hard">Hard court</string>
