@@ -1207,10 +1207,11 @@ internal fun GlideColumn(
             androidx.compose.foundation.lazy.LazyListState((target / h).toInt(), (target - (target / h).toInt() * h).toInt())
         }
         LaunchedEffect(resetKey, target) {
-            scroll.animateTo(target, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 380f))
+            // glcn: 700 (was 380): the list keeps up with a held ▲▼ instead of trailing it (~0.18 s a step).
+            scroll.animateTo(target, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 700f))
         }
         LaunchedEffect(resetKey, index) {
-            glide.animateTo(index * h, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 760f))
+            glide.animateTo(index * h, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 1200f))
         }
         // glcn: the list is laid out again only when the glide passes a whole row (it is placed on that row);
         // the part of a row in between is a translation of the drawn layer, read in drawing. Placing the list

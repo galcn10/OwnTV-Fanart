@@ -135,9 +135,11 @@ val NoBringIntoViewSpec = object : BringIntoViewSpec {
 }
 
 /** glcn: the springs' pace (their angular frequency, 1/s): a single row's step lands in about 4.7 / ω seconds. */
-private const val GLIDE_OMEGA = 16f
-private const val HOME_OMEGA = 10f
-private const val LIST_OMEGA = 22f
+// glcn 29 dic: quicker (0.29 / 0.47 / 0.21 s before) — with keys held the lists trailed behind the cursor and
+// felt "stuck"; still one slide, no jump.
+private const val GLIDE_OMEGA = 22f
+private const val HOME_OMEGA = 16f
+private const val LIST_OMEGA = 28f
 /** glcn: the settings highlight's slide, in step with [SmoothScroll.listAnimation]. */
 const val SETTINGS_FOCUS_STIFFNESS = 900f
 

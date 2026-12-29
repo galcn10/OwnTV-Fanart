@@ -63,7 +63,8 @@ fun PosterRunway(
     LaunchedEffect(focusedAt) {
         val to = focusedAt.toFloat()
         if (LowRam.on || abs(pos.value - to) > 6f) pos.snapTo(to)
-        else pos.animateTo(to, spring(dampingRatio = 1f, stiffness = 140f))
+        // glcn: 360 (was 140, ~0.4 s a poster): the runway felt stuck to the remote; still one glide.
+        else pos.animateTo(to, spring(dampingRatio = 1f, stiffness = 360f))
     }
     if (count <= 0) return
     // Only the whole poster under the glide matters to composition: a derived value, so the row does not
