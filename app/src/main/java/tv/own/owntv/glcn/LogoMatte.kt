@@ -18,7 +18,8 @@ import coil3.transform.Transformation
 object WhiteMatte : Transformation() {
     override val cacheKey: String = "glcn.whitematte.1"
 
-    private const val MAX_PIXELS = 1_200_000
+    // glcn: a logo read at the size it is drawn is far under this; above it the matte cost ~16 MB of arrays per logo.
+    private const val MAX_PIXELS = 450_000
     private const val SOLID = 242   // at or above: backdrop, fully clear
     private const val EDGE = 214    // between EDGE and SOLID: the soft rim, partly clear
     private const val TINT = 22     // max spread between channels for a pixel to count as white

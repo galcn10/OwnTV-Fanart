@@ -250,6 +250,7 @@ fun ZapDeck(
     NeighbourArtPrefetch(list, chIdx, cachedNow)
     LaunchedEffect(chIdx, listVersion) {
         delay(200)
+        if (tv.own.owntv.glcn.MemoryWatch.tight) return@LaunchedEffect
         for (d in buildList { for (k in 1..6) { add(k); add(-k) } }) list.getOrNull(chIdx + d)?.let { runCatching { loadSchedule(it) } }
     }
 

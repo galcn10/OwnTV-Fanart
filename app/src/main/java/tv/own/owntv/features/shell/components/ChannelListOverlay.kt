@@ -555,6 +555,7 @@ internal fun ZapSchedulePanel(
     if (joined) LaunchedEffect(channel?.id, rows) {
         if (channel == null) return@LaunchedEffect
         kotlinx.coroutines.delay(300)
+        if (tv.own.owntv.glcn.MemoryWatch.tight) return@LaunchedEffect
         val loader = coil3.SingletonImageLoader.get(prefetchCtx)
         for (row in rows.take(8)) {
             if (row.startMs in full) continue
@@ -660,6 +661,8 @@ internal fun NeighbourArtPrefetch(
     val ctx = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(focusedIndex, channels.size) {
         kotlinx.coroutines.delay(200)
+        // glcn: with memory already short (the brake on), pictures ahead of time only add to it.
+        if (tv.own.owntv.glcn.MemoryWatch.tight) return@LaunchedEffect
         val loader = coil3.SingletonImageLoader.get(ctx)
         // glcn: the whole stretch around the cursor, nearest first, so a zap through the list never waits.
         val order = buildList { for (d in 1..14) { add(d); add(-d) } }
@@ -689,8 +692,10 @@ private fun PreviewPicture(url: String, logoLike: Boolean, aspect: Float) {
         coil3.compose.AsyncImage(
             model = remember(url, asLogo) {
                 coil3.request.ImageRequest.Builder(ctx).data(url)
-                    // A logo is small: read it whole, so it is not scaled up from a thumbnail.
-                    .apply { if (asLogo) size(coil3.size.Size.ORIGINAL) }
+                    // A logo is small: read it at the frame's size, so it is not scaled up from a thumbnail.
+                    // glcn: never whole — some lists give 2000–3000 px logos, and read whole while ▼ was held through
+                    // a group each one took 16–36 MB: the SHIELD went from 450 MB to 1.15 GB in two seconds.
+                    .apply { if (asLogo) size(coil3.size.Size(LOGO_READ_PX, LOGO_READ_PX)) }
                     .build()
             },
             contentDescription = null,
@@ -711,6 +716,9 @@ private fun PreviewPicture(url: String, logoLike: Boolean, aspect: Float) {
         )
     }
 }
+
+/** glcn: the preview frame is ~560 wide and a logo stands in 56 % of it: this is twice that, sharp and bounded. */
+private const val LOGO_READ_PX = 640
 
 private object PreviewShapes {
     /** Pictures found to be logos, so the next time they open as such straight away. */
