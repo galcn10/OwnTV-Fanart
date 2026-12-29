@@ -81,3 +81,5 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🔍 Diagnóstico: el informe de reproducción apunta la memoria de la app en cada cambio de motor de TV en directo (ExoPlayer ↔ mpv), para localizar el consumo que hizo que Android cerrara la app al pasar por varios canales que fallaban.
 
 - 🚀 Lista de canales sobre el reproductor (◀): los logos de la vista previa ya no se leen a su tamaño original. Algunas listas traen logos de 2000–3000 px, y al mantener ▼ por un grupo grande la memoria subía de 450 MB a más de 1,1 GB en dos segundos; de ahí los tirones y los cortes. Con la memoria justa, las imágenes y la programación por adelantado esperan.
+
+- 🔍 Diagnóstico: el informe separa la fluidez de la lista sobre el reproductor («player·list») de la del vídeo solo.

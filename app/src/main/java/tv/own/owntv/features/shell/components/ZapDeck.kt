@@ -361,7 +361,14 @@ fun ZapDeck(
     // on a plain page beside it: nothing covers the picture, and nothing behind the words can make them hard to read.
     androidx.compose.runtime.DisposableEffect(Unit) {
         tv.own.owntv.glcn.ZapStage.liveWindow = true
-        onDispose { tv.own.owntv.glcn.ZapStage.liveWindow = false; tv.own.owntv.glcn.ZapStage.frame = null }
+        // glcn: the frames drawn while the list is open are told apart from the picture alone in the playback report
+        // ("player·list"), so a list that stutters over a channel is known as such.
+        val before = tv.own.owntv.glcn.FrameWatch.screen
+        tv.own.owntv.glcn.FrameWatch.screen = "player·list"
+        onDispose {
+            tv.own.owntv.glcn.ZapStage.liveWindow = false; tv.own.owntv.glcn.ZapStage.frame = null
+            if (tv.own.owntv.glcn.FrameWatch.screen == "player·list") tv.own.owntv.glcn.FrameWatch.screen = before
+        }
     }
     var deckBox by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
     // glcn: the picture's place is fixed — half the screen's width, up on the right — and set once: it never follows

@@ -1127,6 +1127,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/ZapDeck.kt	deckVeil
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/ZapDeck.kt	fastRun
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/ZapDeck.kt	fastRunAt
+2	technical	app/src/main/java/tv/own/owntv/features/shell/components/ZapDeck.kt	player·list
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/ZapDeck.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/ZapDeck.kt	–
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/ZapDeck.kt	…
