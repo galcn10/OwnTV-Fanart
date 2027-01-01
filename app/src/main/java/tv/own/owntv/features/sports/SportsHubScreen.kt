@@ -1,14 +1,9 @@
 package tv.own.owntv.features.sports
 
-import tv.own.owntv.glcn.CourtBackdrop
-import tv.own.owntv.glcn.VenueBackdrop
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -42,7 +36,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -70,7 +63,6 @@ import tv.own.owntv.core.sports.WatchOption
 import tv.own.owntv.core.sports.model.Match
 import tv.own.owntv.core.sports.model.MatchState
 import tv.own.owntv.core.sports.model.Sport
-import tv.own.owntv.core.sports.model.isRace
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
@@ -78,7 +70,6 @@ import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageKeyHints
-import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.stage.StageMenu
 import tv.own.owntv.ui.stage.StageMenuHeader
 import tv.own.owntv.ui.stage.StageMenuItem
@@ -93,20 +84,14 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
-/** One chip of the hub's first row: the followed teams, or one sport (none chosen = everything). */
-internal sealed interface HubChip {
-    data object MyTeams : HubChip
-    data class One(val sport: Sport) : HubChip
-}
-
 /** Sports whose score is a line (sets, innings), not one number a side. */
-private val LINE_SCORE_SPORTS = setOf(Sport.TENNIS, Sport.CRICKET, Sport.GOLF, Sport.RACING, Sport.CYCLING)
+private val LINE_SCORE_SPORTS = setOf(Sport.TENNIS, Sport.CRICKET, Sport.GOLF, Sport.RACING)
 
 /** Chips shown before "+N": eight sports. */
 private const val SPORT_CHIPS = 8
 
 /**
- * The Sports hub: title and today's counts, sport chips ending in ⟳ (rebuild),
+ * The Sports hub (the Scores tab): title, tabs and today's counts, sport chips ending in ⟳ (rebuild),
  * *Live now* with the featured first card, *Sport on your channels now* from the guide, *Starting soon*,
  * and the key hints. Focus enters on the featured card. OK and the Play key open a match (channels are
  * found there), Hold OK follows or reminds. With nothing followed, a note says where to choose.
@@ -114,7 +99,10 @@ private const val SPORT_CHIPS = 8
 @Composable
 fun SportsHubScreen(
     vm: SportsViewModel,
+    onTab: (SportsTab) -> Unit,
+    tabFocus: FocusRequester,
     onOpenMatch: (Match) -> Unit,
+    onOpenTeam: (TeamRef) -> Unit,
     onPlayChannel: (ChannelEntity, List<ChannelEntity>) -> Unit,
     onChildFocused: () -> Unit,
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
@@ -135,51 +123,25 @@ fun SportsHubScreen(
     }
     val config = state.config
     val now = System.currentTimeMillis()
-    val playback = org.koin.compose.koinInject<SportsPlayback>()
-    // Both chip rows are multi-select: OK toggles a chip, nothing chosen = All. Kept while the app runs.
-    @Suppress("UNCHECKED_CAST")
-    var chips by remember { mutableStateOf(playback.hubChip as? Set<HubChip> ?: emptySet()) }
-    @Suppress("UNCHECKED_CAST")
-    var leagues by remember { mutableStateOf(playback.hubLeague as? Set<String> ?: emptySet()) }
-    androidx.compose.runtime.LaunchedEffect(chips, leagues) { playback.hubChip = chips; playback.hubLeague = leagues }
-    var showAllSports by rememberSaveable { mutableStateOf(false) }
+    val chips by vm.chips.collectAsStateWithLifecycle()
+    val leagues by vm.leagues.collectAsStateWithLifecycle()
     var menuFor by remember { mutableStateOf<Match?>(null) }
     // The menu's Remind me needs a channel: one Find channels already found for that match, if any.
     var menuChannels by remember { mutableStateOf<List<WatchOption>>(emptyList()) }
     androidx.compose.runtime.LaunchedEffect(menuFor) { menuChannels = menuFor?.let { vm.channelsFound(it) }.orEmpty() }
+    // The tab under focus in the header, for the key hints.
+    var tabFocused by remember { mutableStateOf<SportsTab?>(null) }
 
-    // glcn: a followed side plays it, or a followed driver or rider's series runs it (SportsConfig.follows).
-    fun Match.isMine() = config.follows(this)
-    val chosenSports = chips.filterIsInstance<HubChip.One>().map { it.sport }.toSet()
-    val sportLeagues = config.followedLeagues().mapNotNull(tv.own.owntv.core.sports.SportsCatalog::league).filter { it.sport in chosenSports }
-        .sortedWith(compareBy({ config.rankOf(it.sport, it.key).first }, { config.rankOf(it.sport, it.key).second }))
-    // A remembered league the profile no longer follows filters nothing.
-    val activeLeagues = leagues.filterTo(HashSet()) { k -> sportLeagues.any { it.key == k } }
-    fun toggle(c: HubChip) { chips = if (c in chips) chips - c else chips + c }
-    fun toggleLeague(k: String) { leagues = if (k in activeLeagues) activeLeagues - k else activeLeagues + k }
-    /**
-     * Row 1: a match passes when no chip is chosen, or its sport is chosen, or My teams is chosen and it
-     * is one of theirs. Row 2: a chosen sport with leagues chosen keeps only those leagues.
-     */
-    fun Match.passes(): Boolean {
-        if (chips.isEmpty()) return true
-        val bySport = sport in chosenSports && activeLeagues.filterTo(HashSet()) { k -> sportLeagues.any { it.key == k && it.sport == sport } }
-            .let { mine -> mine.isEmpty() || feed in mine }
-        return bySport || (HubChip.MyTeams in chips && isMine())
-    }
+    val filter = remember(config, chips, leagues) { ChipFilter(config, chips, leagues) }
+    fun Match.isMine() = filter.isMine(this)
+    fun Match.passes() = filter.passes(this)
     // ESPN's tennis and golf feeds list a whole tournament; "today" is what is live or starts today.
     val today = state.board.today.values.flatten().distinctBy { it.key }.filter { it.isLive || isToday(it.startMs) }
     val live = today.filter { it.isLive && it.passes() }
         .sortedWith(compareBy<Match>({ config.rankOf(it.sport, it.feed).first }, { config.rankOf(it.sport, it.feed).second }, { !it.isMine() }, { it.startMs }))
-    val soon = state.board.matches.filter { it.state == MatchState.PRE && it.startMs > now && it.passes() }
+    val soon = state.board.startingSoon(now) { it.passes() }
         .sortedWith(compareBy<Match>({ config.rankOf(it.sport, it.feed).first }, { config.rankOf(it.sport, it.feed).second }, { it.startMs })).take(12)
-    // glcn: the guide's channel for the cards on show (cached; the cards read it back), so each says where it is on.
-    androidx.compose.runtime.LaunchedEffect(live.map { it.key }, soon.take(14).map { it.key }) { vm.prefetchChannels(live + soon) }
-    // glcn: what has finished and is still on the board, the latest first — a day with nothing live is not an empty page.
-    val done = state.board.matches.filter { it.state == MatchState.POST && it.passes() }
-        .sortedWith(compareBy<Match>({ !it.isMine() }, { -it.startMs })).take(DONE_MAX)
     val onNow = state.onNow.values.flatten().take(6)
-    val followedSports = remember(config) { vm.followedSports(config) }
 
     val featuredFocus = remember { FocusRequester() }
     val chipFocus = remember { FocusRequester() }
@@ -193,57 +155,23 @@ fun SportsHubScreen(
             Modifier.fillMaxSize().focusGroup(),
             contentPadding = PaddingValues(top = 39.mpx, bottom = 110.mpx),
         ) {
+            // The header and the chips are one item, so the tabs are always composed when ▲ leaves the chips.
             item(key = "head") {
-                Column(Modifier.padding(start = contentStart, end = 360.mpx)) {
-                    Text(stringResource(R.string.sports_title), style = stageText(48, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Spacer(Modifier.height(9.mpx))
-                    HubSubtitle(today.filter { it.passes() })
-                    if (state.board.paused) {
-                        Spacer(Modifier.height(6.mpx))
-                        Text(stringResource(R.string.sports_paused), style = stageText(18, 600), color = StageColors.Warn, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
-            item(key = "chips") {
-                val shownSports = if (showAllSports) followedSports else followedSports.take(SPORT_CHIPS)
-                LazyRow(
-                    // Nothing above the chips takes focus; without this, focus search found the rail.
-                    Modifier.padding(top = 24.mpx).focusRestorer().focusProperties { up = FocusRequester.Cancel }.focusGroup(),
-                    contentPadding = PaddingValues(start = contentStart, end = 64.mpx),
-                    horizontalArrangement = Arrangement.spacedBy(12.mpx),
-                ) {
-                    item { SportsChip(stringResource(R.string.content_epg_all), chips.isEmpty(), Modifier.focusRequester(chipFocus)) { chips = emptySet(); leagues = emptySet() } }
-                    item { SportsChip(stringResource(R.string.sports_my_teams), HubChip.MyTeams in chips, icon = OwnTVIcon.STAR) { toggle(HubChip.MyTeams) } }
-                    items(shownSports, key = { it.name }) { s ->
-                        SportsChip(sportLabel(s), HubChip.One(s) in chips, glyph = sportGlyph(s)) { toggle(HubChip.One(s)) }
-                    }
-                    if (!showAllSports && followedSports.size > SPORT_CHIPS) {
-                        item { SportsChip("+${followedSports.size - SPORT_CHIPS}", false, dim = true) { showAllSports = true } }
-                    }
-                    // ⟳: build the whole board again; its progress shows in the bottom status pill.
-                    item { SportsChip("", false, icon = OwnTVIcon.REFRESH) { vm.rebuild() } }
-                }
-            }
-
-            if (sportLeagues.size > 1) {
-                item(key = "leagues") {
-                    LazyRow(
-                        Modifier.padding(top = 12.mpx).focusRestorer().focusGroup(),
-                        contentPadding = PaddingValues(start = contentStart, end = 64.mpx),
-                        horizontalArrangement = Arrangement.spacedBy(12.mpx),
-                    ) {
-                        item { SportsChip(stringResource(R.string.content_epg_all), activeLeagues.isEmpty()) { leagues = emptySet() } }
-                        items(sportLeagues, key = { it.key }) { l ->
-                            val name = if (l.key == "cricket/all") stringResource(R.string.sports_sport_cricket) else l.name
-                            SportsChip(name, l.key in activeLeagues) { toggleLeague(l.key) }
+                Column {
+                    SportsHeader(SportsTab.SCORES, onTab, tabFocus, { tabFocused = it }, Modifier.padding(start = contentStart, end = 360.mpx)) {
+                        HubSubtitle(today.filter { it.passes() })
+                        if (state.board.paused) {
+                            Spacer(Modifier.height(6.mpx))
+                            Text(stringResource(R.string.sports_paused), style = stageText(18, 600), color = StageColors.Warn, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
+                    SportsChipRows(vm, filter, contentStart, tabFocus, chipFocus)
                 }
             }
 
-            val nothing = live.isEmpty() && soon.isEmpty() && onNow.isEmpty() && done.isEmpty()
+            val nothing = live.isEmpty() && soon.isEmpty() && onNow.isEmpty()
             if (config.followedLeagues().isEmpty()) {
-                item(key = "none") { NothingFollowedNote(Modifier.padding(start = contentStart, top = 80.mpx, end = 360.mpx), onPreset = vm::applyPreset) }
+                item(key = "none") { NothingFollowedNote(Modifier.padding(start = contentStart, top = 80.mpx, end = 360.mpx)) }
             } else if (nothing && !state.rebuilding) {
                 item(key = "empty") {
                     val unreachable = state.board.failing.isNotEmpty() && state.board.today.isEmpty()
@@ -259,7 +187,7 @@ fun SportsHubScreen(
                 item(key = "live") {
                     Column {
                         RowHeader(contentStart, stringResource(R.string.sports_live_now), null, live = true)
-                        tv.own.owntv.features.home.HomeLazyRow(
+                        LazyRow(
                             Modifier.focusRestorer().focusGroup(),
                             contentPadding = PaddingValues(start = contentStart, end = 64.mpx, top = 6.mpx, bottom = 6.mpx),
                             horizontalArrangement = Arrangement.spacedBy(18.mpx),
@@ -270,7 +198,6 @@ fun SportsHubScreen(
                                     reminded = false,
                                     onClick = { onOpenMatch(m) }, onPlay = { onOpenMatch(m) }, onHold = { menuFor = m },
                                     modifier = (if (i == 0) Modifier.focusRequester(featuredFocus) else Modifier).focusRequester(focusOf(m.key)),
-                                    channel = cardChannel(vm, m),
                                 )
                             }
                         }
@@ -306,7 +233,7 @@ fun SportsHubScreen(
                         // A new filter starts the row at its first card, not where the old list was scrolled.
                         val soonState = androidx.compose.foundation.lazy.rememberLazyListState()
                         androidx.compose.runtime.LaunchedEffect(chips, leagues) { soonState.scrollToItem(0) }
-                        tv.own.owntv.features.home.HomeLazyRow(
+                        LazyRow(
                             state = soonState,
                             modifier = Modifier.focusRestorer().focusGroup(),
                             contentPadding = PaddingValues(start = contentStart, end = 64.mpx, top = 6.mpx, bottom = 6.mpx),
@@ -318,33 +245,6 @@ fun SportsHubScreen(
                                     reminded = SportsViewModel.reminderKey(m.startMs, MatchNotifications.pair(context, m)) in state.reminders,
                                     onClick = { onOpenMatch(m) }, onPlay = { onOpenMatch(m) }, onHold = { menuFor = m },
                                     modifier = Modifier.focusRequester(focusOf(m.key)),
-                                    channel = cardChannel(vm, m),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            if (done.isNotEmpty()) {
-                item(key = "done") {
-                    val context = LocalContext.current
-                    Column {
-                        RowHeader(contentStart, stringResource(R.string.glcn_sports_finished), null)
-                        val doneState = androidx.compose.foundation.lazy.rememberLazyListState()
-                        androidx.compose.runtime.LaunchedEffect(chips, leagues) { doneState.scrollToItem(0) }
-                        tv.own.owntv.features.home.HomeLazyRow(
-                            state = doneState,
-                            modifier = Modifier.focusRestorer().focusGroup(),
-                            contentPadding = PaddingValues(start = contentStart, end = 64.mpx, top = 6.mpx, bottom = 6.mpx),
-                            horizontalArrangement = Arrangement.spacedBy(18.mpx),
-                        ) {
-                            items(done, key = { it.key }) { m ->
-                                MatchCard(
-                                    m, featured = false, config = config, now = now,
-                                    reminded = SportsViewModel.reminderKey(m.startMs, MatchNotifications.pair(context, m)) in state.reminders,
-                                    onClick = { onOpenMatch(m) }, onPlay = { onOpenMatch(m) }, onHold = { menuFor = m },
-                                    modifier = Modifier.focusRequester(focusOf(m.key)),
-                                    channel = null,
                                 )
                             }
                         }
@@ -354,24 +254,168 @@ fun SportsHubScreen(
         }
 
         StageKeyHints(
-            listOf(
+            tabHints(SportsTab.SCORES, tabFocused) ?: listOf(
                 stringResource(R.string.common_ok) to stringResource(R.string.sports_hint_match_page),
                 stringResource(R.string.content_key_hold_ok) to stringResource(R.string.sports_hint_follow_remind),
             ),
-            // glcn: on a glass capsule, so the hints never run into the cards' text beneath them.
-            Modifier.align(Alignment.BottomEnd).padding(end = 48.mpx, bottom = 18.mpx)
-                .stageGlass(22.mpx, overContent = true).padding(horizontal = 20.mpx, vertical = 10.mpx),
+            Modifier.align(Alignment.BottomEnd).padding(end = 60.mpx, bottom = 27.mpx),
             textSize = 18,
         )
     }
 
     menuFor?.let { m ->
-        FollowRemindMenu(
+        MatchMenu(
             match = m, config = config, channels = menuChannels, now = now,
             onFollow = { vm.toggleTeam(it) },
             onRemind = { vm.remind(m, menuChannels) },
+            onOpenTeam = onOpenTeam,
+            onOpenMatch = { onOpenMatch(m) },
             onDismiss = { menuFor = null },
         )
+    }
+}
+
+/**
+ * `.ph`: "Sports", then the Scores | Calendar | Leagues tabs and the NEW tag, then [subtitle] below.
+ * [tabFocus] sits on the open tab; [onTabFocus] reports the tab under focus (null once focus leaves).
+ */
+@Composable
+internal fun SportsHeader(
+    tab: SportsTab,
+    onTab: (SportsTab) -> Unit,
+    tabFocus: FocusRequester,
+    onTabFocus: (SportsTab?) -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: @Composable () -> Unit,
+) {
+    Column(modifier) {
+        Row(horizontalArrangement = Arrangement.spacedBy(26.mpx), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.sports_title), style = stageText(48, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            SportsTabs(tab, onTab, tabFocus, onTabFocus)
+        }
+        Spacer(Modifier.height(9.mpx))
+        subtitle()
+    }
+}
+
+/** `.seg`: the three tabs in one capsule, each with its mark; the open one on white 13%. Focused = FILLED. */
+@Composable
+private fun SportsTabs(tab: SportsTab, onTab: (SportsTab) -> Unit, tabFocus: FocusRequester, onTabFocus: (SportsTab?) -> Unit) {
+    val a = stageAccent
+    val segmentOn = tv.own.owntv.ui.theme.LocalStagePalette.current.segmentOn
+    Row(
+        Modifier
+            // Coming in from the chips lands on the open tab, not the nearest one.
+            .focusProperties { onEnter = { runCatching { tabFocus.requestFocus() } } }
+            .onFocusChanged { if (!it.hasFocus) onTabFocus(null) }
+            .focusGroup()
+            .background(StageColors.ControlFill, RoundedCornerShape(16.mpx))
+            .padding(4.mpx),
+        horizontalArrangement = Arrangement.spacedBy(2.mpx),
+    ) {
+        SportsTab.entries.forEach { t ->
+            val on = t == tab
+            StageSurface(
+                onClick = { onTab(t) },
+                radius = 12.mpx,
+                modifier = Modifier.height(42.mpx)
+                    .then(if (on) Modifier.focusRequester(tabFocus) else Modifier)
+                    .onFocusChanged { if (it.isFocused) onTabFocus(t) },
+                idle = if (on) Modifier.background(segmentOn, RoundedCornerShape(12.mpx)) else Modifier,
+            ) { focused ->
+                val color = when {
+                    focused -> a.onAccent
+                    on -> StageColors.Text
+                    else -> StageColors.Muted
+                }
+                Row(
+                    Modifier.padding(horizontal = 20.mpx),
+                    horizontalArrangement = Arrangement.spacedBy(9.mpx),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    tv.own.owntv.ui.components.OwnTVIcon(t.icon, color, Modifier.size(19.mpx))
+                    Text(tabLabel(t), style = stageText(19, 700), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+private val SportsTab.icon: OwnTVIcon
+    get() = when (this) {
+        SportsTab.SCORES -> OwnTVIcon.LIST
+        SportsTab.CALENDAR -> OwnTVIcon.CALENDAR
+        SportsTab.LEAGUES -> OwnTVIcon.SPORTS
+    }
+
+@Composable
+private fun tabLabel(t: SportsTab): String = stringResource(
+    when (t) {
+        SportsTab.SCORES -> R.string.sports_tab_scores
+        SportsTab.CALENDAR -> R.string.sports_tab_calendar
+        SportsTab.LEAGUES -> R.string.sports_tab_leagues
+    },
+)
+
+/** The key hints while the tabs have focus: "OK Calendar" (on another tab than the open one), "▼ Sport chips". Null otherwise. */
+@Composable
+internal fun tabHints(open: SportsTab, focused: SportsTab?): List<Pair<String, String>>? {
+    if (focused == null) return null
+    val down = "▼" to stringResource(R.string.sports_hint_sport_chips)
+    return if (focused == open) listOf(down) else listOf(stringResource(R.string.common_ok) to tabLabel(focused), down)
+}
+
+/**
+ * The chip rows every tab shares. Row 1: All, My teams, the followed sports (eight, then "+N") and ⟳.
+ * Row 2, when the chosen sports follow more than one league: All and those leagues. Both multi-select,
+ * nothing chosen = All. ▲ from row 1 reaches the tabs ([tabFocus]); [chipFocus] is on All.
+ */
+@Composable
+internal fun SportsChipRows(
+    vm: SportsViewModel,
+    filter: ChipFilter,
+    contentStart: Dp,
+    tabFocus: FocusRequester,
+    chipFocus: FocusRequester,
+) {
+    val config = filter.config
+    val chips = filter.chips
+    val leagues by vm.leagues.collectAsStateWithLifecycle()
+    val followedSports = remember(config) { vm.followedSports(config) }
+    var showAllSports by rememberSaveable { mutableStateOf(false) }
+    val sportLeagues = filter.sportLeagues
+    val activeLeagues = filter.activeLeagues
+    fun toggle(c: HubChip) = vm.setChips(if (c in chips) chips - c else chips + c, leagues)
+    fun toggleLeague(k: String) = vm.setChips(chips, if (k in activeLeagues) activeLeagues - k else activeLeagues + k)
+    val shownSports = if (showAllSports) followedSports else followedSports.take(SPORT_CHIPS)
+    LazyRow(
+        Modifier.padding(top = 24.mpx).focusRestorer().focusProperties { up = tabFocus }.focusGroup(),
+        contentPadding = PaddingValues(start = contentStart, end = 64.mpx),
+        horizontalArrangement = Arrangement.spacedBy(12.mpx),
+    ) {
+        item { SportsChip(stringResource(R.string.content_epg_all), chips.isEmpty(), Modifier.focusRequester(chipFocus)) { vm.setChips(emptySet(), emptySet()) } }
+        item { SportsChip(stringResource(R.string.sports_my_teams), HubChip.MyTeams in chips, icon = OwnTVIcon.STAR) { toggle(HubChip.MyTeams) } }
+        items(shownSports, key = { it.name }) { s ->
+            SportsChip("${sportEmoji(s)} ${sportLabel(s)}", HubChip.One(s) in chips) { toggle(HubChip.One(s)) }
+        }
+        if (!showAllSports && followedSports.size > SPORT_CHIPS) {
+            item { SportsChip("+${followedSports.size - SPORT_CHIPS}", false, dim = true) { showAllSports = true } }
+        }
+        // ⟳: build the whole board again; its progress shows in the bottom status pill.
+        item { SportsChip("", false, icon = OwnTVIcon.REFRESH) { vm.rebuild() } }
+    }
+    if (sportLeagues.size > 1) {
+        LazyRow(
+            Modifier.padding(top = 12.mpx).focusRestorer().focusGroup(),
+            contentPadding = PaddingValues(start = contentStart, end = 64.mpx),
+            horizontalArrangement = Arrangement.spacedBy(12.mpx),
+        ) {
+            item { SportsChip(stringResource(R.string.content_epg_all), activeLeagues.isEmpty()) { vm.setChips(chips, emptySet()) } }
+            items(sportLeagues, key = { it.key }) { l ->
+                val name = if (l.key == "cricket/all") stringResource(R.string.sports_sport_cricket) else l.name
+                SportsChip(name, l.key in activeLeagues) { toggleLeague(l.key) }
+            }
+        }
     }
 }
 
@@ -379,7 +423,6 @@ fun SportsHubScreen(
 @Composable
 private fun HubSubtitle(today: List<Match>) {
     val accent = stageAccent.accent
-    val accentInk = stageAccent.ink
     val sep = stringResource(R.string.content_epg_bits_separator)
     val liveCount = today.count { it.isLive }
     val todayLabel = stringResource(R.string.content_epg_today)
@@ -389,7 +432,7 @@ private fun HubSubtitle(today: List<Match>) {
     val dim = StageColors.Dim
     Text(
         buildAnnotatedString {
-            withStyle(SpanStyle(color = accentInk, fontWeight = FontWeight.SemiBold)) { append(todayLabel) }
+            withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)) { append(todayLabel) }
             append(sep); append(liveText); append(sep); append(matchesText)
             append(sep)
             withStyle(SpanStyle(color = dim)) { append(credit) }
@@ -400,54 +443,11 @@ private fun HubSubtitle(today: List<Match>) {
 
 /** The hub with nothing followed (new users follow nothing): what to do, where, and why to choose with care. */
 @Composable
-private fun NothingFollowedNote(modifier: Modifier, onPreset: (String) -> Unit) {
-    // glcn: one press follows what is usual in the viewer's country (or another, from a list).
-    val home = java.util.Locale.getDefault().country.takeIf { tv.own.owntv.core.sports.SportsPresets.hasPreset(it) }
-    var picking by remember { mutableStateOf(false) }
-    if (picking) CountryPresetPicker(onPick = { onPreset(it); picking = false }, onDismiss = { picking = false })
+private fun NothingFollowedNote(modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.mpx)) {
         Text(stringResource(R.string.sports_empty_nothing_followed), style = stageText(30, 800), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(stringResource(R.string.sports_empty_choose_in), style = stageText(22, 600), color = StageColors.Body, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Row(Modifier.padding(vertical = 10.mpx), horizontalArrangement = Arrangement.spacedBy(16.mpx)) {
-            if (home != null) tv.own.owntv.ui.stage.StageButton(
-                text = stringResource(R.string.glcn_sports_preset_button, java.util.Locale("", home).displayCountry),
-                icon = OwnTVIcon.SPORTS, onClick = { onPreset(home) },
-            )
-            tv.own.owntv.ui.stage.StageButton(
-                text = stringResource(if (home != null) R.string.glcn_sports_preset_other else R.string.glcn_sports_preset_title),
-                icon = OwnTVIcon.SEARCH, onClick = { picking = true },
-            )
-        }
         Text(stringResource(R.string.sports_load_time_warning), style = stageText(19, 400), color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-/** glcn: the countries with a preset, by name in the viewer's language, the device's own country first. */
-@Composable
-internal fun CountryPresetPicker(onPick: (String) -> Unit, onDismiss: () -> Unit) {
-    androidx.activity.compose.BackHandler { onDismiss() }
-    val first = remember { androidx.compose.ui.focus.FocusRequester() }
-    androidx.compose.runtime.LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } }
-    val home = java.util.Locale.getDefault().country
-    val countries = remember {
-        tv.own.owntv.core.sports.SportsPresets.countries
-            .map { it to java.util.Locale("", it).displayCountry }
-            .sortedWith(compareBy<Pair<String, String>> { it.first != home }.thenBy { it.second })
-    }
-    tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
-            tv.own.owntv.ui.stage.StageMenu(Modifier.width(620.mpx)) {
-                tv.own.owntv.ui.stage.StageMenuHeader(title = stringResource(R.string.glcn_sports_preset_title), subtitle = stringResource(R.string.glcn_sports_preset_desc))
-                androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 620.mpx)) {
-                    itemsIndexed(countries) { i, (code, name) ->
-                        tv.own.owntv.ui.stage.StageMenuItem(
-                            name, onClick = { onPick(code) },
-                            modifier = if (i == 0) Modifier.focusRequester(first) else Modifier,
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -472,8 +472,6 @@ internal fun SportsChip(
     on: Boolean,
     modifier: Modifier = Modifier,
     icon: OwnTVIcon? = null,
-    /** glcn: a line drawing before the text, in the chip's own colour - the sports chips use it. */
-    glyph: String? = null,
     dim: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
@@ -502,7 +500,6 @@ internal fun SportsChip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) tv.own.owntv.ui.components.OwnTVIcon(icon, color, Modifier.size(20.mpx))
-            if (glyph != null) tv.own.owntv.glcn.CategoryIconShape(glyph, color, Modifier.size(22.mpx))
             if (text.isNotEmpty()) Text(text, style = stageText(19.5f, 600), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -524,16 +521,9 @@ internal fun MatchCard(
     onPlay: () -> Unit,
     onHold: () -> Unit,
     modifier: Modifier = Modifier,
-    /** glcn: a channel already found for it (its page was opened before), named at the card's foot. */
-    channel: String? = null,
 ) {
-    val r = tv.own.owntv.glcn.WindowLook.card(20.mpx)  // glcn (new windows): the common card corner
+    val r = 20.mpx
     val locale = LocalConfiguration.current.locales[0]
-    // glcn: each side's colour, as a bar beside it (see sideColors); tennis tells its surface at the foot.
-    val lightCard = tv.own.owntv.ui.theme.LocalStagePalette.current.isLight
-    val surface = if (m.sport == tv.own.owntv.core.sports.model.Sport.TENNIS) tv.own.owntv.glcn.TennisSurface.of(m.leagueName) else null
-    val (homeBar, awayBar) = sideColors(m)
-    val plain = tv.own.owntv.glcn.WindowLook.cardFill(0.045f)
     StageSurface(
         onClick = onClick,
         onLongClick = onHold,
@@ -549,38 +539,14 @@ internal fun MatchCard(
                 playKey
             },
         idle = Modifier
-            .background(plain, RoundedCornerShape(r))
+            .background(StageColors.Ink.copy(alpha = 0.045f), RoundedCornerShape(r))
             .drawBehind { drawInnerRing(Color.White.copy(alpha = 0.05f), 1.mpx.toPx(), r.toPx()) },
-    ) { focused ->
-        // glcn: a featured card shows the ground it is played at, when owntv-sports-data has a photo of it.
-        val photo = if (featured) tv.own.owntv.glcn.venuePhoto(m) else null
-        val court = if (featured && photo == null) tv.own.owntv.glcn.courtOf(m) else null
-        if (photo != null || court != null) Box(Modifier.fillMaxSize()) {
-            if (photo != null) VenueBackdrop(photo, r, creditSize = 11f) else if (court != null) CourtBackdrop(court, r)
-            Box(Modifier.fillMaxSize().clip(RoundedCornerShape(r)).background(androidx.compose.ui.graphics.Brush.verticalGradient(
-                0f to Color.Black.copy(alpha = 0.45f), 0.3f to Color.Transparent, 0.65f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
-            // The focus wash sits under the photo, so the focused card showed nothing: the ring goes over it.
-            if (focused) Box(Modifier.fillMaxSize().border(5.mpx, stageAccent.accent, RoundedCornerShape(r)))
-        }
-        // glcn: the two crests, large, grey and faint, half off the card's two edges — a ghost of who plays.
-        else if (!m.sport.isRace && m.competitors.size >= 2) {
-            Box(Modifier.fillMaxSize().clip(RoundedCornerShape(r))) {
-                listOfNotNull(m.home?.team, m.away?.team).forEachIndexed { i, t ->
-                    if (!t.isAthlete) tv.own.owntv.glcn.GhostLogo(
-                        t.logoUrl,
-                        Modifier.align(if (i == 0) Alignment.CenterStart else Alignment.CenterEnd).size(MATCH_GHOST.mpx)
-                            .graphicsLayer { translationX = (if (i == 0) -0.38f else 0.38f) * MATCH_GHOST.mpx.toPx() },
-                    )
-                }
-            }
-        }
+    ) { _ ->
         Column(Modifier.fillMaxSize().padding(horizontal = 20.mpx, vertical = 16.mpx)) {
             // League line · minute (red while live) or kick-off.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LeagueLead(m, LEAGUE_MARK)
                 val day = if (m.isLive) null else dayOf(m.startMs, locale)
-                // glcn: tennis — what the tournament is played on, after its name.
-                val league = listOfNotNull(leagueName(m), m.subtitle?.takeIf { featured && !m.sport.isRace }, day).joinToString(stringResource(R.string.content_epg_bits_separator))
+                val league = listOfNotNull(leagueName(m), m.subtitle?.takeIf { featured }, day).joinToString(stringResource(R.string.content_epg_bits_separator))
                 Text(league, style = stageText(16.5f, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 val right = when {
                     m.off -> m.statusText
@@ -588,71 +554,33 @@ internal fun MatchCard(
                     else -> timeText(m.startMs)
                 }
                 // Live: the red dot and LIVE, so a live card stands out among ones still to come.
-                // glcn: about to start (the next three hours): how long is left, in the accent, before the hour.
-                val left = (m.startMs - now) / 60_000L
-                val soon = m.state == MatchState.PRE && !m.off && left in 1..COUNTDOWN_MINUTES
-                // glcn: a Davis Cup tie says which rubber is on court (Singles 1, Doubles…) where a match has its minute.
-                val davisNow = davisOnCourt(m)
-                if (m.isLive) LiveMark((if (featured) stringResource(R.string.player_live) + stringResource(R.string.content_epg_bits_separator) else "") + (davisNow?.subtitle ?: clockText(m)), 17f)
-                else if (soon) {
-                    val inText = if (left < 60) stringResource(R.string.glcn_sports_in_minutes, left.toInt()) else stringResource(R.string.glcn_sports_in_hours, (left / 60).toInt(), (left % 60).toInt())
-                    Text(inText + stringResource(R.string.content_epg_bits_separator) + right, style = stageText(17, 800), maxLines = 1, overflow = TextOverflow.Ellipsis, color = tv.own.owntv.ui.theme.stageAccent.ink)
-                }
+                if (m.isLive) LiveMark(stringResource(R.string.player_live) + stringResource(R.string.content_epg_bits_separator) + clockText(m), 17f)
                 else Text(right, style = stageText(17, 800), maxLines = 1, overflow = TextOverflow.Ellipsis, color = StageColors.Muted)
             }
             val spoiler = config.spoilerFree
             // The big "2 – 1" only for one score a side; sets and innings read as the two sides' lines.
-            //
-            // glcn: the sides take what is left over rather than their full height, and the footer below keeps
-            // its own. The card is a fixed 204 high; when two long names made the content taller than that, the
-            // last row was the one that ran past the bottom edge and the ground's name came out cut in half
-            // ("Balaídos, Vigo" with the descenders shaved). Squeezed, it is better for a name to lose its last
-            // letters sideways, which it is already built to do, than for a whole line to be sliced lengthwise.
-            // A column, not a box: Sides lays its lines out one under another by being inside one, and a box
-            // stacked them on top of each other -- two team names in the same place, "Betis" and "Athletic"
-            // printed over one another.
-            Column(Modifier.weight(1f, fill = true)) {
-                if (featured && m.sport !in LINE_SCORE_SPORTS) FeaturedScore(m, spoiler, homeBar, awayBar) else Sides(m, spoiler, homeBar, awayBar, config)
-            }
-            // glcn: Davis Cup — the players on court and their sets, above the footer.
-            davisOnCourt(m)?.takeIf { !spoiler }?.let { now ->
-                Text(davisLine(now), style = stageText(15, 600), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(bottom = 8.mpx))
-            }
+            if (featured && m.sport !in LINE_SCORE_SPORTS) FeaturedScore(m, spoiler) else Sides(m, spoiler)
+            Spacer(Modifier.weight(1f))
             val followed = m.competitors.any { c -> config.teams.any { it.sport == m.sport && it.id == c.team.id } }
-            CardFooter(venueText(m), reminded, followed, channel, surface)
+            CardFooter(m.venue, reminded, followed)
         }
     }
 }
 
 /** Two sides, each a 42 px crest, the name and the score; the losing side in muted grey. */
 @Composable
-private fun Sides(m: Match, spoiler: Boolean, homeBar: Color? = null, awayBar: Color? = null, config: SportsConfig? = null) {
-    if (m.competitors.size < 2 || m.sport.isRace) {
-        // Racing, a card: the session by its kind, the Grand Prix under it.
+private fun Sides(m: Match, spoiler: Boolean) {
+    if (m.competitors.size < 2) {
+        // Racing, a card: the session and its subtitle.
         Spacer(Modifier.height(12.mpx))
-        val session = if (m.sport == tv.own.owntv.core.sports.model.Sport.RACING) raceSessionLabel(m) else null
-        Text(session ?: m.title, style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        (if (session != null) m.title else m.subtitle)?.let { Text(it, style = stageText(19, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-        // glcn: the drivers or riders you follow, with their place — while it runs and once it is over.
-        if (config != null && !spoiler && m.state != MatchState.PRE) {
-            val mine = config.followedIn(m.sport, m.competitors).take(2)
-            if (mine.isNotEmpty()) Row(Modifier.padding(top = 6.mpx), horizontalArrangement = Arrangement.spacedBy(14.mpx), verticalAlignment = Alignment.CenterVertically) {
-                mine.forEach { (place, c) ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.mpx), verticalAlignment = Alignment.CenterVertically) {
-                        tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.STAR, stageAccent.ink, Modifier.size(16.mpx), filled = true)
-                        Text(stringResource(R.string.glcn_sports_rider_place, c.team.shortName.ifBlank { c.team.name }, place), style = stageText(18, 700), color = stageAccent.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
-        }
+        Text(m.title, style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        m.subtitle?.let { Text(it, style = stageText(19, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         return
     }
     listOfNotNull(m.home, m.away).forEach { c ->
         Spacer(Modifier.height(12.mpx))
         val lost = c.winner == false
         Row(horizontalArrangement = Arrangement.spacedBy(13.mpx), verticalAlignment = Alignment.CenterVertically) {
-            SideBar(if (c === m.home) homeBar else awayBar, 36)
             Crest(c.team, 42)
             Text(teamLabel(c.team), style = stageText(21, 700), color = if (lost) StageColors.Muted else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             if (m.state != MatchState.PRE && !m.off) {
@@ -665,38 +593,31 @@ private fun Sides(m: Match, spoiler: Boolean, homeBar: Color? = null, awayBar: C
 
 /** The featured card's middle: crest and name each side, the score 51 px in between. */
 @Composable
-private fun FeaturedScore(m: Match, spoiler: Boolean, homeBar: Color? = null, awayBar: Color? = null) {
+private fun FeaturedScore(m: Match, spoiler: Boolean) {
     val home = m.home
     val away = m.away
-    if (home == null || away == null) { Sides(m, spoiler, homeBar, awayBar); return }
+    if (home == null || away == null) { Sides(m, spoiler); return }
     Row(Modifier.fillMaxWidth().padding(top = 12.mpx), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(13.mpx), verticalAlignment = Alignment.CenterVertically) {
-            SideBar(homeBar, 52)
             Crest(home.team, 60)
-            Text(teamLabel(home.team), style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            Text(teamLabel(home.team), style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val score = if (spoiler) "– : –" else "${scoreText(m.sport, home.score)} – ${scoreText(m.sport, away.score)}"
         Text(score, style = stageText(51, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 18.mpx))
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(13.mpx, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-            // glcn: the name gives way to the crest (a long name pushed the away crest off the card).
-            Text(teamLabel(away.team), style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            Text(teamLabel(away.team), style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Crest(away.team, 60)
-            SideBar(awayBar, 52)
         }
     }
 }
 
 /** `.ft`: the card's foot — the venue (ESPN's), then a Reminder tag or the star of a followed side. */
 @Composable
-private fun CardFooter(venue: String?, reminded: Boolean, followed: Boolean, channel: String? = null, surface: tv.own.owntv.glcn.TennisSurface? = null) {
+private fun CardFooter(venue: String?, reminded: Boolean, followed: Boolean) {
     Box(Modifier.fillMaxWidth().height(1.mpx).background(Color.White.copy(alpha = 0.07f)))
     Spacer(Modifier.height(12.mpx))
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
-        // glcn: tennis — what the court is, a small tag in that surface's colour.
-        if (surface != null) SurfaceTag(surface)
-        // glcn: where to watch it, when that is known, says more than the stadium.
-        if (channel != null) tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.LIVE_TV, StageColors.Body, Modifier.size(18.mpx))
-        Text(channel ?: venue?.split(", ")?.let { if (it.size >= 3) it.dropLast(1).joinToString(", ") else venue }.orEmpty(), style = stageText(16, if (channel != null) 700 else 500), color = if (channel != null) StageColors.Body else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(venue.orEmpty(), style = stageText(16, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (reminded) StageTag(stringResource(R.string.sports_reminder_set))
         else if (followed) tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.STAR, Color(0xFFE7C56A), Modifier.size(20.mpx))
     }
@@ -715,7 +636,7 @@ private fun OnChannelsRow(item: GuideSportItem, now: Long, modifier: Modifier, o
         ) {}
         Column(Modifier.weight(1f)) {
             val sep = stringResource(R.string.content_epg_bits_separator)
-            Text(guideSportEmoji(item.sport) + " " + item.title, style = stageText(20, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(guideSportLabel(item.sport) + sep + item.title, style = stageText(20, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 ch.name + sep + stringResource(R.string.content_epg_time_range, timeText(item.startMs), timeText(item.stopMs)),
                 style = stageText(18, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -726,47 +647,70 @@ private fun OnChannelsRow(item: GuideSportItem, now: Long, modifier: Modifier, o
     }
 }
 
-/** Hold OK on a card: follow either side (or stop following), and "Remind me" for a match still to come. */
+/**
+ * Hold OK on a match (a Scores card, a Calendar row): "Remind me" for a match still to come, follow
+ * either side (or stop following), each side's team page, and the match page. A finished match offers
+ * only the team pages and the match page.
+ */
 @Composable
-internal fun FollowRemindMenu(
+internal fun MatchMenu(
     match: Match,
     config: SportsConfig,
     channels: List<WatchOption>,
     now: Long,
     onFollow: (FollowedTeam) -> Unit,
     onRemind: () -> Unit,
+    onOpenTeam: (TeamRef) -> Unit,
+    onOpenMatch: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val first = remember { FocusRequester() }
     androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
+    val over = match.state == MatchState.POST || match.off
+    val remind = match.state == MatchState.PRE && match.startMs > now && channels.isNotEmpty()
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
         Box(Modifier.fillMaxSize().background(StageColors.Scrim).longPressMenuGuard(), contentAlignment = Alignment.Center) {
             StageMenu(Modifier.width(560.mpx).trapAllFocusExit().focusGroup()) {
                 StageMenuHeader(MatchNotifications.pair(LocalContext.current, match), leagueName(match))
-                // glcn: a race — the ones already followed and the first three; anyone else is followed from the session's
-                // order on its page, or by name in Sports settings. Followed with their series, so its sessions are theirs.
-                val listed = if (!match.sport.isRace) match.competitors
-                else (match.competitors.filter { c -> config.teams.any { it.sport == match.sport && it.id == c.team.id } } + match.competitors.take(3)).distinctBy { it.team.id }
-                listed.forEachIndexed { i, c ->
-                    val team = FollowedTeam(match.sport, c.team.id, c.team.name, c.team.abbreviation, if (match.sport.isRace) match.feed else null)
-                    val following = config.teams.any { it.key == team.key }
-                    StageMenuItem(
-                        text = c.team.name,
-                        icon = OwnTVIcon.STAR,
-                        iconFilled = following,
-                        value = stringResource(if (following) R.string.sports_following else R.string.sports_follow),
-                        onClick = { onFollow(team); onDismiss() },
-                        modifier = if (i == 0) Modifier.focusRequester(first) else Modifier,
-                    )
-                }
-                if (match.state == MatchState.PRE && match.startMs > now && channels.isNotEmpty()) {
+                if (remind) {
                     StageMenuItem(
                         text = stringResource(R.string.content_remind_me),
                         icon = OwnTVIcon.BELL,
+                        value = pluralStringResource(R.plurals.recording_minutes, config.reminderLeadMinutes, config.reminderLeadMinutes),
                         onClick = { onRemind(); onDismiss() },
-                        modifier = if (match.competitors.isEmpty()) Modifier.focusRequester(first) else Modifier,
+                        modifier = Modifier.focusRequester(first),
                     )
                 }
+                if (!over) {
+                    match.competitors.forEachIndexed { i, c ->
+                        val team = FollowedTeam(match.sport, c.team.id, c.team.name, c.team.abbreviation, tv.own.owntv.core.sports.model.League.keyOf(match.sport, match.leagueSlug))
+                        val following = config.teams.any { it.key == team.key }
+                        StageMenuItem(
+                            text = c.team.name,
+                            icon = OwnTVIcon.STAR,
+                            iconFilled = following,
+                            value = stringResource(if (following) R.string.sports_following else R.string.sports_follow),
+                            onClick = { onFollow(team); onDismiss() },
+                            modifier = if (i == 0 && !remind) Modifier.focusRequester(first) else Modifier,
+                        )
+                    }
+                }
+                val pages = match.competitors.mapNotNull { teamRefOf(match, it.team) }
+                pages.forEachIndexed { i, ref ->
+                    StageMenuItem(
+                        text = ref.team.name,
+                        icon = OwnTVIcon.HOME,
+                        value = stringResource(R.string.sports_team_page),
+                        onClick = { onDismiss(); onOpenTeam(ref.copy(from = match.key)) },
+                        modifier = if (i == 0 && over) Modifier.focusRequester(first) else Modifier,
+                    )
+                }
+                StageMenuItem(
+                    text = stringResource(R.string.sports_open_match_page),
+                    icon = OwnTVIcon.CHEVRON,
+                    onClick = { onDismiss(); onOpenMatch() },
+                    modifier = if ((over && pages.isEmpty()) || (!over && !remind && match.competitors.isEmpty())) Modifier.focusRequester(first) else Modifier,
+                )
             }
         }
     }
@@ -775,189 +719,3 @@ internal fun FollowRemindMenu(
 /** A side's name on a card: the short name, unless ESPN gives only a code ("GHA" in cricket), then the full name. */
 internal fun teamLabel(t: tv.own.owntv.core.sports.model.Team): String =
     if (t.shortName.length <= 4 && t.shortName == t.shortName.uppercase() && t.name.length > t.shortName.length) t.name else t.shortName
-
-/**
- * glcn: each side's colour, for a bar beside it — the card itself stays plain, so the colour reads as that side's and
- * is never dulled to carry text. The side's own colour when its feed gives one (its shirt's); the crest's strongest
- * only stands in where there is none. Two sides in much the same colour (two reds) would read as one: the away side
- * then shows its second colour. Players have no colours of their own: none for them, nor for a race.
- */
-@Composable
-internal fun sideColors(m: Match): Pair<Color?, Color?> {
-    val light = tv.own.owntv.ui.theme.LocalStagePalette.current.isLight
-    val sides = if (m.sport.isRace) emptyList() else listOfNotNull(m.home?.team, m.away?.team).filter { !it.isAthlete }
-    val homeTone by tv.own.owntv.glcn.ArtTone.of(sides.getOrNull(0)?.logoUrl)
-    val awayTone by tv.own.owntv.glcn.ArtTone.of(sides.getOrNull(1)?.logoUrl)
-    val home = (sides.getOrNull(0)?.let { ownColor(it) } ?: homeTone?.vivid)?.let { barTone(it, light) }
-    val away = sides.getOrNull(1)?.let { a ->
-        listOfNotNull(ownColor(a), parseHex(a.altColor), awayTone?.vivid).map { barTone(it, light) }
-            .let { options -> options.firstOrNull { home == null || !alike(it, home) } ?: options.firstOrNull() }
-    }
-    return home to away
-}
-
-/** glcn: the rubber on court in a Davis Cup tie under way, if the file has it. */
-internal fun davisOnCourt(m: Match): Match? =
-    if (m.leagueSlug == tv.own.owntv.core.sports.BasketDataSource.DAVIS && m.isLive) tv.own.owntv.core.sports.BasketDataSource.rubbers(m).firstOrNull { it.isLive } else null
-
-/** glcn: "Schwärzler – Mérida · 6-3 2-1": the two sides' surnames, and the sets so far when there are any. */
-internal fun davisLine(r: Match): String {
-    val a = r.competitors.getOrNull(0); val b = r.competitors.getOrNull(1)
-    val names = listOfNotNull(a?.team?.shortName, b?.team?.shortName).joinToString(DAVIS_VS)
-    val sets = (a?.score?.periods.orEmpty()).zip(b?.score?.periods.orEmpty()).joinToString(DAVIS_SET_GAP) { (x, y) -> "${x.value}$DAVIS_GAMES${y.value}" }
-    return if (sets.isEmpty()) names else names + DAVIS_SETS + sets
-}
-
-private const val DAVIS_VS = " – "
-private const val DAVIS_SETS = " · "
-private const val DAVIS_SET_GAP = " "
-private const val DAVIS_GAMES = "-"
-
-/** glcn: where [m] is played — its feed's own word, else the tournament's ground or the home side's arena (Venues). */
-@Composable
-internal fun venueText(m: Match): String? {
-    val read by tv.own.owntv.core.sports.Venues.version.collectAsStateWithLifecycle()
-    val place = if (read < 0) null else tv.own.owntv.core.sports.Venues.of(m)
-    // glcn: ESPN writes the country in English ("…, Córdoba, Spain"): said in the app's language.
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    return place?.let { localisedCountry(it, locale) }
-}
-
-private val countryNames = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
-
-/** The last ", Country" of a venue line turned from English into [locale]'s name for that country. */
-internal fun localisedCountry(place: String, locale: java.util.Locale): String {
-    if (locale.language == "en") return place
-    val at = place.lastIndexOf(", ")
-    if (at < 0) return place
-    val names = countryNames.getOrPut(locale.toLanguageTag()) {
-        java.util.Locale.getISOCountries().associate { iso ->
-            val l = java.util.Locale("", iso)
-            l.getDisplayCountry(java.util.Locale.ENGLISH) to l.getDisplayCountry(locale)
-        }
-    }
-    val country = place.substring(at + 2)
-    val local = names[country]?.takeIf { it.isNotBlank() } ?: return place
-    return place.substring(0, at + 2) + local
-}
-
-/** glcn: the competition's logo — the tournament's own (tennis), the feed's (for a dark ground under a dark style), or ours. */
-@Composable
-internal fun leagueMark(m: Match): Pair<String, Boolean>? {
-    val light = tv.own.owntv.ui.theme.LocalStagePalette.current.isLight
-    // Read so the card is drawn again when the logo files arrive (they come a moment after a stored board is shown).
-    val tennisRead by tv.own.owntv.core.sports.TennisPhotos.version.collectAsStateWithLifecycle()
-    val logosRead by tv.own.owntv.core.sports.CompetitionLogos.version.collectAsStateWithLifecycle()
-    if (tennisRead < 0 || logosRead < 0) return null
-    val own = if (m.sport == tv.own.owntv.core.sports.model.Sport.TENNIS) tv.own.owntv.core.sports.TennisPhotos.tournamentLogo(m.leagueName) else null
-    val ours = if (own == null && m.leagueLogo == null && m.leagueLogoDark == null) tv.own.owntv.core.sports.CompetitionLogos.of(m.leagueSlug) else null
-    val mark = own ?: ours ?: (if (light) m.leagueLogo ?: m.leagueLogoDark else m.leagueLogoDark ?: m.leagueLogo) ?: return null
-    // Where only a mark for a light ground is had, a dark style shows it on a small light tile.
-    return mark to (!light && (own != null || ours != null || m.leagueLogoDark == null))
-}
-
-/** glcn: the competition's logo, [size] tall, on its light tile where it needs one. */
-@Composable
-internal fun LeagueMark(m: Match, size: Int, modifier: Modifier = Modifier) {
-    val (url, tile) = leagueMark(m) ?: return
-    coil3.compose.AsyncImage(
-        model = url, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-        modifier = modifier.size(size.mpx)
-            .then(if (tile) Modifier.background(Color.White.copy(alpha = 0.92f), RoundedCornerShape((size / 5).mpx)).padding((size / 10).mpx) else Modifier),
-    )
-}
-
-/** glcn: a tennis court's surface — a small tag in its colour. */
-@Composable
-internal fun SurfaceTag(surface: tv.own.owntv.glcn.TennisSurface) {
-    Row(
-        // No taller than the line of text it sits in (the card's foot has a fixed height: a taller tag was cut).
-        Modifier.background(surface.tone.copy(alpha = SURFACE_WASH), RoundedCornerShape(SURFACE_TAG_R.mpx)).padding(horizontal = 9.mpx, vertical = 1.mpx),
-        horizontalArrangement = Arrangement.spacedBy(6.mpx), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(9.mpx).background(surface.tone, RoundedCornerShape(5.mpx)))
-        Text(stringResource(surface.label), style = stageText(14, 700), color = StageColors.Body, maxLines = 1)
-    }
-}
-
-/** glcn: a side's colour bar; a side with no colour keeps the room, so the two names stay in line. */
-@Composable
-private fun SideBar(color: Color?, height: Int) {
-    Box(Modifier.size(SIDE_BAR_W.mpx, height.mpx).background(color ?: Color.Transparent, RoundedCornerShape((SIDE_BAR_W / 2).mpx)))
-}
-
-/**
- * glcn: a side's own colour, from the feed's two ("004d98"): the first, unless it is black, white or grey and the
- * second is a colour.
- */
-private fun ownColor(team: tv.own.owntv.core.sports.model.Team): Color? {
-    fun parse(hex: String?): Color? = parseHex(hex)
-    fun sat(c: Color): Float = FloatArray(3).also { android.graphics.Color.colorToHSV(c.toArgb(), it) }[1]
-    val first = parse(team.color)
-    val second = parse(team.altColor)
-    return when {
-        first == null -> second
-        second != null && sat(first) < GREY_SAT && sat(second) >= GREY_SAT -> second
-        else -> first
-    }
-}
-
-private fun parseHex(hex: String?): Color? = hex?.let { runCatching { Color(android.graphics.Color.parseColor(HEX_MARK + it)) }.getOrNull() }
-
-/** glcn: two colours close enough to be taken for one (by their distance in RGB). */
-private fun alike(a: Color, b: Color): Boolean {
-    val dr = a.red - b.red; val dg = a.green - b.green; val db = a.blue - b.blue
-    return dr * dr + dg * dg + db * db < ALIKE * ALIKE
-}
-
-/** glcn: [c] as it is, only kept off the card's own ground: not too dark on a dark style, not too pale on a light one. */
-private fun barTone(c: Color, light: Boolean): Color {
-    val hsv = FloatArray(3)
-    android.graphics.Color.colorToHSV(c.toArgb(), hsv)
-    if (light) {
-        if (hsv[1] < GREY_SAT) hsv[2] = hsv[2].coerceAtMost(BAR_LIGHT_GREY_MAX) else hsv[2] = hsv[2].coerceAtMost(BAR_LIGHT_MAX)
-    } else hsv[2] = hsv[2].coerceAtLeast(BAR_DARK_MIN)
-    return Color(android.graphics.Color.HSVToColor(hsv))
-}
-
-private const val HEX_MARK = "#"
-private const val GREY_SAT = 0.18f
-private const val SIDE_BAR_W = 7
-private const val ALIKE = 0.32f
-private const val SURFACE_WASH = 0.22f
-private const val SURFACE_TAG_R = 8
-private const val BAR_DARK_MIN = 0.5f
-private const val BAR_LIGHT_MAX = 0.9f
-private const val BAR_LIGHT_GREY_MAX = 0.7f
-
-/** glcn: how strongly a card takes its sides' colours, and how dark its middle stays under the score. */
-private const val LEAGUE_MARK = 34
-private const val COUNTDOWN_MINUTES = 180L
-
-/** glcn: the channel a match was already found on — read from what its page found, never searched for here. */
-@Composable
-internal fun cardChannel(vm: SportsViewModel, m: Match): String? {
-    val tick by vm.channelsTick.collectAsStateWithLifecycle()
-    val name by androidx.compose.runtime.produceState<String?>(null, m.key, tick) {
-        value = runCatching { vm.channelsFound(m).firstOrNull()?.channel?.name }.getOrNull()
-    }
-    return name
-}
-
-/** glcn: a match card's crest ghosts, each half off its edge. */
-private const val MATCH_GHOST = 190
-
-/** glcn: how many finished matches the hub's last row holds. */
-private const val DONE_MAX = 12
-
-/** glcn: what stands before a competition's name on a card: its logo, or its sport's ball where it has none. */
-@Composable
-internal fun LeagueLead(m: Match, size: Int, tint: Color = StageColors.Muted) {
-    if (leagueMark(m) != null) LeagueMark(m, size, Modifier.padding(end = 6.mpx))
-    // glcn: one line drawing per sport in place of the emoji - the coloured faces (handball above all) sat oddly
-    // beside the competition logos, which are flat marks; this is the same weight and colour as the words it leads.
-    else tv.own.owntv.glcn.CategoryIconShape(
-        tv.own.owntv.features.sports.sportGlyph(m.sport), tint,
-        Modifier.padding(end = 6.mpx).size((size * 0.86f).mpx),
-    )
-}

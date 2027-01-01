@@ -880,7 +880,8 @@ internal fun buildVodCategoryEntries(
                 else -> if (item.locked) OwnTVIcon.LOCK else null
             },
             count = if (item.sealed) null else counts[item.key],
-            mark = if (oneSource) null else item.sourceId?.let(marks::get),
+            // glcn: no playlist mark when every category comes from the same playlist.
+            mark = if (railItems.mapNotNull { it.sourceId }.distinct().size <= 1) null else item.sourceId?.let(marks::get),
         )
     }
 
