@@ -1196,7 +1196,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	soon
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	–
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	– : –
-2	empty	app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt	\0
 3	empty	app/src/main/java/tv/own/owntv/features/sports/SportsLeaguesScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsLeaguesScreen.kt	$sep$it $pts
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsLeaguesScreen.kt	${dm.format(first)} – ${dm.format(last)}

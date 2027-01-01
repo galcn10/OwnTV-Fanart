@@ -3072,6 +3072,7 @@ Box(
                         if (deckPosters) tv.own.owntv.features.shell.components.ZapPosterOverlay(
                             channels = zapChannels,
                             currentId = previewChannel?.id,
+                            loadNow = { liveVm.nowMany(it) },
                             title = zapOverlayTitle,
                             loadSchedule = { liveVm.scheduleFor(it) },
                             onSelect = { liveVm.ensurePlaying(it); showChannelList = false },
@@ -3124,6 +3125,7 @@ Box(
                         if (glcnZapPanel == 2) tv.own.owntv.features.shell.components.ZapPosterOverlay(
                             channels = zapChannels,
                             currentId = previewChannel?.id,
+                            loadNow = { liveVm.nowMany(it) },
                             title = zapOverlayTitle,
                             loadSchedule = { liveVm.scheduleFor(it) },
                             onSelect = { liveVm.ensurePlaying(it); showQuickGuide = false },
