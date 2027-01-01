@@ -1,40 +1,121 @@
-run=53206071273 sha=6061fec0005c2dfd147d217509696d333b87efdd
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/LiveEngines.kt:140:5 Conflicting overloads:
-fun setSlideshowHandOff(check: () -> Boolean): Unit
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/LiveEngines.kt:155:5 Conflicting overloads:
-fun setSlideshowHandOff(check: () -> Boolean): Unit
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt:163:17 Overload resolution ambiguity between candidates:
-fun setSlideshowHandOff(check: () -> Boolean): Unit
-fun setSlideshowHandOff(check: () -> Boolean): Unit
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:2737:13 Conflicting declarations:
-local val engine: ExoSubtitleEngine
-local val engine: ExoSubtitleEngine
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:2742:13 Conflicting declarations:
-local val engine: ExoSubtitleEngine
-local val engine: ExoSubtitleEngine
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:3081:64 Too many arguments for 'fun MpvCore.stopWithStopClassification(): Unit'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:4495:74 Unresolved reference 'onlyMpvOpens'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:4557:48 Too many arguments for 'fun MpvCore.stopWithStopClassification(): Unit'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:5856:9 Unresolved reference 'pendingStopEndFiles'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:6214:34 Too many arguments for 'fun hardReset(): Unit'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:7133:36 Unresolved reference 'pendingStopEndFiles'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/PlaybackSession.kt:302:38 Unresolved reference 'ART_TIMEOUT_MS'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/PlaybackSession.kt:302:68 Unresolved reference 'ART_TIMEOUT_MS'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/PlaybackSession.kt:309:83 Unresolved reference 'ART_MAX_PX'.
+run=53206928609 sha=a42333c2f244e2fd7c00be48aab1111badfb849b
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/MainActivity.kt:173:14 Conflicting overloads:
+fun onDestroy(): Unit
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/MainActivity.kt:251:14 Conflicting overloads:
+fun onDestroy(): Unit
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:166:26 Property delegate must have a 'getValue(Nothing?, KProperty0<??? (Unknown type for type parameter T)>)' method. None of the following functions is applicable:
+fun <T> State<T>.getValue(thisObj: Any?, property: KProperty<*>): T
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:166:29 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:166:32 Unresolved reference 'externalPlayerOn' on receiver of type 'DownloadsViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:166:49 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:344:24 No value passed for parameter 'onInternal'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:344:24 No value passed for parameter 'onExternal'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:345:25 Unresolved reference 'not' for operator '!'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:353:64 No value passed for parameter 'onInternal'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:353:64 No value passed for parameter 'onExternal'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:353:78 Unresolved reference 'recExternal'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:506:139 Argument type mismatch: actual type is 'FocusRequester', but '(DownloadEntity) -> Unit' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:506:158 Argument type mismatch: actual type is '(DownloadEntity) -> Unit', but '(Long) -> Unit' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:506:169 Argument type mismatch: actual type is '(Long) -> Unit', but '() -> Unit' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:506:186 Argument type mismatch: actual type is '() -> Unit', but 'Boolean' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:506:200 Argument already passed for this parameter.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:514:47 No value passed for parameter 'onInternal'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:514:47 No value passed for parameter 'onExternal'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:514:61 Unresolved reference 'recExternal'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:532:111 Argument type mismatch: actual type is 'FocusRequester', but '(DownloadEntity) -> Unit' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:532:130 Argument type mismatch: actual type is '(DownloadEntity) -> Unit', but '(Long) -> Unit' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:532:141 Argument type mismatch: actual type is '(Long) -> Unit', but '() -> Unit' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:532:158 Argument type mismatch: actual type is '() -> Unit', but 'Boolean' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:532:172 Argument already passed for this parameter.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:535:111 Argument type mismatch: actual type is 'FocusRequester', but '(DownloadEntity) -> Unit' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:535:130 Argument type mismatch: actual type is '(DownloadEntity) -> Unit', but '(Long) -> Unit' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:535:141 Argument type mismatch: actual type is '(Long) -> Unit', but '() -> Unit' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:535:158 Argument type mismatch: actual type is '() -> Unit', but 'Boolean' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:535:172 Argument already passed for this parameter.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:542:73 No value passed for parameter 'focused'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:246:28 Unresolved reference 'railItems' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:246:38 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:246:74 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:246:74 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:246:80 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:246:87 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:246:119 Unresolved reference 'it'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:253:22 Property delegate must have a 'getValue(Nothing?, KProperty0<??? (Unknown type for type parameter T)>)' method. None of the following functions is applicable:
+fun <T> State<T>.getValue(thisObj: Any?, property: KProperty<*>): T
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:253:25 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:253:32 Unresolved reference 'previewArmed' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:253:45 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:262:21 Property delegate must have a 'getValue(Nothing?, KProperty0<??? (Unknown type for type parameter T)>)' method. None of the following functions is applicable:
+fun <T> State<T>.getValue(thisObj: Any?, property: KProperty<*>): T
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:262:24 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:262:31 Unresolved reference 'guideFollowsLive' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:262:48 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:271:73 Unresolved reference 'completeRail' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:272:18 Overload resolution ambiguity between candidates:
+fun <T> Array<out T>.none(predicate: (T) -> Boolean): Boolean
+fun ByteArray.none(predicate: (Byte) -> Boolean): Boolean
+--
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:272:25 Unresolved reference 'it'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:272:25 Operator '==' cannot be applied to 'Key' and 'LiveKey'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:278:46 Unresolved reference 'guideOpeningKey' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:278:76 Unresolved reference 'completeRail' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:294:80 Unresolved reference 'stopPreview' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:296:34 Unresolved reference 'not' for operator '!'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:299:16 Unresolved reference 'playPreview' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:451:30 Unresolved reference 'railKeyOf' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:453:38 Unresolved reference 'show' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:461:20 Unresolved reference 'onChannelFocused' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:493:114 Unresolved reference 'askPlayerFor'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:883:73 Unresolved reference 'onChannelFocused' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:891:87 Unresolved reference 'onChannelFocused' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:910:83 Unresolved reference 'onChannelFocused' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:926:80 None of the following candidates is applicable:
 
-> Task :core-src:player-core:compileReleaseKotlin FAILED
-> Task :core-src:core:lintVitalAnalyzeRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798840877371.json
+fun minus(other: Byte): Float:
 --
-* What went wrong:
-Execution failed for task ':core-src:player-core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: CONFLICTING_OVERLOADS
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:928:63 None of the following candidates is applicable:
+
+fun minus(other: Byte): Float:
 --
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':core-src:player-core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
-	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:929:55 'operator' modifier is required on 'fun <T> Comparable<T>.compareTo(other: T): Int'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:929:66 'operator' modifier is required on 'fun <T> Comparable<T>.compareTo(other: T): Int'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:945:28 Property delegate must have a 'getValue(Nothing?, KProperty0<??? (Unknown type for type parameter T)>)' method. None of the following functions is applicable:
+fun <T> State<T>.getValue(thisObj: Any?, property: KProperty<*>): T
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:945:31 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:945:38 Unresolved reference 'railCounts' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:945:49 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:951:58 Unresolved reference 'it'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:951:58 Operator '==' cannot be applied to 'Key' and 'LiveKey'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:958:36 Unresolved reference 'select' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:960:53 Argument type mismatch: actual type is 'Key', but 'LiveKey?' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:961:53 Unresolved reference 'select' on receiver of type 'LiveViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1012:5 Unresolved reference 'askPlayerFor'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1012:19 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1012:19 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1012:25 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1012:25 Operator call 'component1()' is ambiguous for destructuring of type 'uninferred ??? (Unknown type for type parameter T)'. Applicable candidates:
+fun <T> Array<out T>.component1(): T
+fun ByteArray.component1(): Byte
 --
-BUILD FAILED in 4m 26s
-96 actionable tasks: 94 executed, 2 from cache
-Configuration cache entry stored.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1012:25 Operator call 'component2()' is ambiguous for destructuring of type 'uninferred ??? (Unknown type for type parameter T)'. Applicable candidates:
+fun <T> Array<out T>.component2(): T
+fun ByteArray.component2(): Byte
+--
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1013:9 Unresolved reference 'GuideCatchupChooser'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1015:56 Unresolved reference 'playCatchupExternal' on receiver of type 'EpgViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1016:27 Unresolved reference 'askPlayerFor'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:852:57 No value passed for parameter 'key'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:873:56 No value passed for parameter 'key'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:888:56 No value passed for parameter 'key'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:942:50 Argument type mismatch: actual type is '(Long, List<ChannelEntity>, LiveKey) -> Unit', but '(Long, List<ChannelEntity>) -> Unit' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:1105:60 Unresolved reference 'askBulkDownload' on receiver of type 'SeriesViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:1133:14 Unresolved reference 'bulkDownloadAsk' on receiver of type 'SeriesViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:1133:30 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:1133:67 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:1133:67 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:1133:73 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:1135:91 Unresolved reference 'episodes'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:1135:105 Unresolved reference 'episodes'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:1141:36 Unresolved reference 'answerBulkDownload' on receiver of type 'SeriesViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:1142:36 Unresolved reference 'answerBulkDownload' on receiver of type 'SeriesViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/TvHome.kt:80:44 Unresolved reference 'StripGroup'.
