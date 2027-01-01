@@ -2860,7 +2860,6 @@ Box(
                                     val art by androidx.compose.runtime.produceState<String?>(liveVm.peekArt(artChannel?.id, epg?.now?.startMs), artChannel?.id, epg?.now?.startMs) {
                                         // glcn: the picture of the channel just left is not kept while this one's is looked up.
                                         value = liveVm.peekArt(artChannel?.id, epg?.now?.startMs)
-                                        value = artChannel?.let { liveVm.nowArtUrl(it, epg?.now?.startMs) }
                                     }
                                     // glcn: the banner style chosen in Settings → Player (Compact is the one it always was).
                                     tv.own.owntv.features.shell.components.LiveEpgCardWithArt(epg = epg, art = art)
@@ -3075,7 +3074,6 @@ Box(
                             channels = zapChannels,
                             currentId = previewChannel?.id,
                             title = zapOverlayTitle,
-                            loadNow = { liveVm.nowMany(it) },
                             loadSchedule = { liveVm.scheduleFor(it) },
                             onSelect = { liveVm.ensurePlaying(it); showChannelList = false },
                             onListView = { deckPosters = false },
@@ -3120,9 +3118,6 @@ Box(
                             railCounts = browserRailCounts,
                             currentKey = zapListKey ?: previewChannel?.categoryId?.let { tv.own.owntv.core.live.LiveKey.Folder(it) },
                             onSelect = { key -> liveVm.loadChannelsForCategory(key) },
-                            peekChannels = { liveVm.peekCategoryChannels(it) },
-                            loadNow = { liveVm.nowMany(it) },
-                            onTune = { liveVm.ensurePlaying(it); liveVm.hideCategoryBrowser(); showQuickGuide = false },
                             onDismiss = { liveVm.hideCategoryBrowser() },
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -3131,7 +3126,6 @@ Box(
                             channels = zapChannels,
                             currentId = previewChannel?.id,
                             title = zapOverlayTitle,
-                            loadNow = { liveVm.nowMany(it) },
                             loadSchedule = { liveVm.scheduleFor(it) },
                             onSelect = { liveVm.ensurePlaying(it); showQuickGuide = false },
                             onListView = { scope.launch { settingsRepo.setZapPanel(tv.own.owntv.core.settings.ZapViews.next(2, glcnZapViews)) } },
@@ -3186,7 +3180,6 @@ Box(
                         showNumbers = directTuneEnabled,
                         alignEnd = true,
                         onSelect = { liveVm.watchFromHistory(it); showHistoryList = false },
-                        onSelect = { liveVm.tunePicked(it); showHistoryList = false },
                         guide = tv.own.owntv.features.shell.components.ChannelListGuide(epgVm) { ch, p -> showHistoryList = false; playCatchup(ch, p) },
                         onDismiss = { showHistoryList = false },
                         onForget = { liveVm.removeFromHistory(it.id) },
