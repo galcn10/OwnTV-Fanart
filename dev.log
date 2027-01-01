@@ -1,37 +1,18 @@
-run=53213208028 sha=99c275cbf4776e0043173ac69f97ebc761127003
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3058:64 No value passed for parameter 'currentKey'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3058:64 No value passed for parameter 'onSelect'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3061:29 No parameter with name 'shownKey' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3062:29 No parameter with name 'channels' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3063:29 No parameter with name 'channelsTitle' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3064:29 No parameter with name 'playingId' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3065:29 No parameter with name 'entryChannelId' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3066:29 No parameter with name 'onPickCategory' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3067:29 No parameter with name 'onFocusChannel' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3067:73 Unresolved reference 'it'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3068:29 No parameter with name 'onWatch' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3068:62 Unresolved reference 'it'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3069:29 No parameter with name 'guide' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3073:29 No parameter with name 'nowPlaying' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3074:29 No parameter with name 'nowProgrammes' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3075:29 No parameter with name 'onMinute' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3076:29 No parameter with name 'favoriteIds' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3077:29 No parameter with name 'playlistMarks' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3078:29 No parameter with name 'showNumbers' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3137:29 No parameter with name 'peekChannels' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3137:53 Suspend function 'suspend fun peekCategoryChannels(key: LiveKey): List<ChannelEntity>' can only be called from a coroutine or another suspend function.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3137:74 Unresolved reference 'it'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3138:29 No parameter with name 'loadNow' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3138:48 Suspend function 'suspend fun nowMany(channels: List<ChannelEntity>): Map<Long, EpgProgrammeEntity>' can only be called from a coroutine or another suspend function.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3138:56 Unresolved reference 'it'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3139:29 No parameter with name 'onTune' found.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3139:61 Unresolved reference 'it'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3180:29 Argument already passed for this parameter.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3180:63 Unresolved reference 'it'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3182:29 Argument already passed for this parameter.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3183:29 Argument already passed for this parameter.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3203:25 Argument already passed for this parameter.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3203:56 Unresolved reference 'it'.
+run=53214027308 sha=3ee5615278cd1454b6cb933de288164b4f11bb98
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3123:29 No parameter with name 'peekChannels' found.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3123:53 Suspend function 'suspend fun peekCategoryChannels(key: LiveKey): List<ChannelEntity>' can only be called from a coroutine or another suspend function.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3123:74 Unresolved reference 'it'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3124:29 No parameter with name 'loadNow' found.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3124:48 Suspend function 'suspend fun nowMany(channels: List<ChannelEntity>): Map<Long, EpgProgrammeEntity>' can only be called from a coroutine or another suspend function.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3124:56 Unresolved reference 'it'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3125:29 No parameter with name 'onTune' found.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3125:61 Unresolved reference 'it'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3166:29 Argument already passed for this parameter.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3166:63 Unresolved reference 'it'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3168:29 Argument already passed for this parameter.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3169:29 Argument already passed for this parameter.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3189:25 Argument already passed for this parameter.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3189:56 Unresolved reference 'it'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:250:27 Unresolved reference 'unified'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:251:11 Too many arguments for 'fun ChannelListPanel(channels: List<ChannelEntity>, currentId: Long?, entryIndex: Int, onSelect: (ChannelEntity) -> Unit, outward: HorizontalDirection, onOutward: () -> Unit, outwardHint: Pair<String, String>?, modifier: Modifier = ..., nowProgrammes: Map<Long, XtEpgEntry> = ..., nowPlaying: Map<Long, String> = ..., favoriteIds: Set<Long> = ..., playlistMarks: Map<Long, PlaylistMark> = ..., title: String? = ..., showNumbers: Boolean = ..., watchedAt: Map<Long, Long>? = ..., focusTarget: FocusRequester = ..., autoFocus: Boolean = ..., onFocusChannel: (ChannelEntity) -> Unit = ..., onMinute: (List<ChannelEntity>) -> Unit = ..., guide: ChannelListGuide? = ...): Unit'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:252:9 @Composable invocations can only happen from the context of a @Composable function
@@ -119,3 +100,22 @@ e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/o
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:284:56 Unresolved reference 'ChipFilter'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:287:38 Unresolved reference 'oneSport'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:287:48 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:287:48 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:287:52 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:287:131 Unresolved reference 'myTeams'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:287:149 Unresolved reference 'chips'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:292:47 None of the following candidates is applicable:
+
+fun append(text: String): Unit:
+--
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:348:13 Unresolved reference 'ChipFilter'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:386:114 Unresolved reference 'ChipFilter'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:405:37 Unresolved reference 'isMine'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:421:24 Unresolved reference 'config'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:421:76 Cannot infer type for value parameter 's'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:422:21 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:422:83 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:422:123 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:443:13 Unresolved reference 'ChipFilter'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:484:36 Unresolved reference 'oneSport'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:486:100 Argument type mismatch: actual type is 'Any', but 'Sport' was expected.
