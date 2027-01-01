@@ -574,6 +574,7 @@ class SeriesViewModel(
                     val now = PlaybackProgressEntity(profileId = pid, mediaType = MediaType.EPISODE, itemId = ep.id, positionMs = pos, durationMs = dur)
                     progressDao.save(now)
                     if (isEpisodeCompleted(now) && (before == null || !isEpisodeCompleted(before))) traktEpisode(pid, ep)
+                }
                 val moved = runCatching {
                     resumeSaver.save(
                         PlaybackProgressEntity(profileId = pid, mediaType = MediaType.EPISODE, itemId = ep.id, positionMs = pos, durationMs = dur),

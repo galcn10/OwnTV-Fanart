@@ -749,6 +749,9 @@ class LiveViewModel(
             val pid = currentProfileId() ?: return@launch
             favoriteGroups.delete(pid, name)
             if (_selected.value == LiveKey.Custom(tv.own.owntv.core.live.FavoriteGroups.keyOf(name))) _selected.value = LiveKey.Favorites
+        }
+    }
+
     /** Shows all of a provider folder in custom category [customId], now and as the provider changes it. */
     fun linkFolder(folder: LiveKey.Folder, customId: String) {
         val key = folderKey(folder.id) ?: return
@@ -1446,11 +1449,11 @@ class LiveViewModel(
         }
     }
 
-    override fun onCleared() {
-        if (player.onLiveTeletextPick != null) player.onLiveTeletextPick = null
     private val unregisterPreview = recordings.registerPreview(live::yieldPreview)
 
     override fun onCleared() {
+        // glcn: the teletext hook is the player's, not ours, so it goes when we do.
+        if (player.onLiveTeletextPick != null) player.onLiveTeletextPick = null
         unregisterPreview()
         if (engines.liveTuner === live) engines.liveTuner = null
         if (player.onRewindEnded === rewindEnded) player.onRewindEnded = null

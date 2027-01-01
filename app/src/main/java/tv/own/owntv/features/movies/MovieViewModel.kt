@@ -1158,6 +1158,7 @@ class MovieViewModel(
                     val done = PlaybackProgressEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = m.id, positionMs = pos, durationMs = dur)
                     progressDao.save(done)
                     if (isMovieCompleted(done) && (before == null || !isMovieCompleted(before))) tv.own.owntv.core.trakt.TraktSync.watchedMovie(pid, m)
+                }
                 val moved = runCatching {
                     resumeSaver.save(
                         PlaybackProgressEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = m.id, positionMs = pos, durationMs = dur),

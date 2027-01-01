@@ -527,8 +527,7 @@ fun OwnTVShell(
     val previewChannelState = liveVm.previewChannel.collectAsStateWithLifecycle()
     val previewChannel by remember(previewChannelState) {
         derivedStateOf { if (playerMode == PlayerMode.NONE) null else previewChannelState.value }
-    val browserRailCounts by liveVm.railCounts.collectAsStateWithLifecycle()
-    val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
+    }
     // glcn: kept in step with every way the player opens, docks or closes (see LiveViewModel.onChannelFocused).
     LaunchedEffect(playerMode) {
         liveVm.playerFullscreen = playerMode == PlayerMode.FULLSCREEN
@@ -2909,6 +2908,7 @@ Box(
                     // ordinary tune, the same as picking it in the channel list.
                     sources = previewChannel?.takeIf { isTunedLive }?.let { ch ->
                         tv.own.owntv.player.HudSources(load = { channelVersions.of(ch) }, playingId = ch.id, onPick = liveVm::tunePicked)
+                    },
                     // glcn: films and episodes get the cinema chrome.
                     cinema = if (!isLiveStream && !isLiveChannel) cinemaInfo else null,
                     onOpenFilm = { m -> exitPlayer(); homeFilm = m },

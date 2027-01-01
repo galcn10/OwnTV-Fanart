@@ -1233,36 +1233,19 @@
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsLeaguesScreen.kt	★ ${row.team.shortName}$sep#${row.rank}$sep$figure
 2	technical	app/src/main/java/tv/own/owntv/features/sports/SportsLeaguesScreen.kt	🏆
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsLeaguesScreen.kt	🏆 $winner
-10	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	\0
+6	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	${h.value}–${a.value}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	${scoreText(m.sport, home?.score)} – ${scoreText(m.sport, away?.score)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	(${names.joinToString(", ")})
 3	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	,
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	4K
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	8K
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	CA
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	EEE d
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	ES
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	FHD
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	HD
 1	json	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	L
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	MX
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	SA
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	US
 1	json	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	W
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	davis-now
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	davis-pending
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	dm
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	dr
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	es
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	lo
-1	log	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	match page: first state after ${waited}ms
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	rk
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	wk
-3	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	·
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	– : –
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	⁽
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	⁾
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	▲▼
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	⚽
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt	⚽ ${it.players.firstOrNull().orEmpty().substringAfterLast(' ')} ${it.minute}
