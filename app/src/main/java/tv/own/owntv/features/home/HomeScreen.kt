@@ -849,7 +849,7 @@ fun HomeScreen(
 
                             HomeRow.FEATURED -> FeaturedBillboard(
                                 allItems = state.featured,
-                                onPlayChannel = { ch -> onPlayChannel(ch.id, state.featured.filterIsInstance<tv.own.owntv.core.home.FeaturedItem.Live>().map { it.channel }) },
+                                onPlayChannel = { ch -> onPlayChannel(ch.id, state.featured.filterIsInstance<tv.own.owntv.core.home.FeaturedItem.Live>().map { it.channel }, LiveKey.All) },
                                 onOpenMovie = onOpenMovie,
                                 onOpenSeries = onOpenSeries,
                                 onFocus = {
@@ -870,7 +870,7 @@ fun HomeScreen(
                                 items = state.tonight,
                                 reminded = { t -> reminders.any { it.channelId == t.channel.id && it.startMs == t.programme.startMs } },
                                 onToggleReminder = vm::toggleTonightReminder,
-                                onOpenChannel = { t -> onPlayChannel(t.channel.id, state.tonight.map { it.channel }.distinctBy { it.id }) },
+                                onOpenChannel = { t -> onPlayChannel(t.channel.id, state.tonight.map { it.channel }.distinctBy { it.id }, LiveKey.All) },
                                 onFocus = onNonHeroFocused,
                                 firstItemFocusRequester = firstItemFocusRequester,
                                 start = contentStart,
@@ -885,7 +885,7 @@ fun HomeScreen(
                                 items = state.startingSoon,
                                 reminded = { t -> reminders.any { it.channelId == t.channel.id && it.startMs == t.programme.startMs } },
                                 onToggleReminder = vm::toggleTonightReminder,
-                                onOpenChannel = { t -> onPlayChannel(t.channel.id, state.startingSoon.map { it.channel }.distinctBy { it.id }) },
+                                onOpenChannel = { t -> onPlayChannel(t.channel.id, state.startingSoon.map { it.channel }.distinctBy { it.id }, LiveKey.All) },
                                 onFocus = onNonHeroFocused,
                                 firstItemFocusRequester = firstItemFocusRequester,
                                 start = contentStart,
@@ -939,7 +939,7 @@ fun HomeScreen(
                                 mode = HomeLiveRowMode.ON_NOW,
                                 channels = state.sportsGuide.channels,
                                 guide = state.sportsGuide,
-                                onChannelClick = onPlayChannel,
+                                onChannelClick = { id, zap -> onPlayChannel(id, zap, LiveKey.All) },
                                 onFocus = onNonHeroFocused,
                                 firstItemFocusRequester = firstItemFocusRequester,
                                 start = contentStart,

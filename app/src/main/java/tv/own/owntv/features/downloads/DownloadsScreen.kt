@@ -537,6 +537,7 @@ fun DownloadsScreen(
         // The recordings card keeps its corner while there are recordings and no download's picture is up there.
         if (!showGrid && recordings.isNotEmpty() && focusedArt == null) RecordingsCard(
             recordings = recordings, recorded = recorded, onOpenGuide = onOpenGuide,
+            focused = recordings.firstOrNull { it.id == lastFocusedId },
             modifier = Modifier.padding(start = fx(1330), top = 222.mpx + warnShift).width(fx(526)),
         )
     }

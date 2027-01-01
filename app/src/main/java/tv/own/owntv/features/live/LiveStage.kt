@@ -998,8 +998,6 @@ internal fun LiveCategories(
             runCatching { searchFocus.requestFocus() }
         }
     }
-    // Where the fixed entries end and the provider groups begin (the "GROUPS · DE" heading).
-    val firstGroup = entries.indexOfFirst { it.item.key is tv.own.owntv.core.live.LiveKey.Folder || it.item.key is tv.own.owntv.core.live.LiveKey.Custom }
     val catLayoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
     val rightKey = Modifier.onPreviewKeyEvent { e ->
         if (e.type == KeyEventType.KeyDown && e.key.horizontalDirection(catLayoutDirection) == HorizontalDirection.END) { onNavigateRight(); true } else false

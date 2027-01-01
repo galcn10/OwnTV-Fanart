@@ -490,7 +490,7 @@ fun EpgScreen(
     var searchHadFocus by remember { mutableStateOf(false) }
     // Where focus goes back to when an overlay closes: the control or button that opened it.
     var returnTo by remember { mutableStateOf<(() -> Unit)?>(null) }
-    val anyOverlay = menuFor != null || detailsFor != null || channelMenuFor != null || recordMenuFor != null || askPlayerFor != null || matchingChannel != null ||
+    val anyOverlay = menuFor != null || detailsFor != null || channelMenuFor != null || recordMenuFor != null || matchingChannel != null ||
         offsetChannel != null || orderOpen || dayOpen || typeOpen || review.isNotEmpty()
     var hadOverlay by remember { mutableStateOf(false) }
     LaunchedEffect(anyOverlay) {
@@ -923,9 +923,9 @@ fun EpgScreen(
                             Box(
                                 Modifier
                                     .padding(top = 38.mpx)
-                                    .absoluteOffset { IntOffset((pxAt(liveNow) - scrollPx - 1.5.mpx.toPx()).roundToInt(), 0) }
+                                    .absoluteOffset { IntOffset((pxAt(liveNow) - scrollPx() - 1.5.mpx.toPx()).roundToInt(), 0) }
                                     .graphicsLayer {
-                                        val x = pxAt(liveNow) - scrollPx
+                                        val x = pxAt(liveNow) - scrollPx()
                                         alpha = if (x >= 0f && x <= timelinePxWidth) 1f else 0f
                                     }
                                     .width(3.mpx)
@@ -1009,13 +1009,6 @@ fun EpgScreen(
         )
     }
     recordMenuFor?.let { (ch, p) -> GuideRecordMenu(title = p.title, actions = actionsFor(ch, p), onDismiss = { recordMenuFor = null }) }
-    askPlayerFor?.let { (ch, p) ->
-        GuideCatchupChooser(
-            onInternal = { vm.noteChannelTuned(ch); onPlayCatchup(ch, p) },
-            onExternal = { vm.noteChannelTuned(ch); vm.playCatchupExternal(ch, p) },
-            onDismiss = { askPlayerFor = null },
-        )
-    }
     if (typeOpen) GuideTypeMenu(current = typeFilter, counts = typeCounts, onPick = vm::setTypeFilter, onDismiss = { typeOpen = false })
     if (orderOpen) {
         val showEmpty by vm.showEmpty.collectAsStateWithLifecycle()

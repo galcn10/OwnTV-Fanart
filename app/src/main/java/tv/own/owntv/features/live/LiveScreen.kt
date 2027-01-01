@@ -1595,7 +1595,6 @@ fun LiveScreen(
             },
             onRemoveFromHistory = { vm.removeFromHistory(ch.id); contextChannel = null },
             onSelectMany = if (cinematic) null else { { selecting = listOf(ch); contextChannel = null } },
-            onRemoveFromCategory = (selectedKey as? LiveKey.Custom)?.let { k -> { vm.removeFromCustomCategory(ch, k); contextChannel = null } },
             onRemoveFromCategory = (selectedKey as? LiveKey.Custom)?.takeIf { vm.canRemoveFromCategory(ch, it) }?.let { k -> { vm.removeFromCustomCategory(ch, k); contextChannel = null } },
             onDismiss = { contextChannel = null },
             onMoveToGroup = if (inFavoritesArea) ({ groupingChannels = listOf(ch); contextChannel = null }) else null,
@@ -1948,7 +1947,6 @@ private fun PlayerOptionsSheet(
                     }
                     Spacer(Modifier.height(16.mpx))
                     tv.own.owntv.ui.stage.StageMenuHeader(
-                        title = listOfNotNull(channel.number?.takeIf { tv.own.owntv.glcn.LocalShowChannelNumbers.current }?.toString(), ProviderTags.parse(channel.name).name).joinToString(" · "),
                         subtitle = subtitle,
                         leading = { LivePlate(channel.displayLogoUrl, 70.mpx, 50.mpx) },
                     )
@@ -2118,7 +2116,6 @@ private fun ChannelContextMenu(
                     .focusGroup(),
             ) {
                 tv.own.owntv.ui.stage.StageMenuHeader(
-                    title = listOfNotNull(channel.number?.takeIf { tv.own.owntv.glcn.LocalShowChannelNumbers.current }?.toString(), ProviderTags.parse(channel.name).name).joinToString(" · "),
                     title = listOfNotNull(channel.number?.takeIf { showNumber }?.toString(), ProviderTags.parse(channel.name).name).joinToString(" · "),
                     subtitle = subtitle,
                     leading = {
