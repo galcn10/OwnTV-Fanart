@@ -30,7 +30,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import tv.own.owntv.core.epg.displayLogoUrl
 import androidx.compose.ui.Modifier
@@ -50,17 +49,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
-import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.i18n.HorizontalDirection
-import tv.own.owntv.core.i18n.arrow
 import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.core.parser.XtEpgEntry
-import tv.own.owntv.features.epg.EpgViewModel
-import tv.own.owntv.features.epg.ProgrammeDayPage
 import tv.own.owntv.features.home.relativeLastWatchedLabel
 import tv.own.owntv.features.live.LiveStageRow
 import tv.own.owntv.core.live.ProviderTags
@@ -79,15 +74,6 @@ import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
 /**
- * Lets a channel list open one channel's guide, the Program details page, over itself. "Watch" there is the
- * list's own OK on that channel; [onPlayFromStart] is the shell's one route for a programme from its start.
- */
-class ChannelListGuide(
-    val vm: EpgViewModel,
-    val onPlayFromStart: (ChannelEntity, EpgProgrammeEntity) -> Unit,
-)
-
-/**
  * A channel list that slides in over the playing video, as a Stage glass sheet 20 from the screen edge.
  * Two instances exist in the player: Left opens the playing channel's own provider category (anchored
  * left), Right opens the profile's watch history (anchored right, [watchedAt] set). Rows are the Live TV
@@ -96,7 +82,6 @@ class ChannelListGuide(
  * full-screen. The current channel is focused first; in the history list it is the newest row, so focus
  * starts on the row after it and OK there really changes channel.
  * The remote's paging keys (CH+/CH−, rewind/fast-forward by default) page through it as in the Live list.
- * With a [guide], OK held opens the focused channel's programmes, and so does pushing inwards on the left list.
  */
 @Composable
 fun ChannelListOverlay(
@@ -125,7 +110,6 @@ fun ChannelListOverlay(
     onForget: ((ChannelEntity) -> Unit)? = null,
     onForgetAll: (() -> Unit)? = null,
     onMinute: (List<ChannelEntity>) -> Unit = {},
-    guide: ChannelListGuide? = null,
 ) {
     // glcn: the row held OK on in Recent; while set, the "drop it or all of them" popup is up.
     var forgetFor by remember { mutableStateOf<ChannelEntity?>(null) }
@@ -200,7 +184,7 @@ fun ChannelListOverlay(
     }
     BackHandler { onDismiss() }
 
-    val outward = if (alignEnd) HorizontalDirection.END else HorizontalDirection.START
+    val accent = stageAccent.accent
     val shade = tv.own.owntv.ui.theme.stageTone(Color(2, 5, 6), Color(244, 247, 245))
     // glcn: the list glides in from its own side and the shade fades up with it (not in light mode).
     val enterAnim = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (tv.own.owntv.glcn.LowRam.on) 1f else 0f) }
@@ -218,31 +202,10 @@ fun ChannelListOverlay(
                 else arrayOf(0f to shade.copy(alpha = 0.72f), 0.38f to shade.copy(alpha = 0.45f), 0.62f to Color.Transparent)),
             ),
     ) {
-        ChannelListPanel(
-            channels = channels,
-            currentId = currentId,
-            entryIndex = currentIndex,
-            onSelect = onSelect,
-            nowProgrammes = nowProgrammes,
-            nowPlaying = nowPlaying,
-            favoriteIds = favoriteIds,
-            playlistMarks = playlistMarks,
-            title = title,
-            showNumbers = showNumbers,
-            watchedAt = watchedAt,
-            onMinute = onMinute,
-            guide = guide,
-            outward = outward,
-            // Pushing outward from the Start panel opens categories when they are wired; pushing outward
-            // from the End panel closes it. Back always closes.
-            onOutward = if (!alignEnd && onOpenCategories != null) onOpenCategories else onDismiss,
-            // Multiview's picker, on the end side, goes back to categories.
-            outwardHint = when {
-                onOpenCategories != null -> outward.arrow(LocalLayoutDirection.current) to stringResource(R.string.content_category_browser_title)
-                alignEnd -> outward.arrow(LocalLayoutDirection.current) to stringResource(R.string.content_close)
-                else -> null
-            },
-            modifier = Modifier
+        // glcn: with the schedule beside it, list and schedule are one piece of glass, not two bubbles.
+        val unified = loadSchedule != null && !alignEnd
+        Row(
+            Modifier
                 .align(if (alignEnd) Alignment.CenterEnd else Alignment.CenterStart)
                 .graphicsLayer { translationX = (1f - enterAnim.value) * OVERLAY_ENTER_PX.mpx.toPx() * (if (alignEnd) 1f else -1f) }
                 .padding(horizontal = 14.mpx, vertical = 8.mpx)
@@ -796,7 +759,6 @@ internal fun ChannelListPanel(
     onFocusChannel: (ChannelEntity) -> Unit = {},
     /** Each minute, the channels whose rows are on screen, so their programmes can be read again. */
     onMinute: (List<ChannelEntity>) -> Unit = {},
-    guide: ChannelListGuide? = null,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val history = watchedAt != null
@@ -829,37 +791,15 @@ internal fun ChannelListPanel(
         if (autoFocus) runCatching { focusTarget.requestFocus() }
     }
 
-    // The channel whose programmes are open over the list. The list stays composed behind the page, so
-    // closing it finds the same rows.
-    var guideFor by remember { mutableStateOf<ChannelEntity?>(null) }
-    // Pushing inwards is free only on the list at the start edge: on the other one that key closes it.
-    val guideOnInward = guide != null && outward == HorizontalDirection.START
-    if (guide != null) {
-        ChannelGuidePage(guide, guideFor, showNumbers, onSelect) { closed ->
-            guideFor = null
-            channels.indexOfFirst { it.id == closed.id }.takeIf { it >= 0 }?.let { targetIndex = it }
-            scope.launch {
-                withFrameNanos { }
-                runCatching { focusTarget.requestFocus() }
-            }
-        }
-    }
-
     val accent = stageAccent.accent
     Column(
         modifier = modifier
             .stageGlass(StageRadii.Sheet, overContent = true)
             .onPreviewKeyEvent { e ->
-                val direction = if (e.type == KeyEventType.KeyDown) e.key.horizontalDirection(layoutDirection) else null
-                when {
-                    direction == null -> false
-                    direction == outward -> { onOutward(); true }
-                    guideOnInward -> {
-                        if (e.nativeKeyEvent.repeatCount == 0) guideFor = channels.getOrNull(focusedIndex)
-                        true
-                    }
-                    else -> false
-                }
+                if (e.type == KeyEventType.KeyDown && e.key.horizontalDirection(layoutDirection) == outward) {
+                    onOutward()
+                    true
+                } else false
             }
             .padding(horizontal = 16.mpx, vertical = 26.mpx),
     ) {
@@ -937,7 +877,8 @@ internal fun ChannelListPanel(
                     mark = playlistMarks[ch.sourceId],
                     onFocus = { focusedIndex = index; onFocusChannel(ch) },
                     onClick = { onSelect(ch) },
-                    onLongClick = { if (guide != null) guideFor = ch },
+                    onLongClick = {},
+                    logoTile = false,
                     trailing = watchedAt?.let { times ->
                         {
                             Text(
@@ -976,11 +917,6 @@ internal fun ChannelListPanel(
             listOfNotNull(
                 stringResource(R.string.common_ok) to stringResource(R.string.content_key_watch),
                 outwardHint,
-                when {
-                    guideOnInward -> HorizontalDirection.END.arrow(layoutDirection) to stringResource(R.string.settings_player_ok_guide)
-                    guide != null -> stringResource(R.string.content_key_hold_ok) to stringResource(R.string.settings_player_ok_guide)
-                    else -> null
-                },
                 "CH±" to stringResource(R.string.content_key_page),
                 stringResource(R.string.common_back) to stringResource(R.string.content_close),
             ),
@@ -1007,24 +943,3 @@ private const val PANEL_SETTLE_MS = 140L
 
 /** glcn: the forget popup takes focus a beat after it opens — the held OK that opened it is still coming up. */
 private const val FORGET_FOCUS_DELAY_MS = 450L
-/** One channel's programmes over the list, while [channel] is set. "Watch" and "Watch from start" leave the
- *  list as well; anything else comes back to it through [onClosed]. */
-@Composable
-private fun ChannelGuidePage(
-    guide: ChannelListGuide,
-    channel: ChannelEntity?,
-    showNumbers: Boolean,
-    onWatch: (ChannelEntity) -> Unit,
-    onClosed: (ChannelEntity) -> Unit,
-) {
-    if (channel == null) return
-    ProgrammeDayPage(
-        vm = guide.vm,
-        channel = channel,
-        showNumber = showNumbers,
-        focusStartMs = null,
-        onWatch = { onWatch(channel) },
-        onPlayFromStart = { p -> guide.onPlayFromStart(channel, p) },
-        onDismiss = { onClosed(channel) },
-    )
-}
