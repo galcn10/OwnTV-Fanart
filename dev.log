@@ -1,43 +1,5 @@
-run=53209337871 sha=4f324cb49bdb63050c820361ff46e374f428bc28
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt:538:73 No value passed for parameter 'focused'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:493:114 Unresolved reference 'askPlayerFor'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:926:80 None of the following candidates is applicable:
-
-fun minus(other: Byte): Float:
---
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:928:63 None of the following candidates is applicable:
-
-fun minus(other: Byte): Float:
---
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:929:55 'operator' modifier is required on 'fun <T> Comparable<T>.compareTo(other: T): Int'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:929:66 'operator' modifier is required on 'fun <T> Comparable<T>.compareTo(other: T): Int'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1012:5 Unresolved reference 'askPlayerFor'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1012:19 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1012:19 Cannot infer type for type parameter 'R'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1012:25 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1012:25 Operator call 'component1()' is ambiguous for destructuring of type 'uninferred ??? (Unknown type for type parameter T)'. Applicable candidates:
-fun <T> Array<out T>.component1(): T
-fun ByteArray.component1(): Byte
---
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1012:25 Operator call 'component2()' is ambiguous for destructuring of type 'uninferred ??? (Unknown type for type parameter T)'. Applicable candidates:
-fun <T> Array<out T>.component2(): T
-fun ByteArray.component2(): Byte
---
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1013:9 Unresolved reference 'GuideCatchupChooser'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1015:56 Unresolved reference 'playCatchupExternal' on receiver of type 'EpgViewModel'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt:1016:27 Unresolved reference 'askPlayerFor'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:852:57 No value passed for parameter 'key'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:873:56 No value passed for parameter 'key'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:888:56 No value passed for parameter 'key'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt:942:50 Argument type mismatch: actual type is '(Long, List<ChannelEntity>, LiveKey) -> Unit', but '(Long, List<ChannelEntity>) -> Unit' was expected.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt:1599:13 Argument already passed for this parameter.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt:2122:21 Argument already passed for this parameter.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/live/LiveStage.kt:911:9 Conflicting declarations:
-local val firstGroup: Int
-local val firstGroup: Int
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/live/LiveStage.kt:1002:9 Conflicting declarations:
-local val firstGroup: Int
-local val firstGroup: Int
+run=53210409676 sha=cf0b46c82d234f2c10641c9ad07ef3609d5dd165
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt:1949:43 No value passed for parameter 'title'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt:754:25 Conflicting declarations:
 local val item: MovieEntity?
 local var item: MovieEntity?
@@ -119,3 +81,41 @@ e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/o
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/CategoryBrowserOverlay.kt:285:34 Cannot infer type for value parameter 'e'. Specify it explicitly.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/CategoryBrowserOverlay.kt:297:18 Unresolved reference 'onPreviewKeyEvent' on receiver of type 'Modifier'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/CategoryBrowserOverlay.kt:297:38 Cannot infer type for value parameter 'e'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:250:27 Unresolved reference 'unified'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:251:11 Too many arguments for 'fun ChannelListPanel(channels: List<ChannelEntity>, currentId: Long?, entryIndex: Int, onSelect: (ChannelEntity) -> Unit, outward: HorizontalDirection, onOutward: () -> Unit, outwardHint: Pair<String, String>?, modifier: Modifier = ..., nowProgrammes: Map<Long, XtEpgEntry> = ..., nowPlaying: Map<Long, String> = ..., favoriteIds: Set<Long> = ..., playlistMarks: Map<Long, PlaylistMark> = ..., title: String? = ..., showNumbers: Boolean = ..., watchedAt: Map<Long, Long>? = ..., focusTarget: FocusRequester = ..., autoFocus: Boolean = ..., onFocusChannel: (ChannelEntity) -> Unit = ..., onMinute: (List<ChannelEntity>) -> Unit = ..., guide: ChannelListGuide? = ...): Unit'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:252:9 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:256:27 Unresolved reference 'unified'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:256:59 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:260:25 Unresolved reference 'unified'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:390:111 Unresolved reference 'accent'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:430:25 Unresolved reference 'unified'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:440:30 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:443:13 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:450:13 Unresolved reference 'unified'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:451:13 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt:462:38 Unresolved reference 'unified'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt:883:24 Unresolved reference 'oneSource'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:117:12 Unresolved reference 'TabFrame'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:119:18 Unresolved reference 'TeamRef'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:124:18 Unresolved reference 'rememberChipFilter'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:126:13 Property delegate must have a 'getValue(Nothing?, KProperty0<??? (Unknown type for type parameter T)>)' method. None of the following functions is applicable:
+fun <T> State<T>.getValue(thisObj: Any?, property: KProperty<*>): T
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:126:16 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:126:19 Unresolved reference 'calendarDay' on receiver of type 'SportsViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:126:31 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:129:51 Unresolved reference 'it'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:131:66 Unresolved reference 'showMonth' on receiver of type 'SportsViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:132:18 Unresolved reference 'calendarMonth' on receiver of type 'SportsViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:132:32 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:132:69 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:132:76 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:132:81 Unresolved reference 'month'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:133:16 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:133:45 Unresolved reference 'days'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:133:60 Unresolved reference 'mapValues' on receiver of type 'String'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:133:72 Cannot infer type for implicit value parameter 'it'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:133:72 Operator call 'component1()' is ambiguous for destructuring of type '??? (Unknown type for value parameter <destruct>)'. Applicable candidates:
+fun <T> Array<out T>.component1(): T
+fun ByteArray.component1(): Byte
+--
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:133:72 Operator call 'component2()' is ambiguous for destructuring of type '??? (Unknown type for value parameter <destruct>)'. Applicable candidates:
