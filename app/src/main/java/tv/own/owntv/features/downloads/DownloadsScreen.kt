@@ -162,8 +162,6 @@ fun DownloadsScreen(
     val details by vm.details.collectAsStateWithLifecycle()
     val active by vm.active.collectAsStateWithLifecycle()
     val lastPlayedId by vm.lastPlayedId.collectAsStateWithLifecycle()
-    // Never mount the in-app player (it spins up mpv) when playback is handed to an external app.
-    val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
     val localStorage by vm.storage.collectAsStateWithLifecycle()
     val downloadRoot by vm.downloadRoot.collectAsStateWithLifecycle()
     val recordings by recVm.rows.collectAsStateWithLifecycle()
@@ -340,17 +338,15 @@ fun DownloadsScreen(
             val unplayable = d.filePath in missing || tv.own.owntv.core.download.isServerDownload(d.filePath)
             add(DlCard(
                 dk(d.id), info?.title ?: d.title, downloadLine(d, info), info?.artUrl ?: d.posterUrl, null,
-                play = if (!unplayable) ({
-                    vm.play(d)
-                    if (!externalPlayerOn || tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(d.streamUrl)) onFullscreen() else wentExternal()
-                }) else null,
+                // The view model says which way it went: the in-app player is never mounted for an external one.
+                play = if (!unplayable) ({ vm.play(d, onInternal = { onFullscreen() }, onExternal = { wentExternal() }) }) else null,
                 delete = { askDelete(d) },
             ))
         }
         if (shows(DlFilter.RECORDINGS)) for (r in recordingsSorted.filter { it.status == RecordingStatus.COMPLETED }) {
             add(DlCard(
                 r.id, r.title, r.channelName + stringResource(R.string.content_epg_bits_separator) + recordingWhen(r.startMs), null, r.channelIconUrl, channel = r.channelName,
-                play = if (r.filePath !in recMissing) ({ recVm.play(r); if (!recExternal) onFullscreen() else wentExternal() }) else null,
+                play = if (r.filePath !in recMissing) ({ recVm.play(r, onInternal = { onFullscreen() }, onExternal = { wentExternal() }) }) else null,
                 delete = { confirmDelete = PendingDelete(r.id, r.title, recording = true,
                     remote = tv.own.owntv.core.download.RemoteFileRelay.isRemote(r.filePath) ||
                         tv.own.owntv.core.download.isServerDownload(r.filePath)) { recVm.delete(r) } },
@@ -503,7 +499,7 @@ fun DownloadsScreen(
                 ) {
                     val downloadFocused: (Long) -> Unit = { rowFocused(dk(it)) }
                     if (shows(DlFilter.DOWNLOADING)) downloadGroup(R.string.content_downloads_group_downloading, downloadingShown, first = true, gate = listGate) { d ->
-                        DownloadItem(d, details[d.id], active?.takeIf { it.id == d.id }, downloading, vm, onFullscreen, externalPlayerOn, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
+                        DownloadItem(d, details[d.id], active?.takeIf { it.id == d.id }, downloading, vm, onFullscreen, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
                     }
                     if (shows(DlFilter.RECORDINGS)) recordingItems(
                         gate = listGate,
@@ -511,7 +507,7 @@ fun DownloadsScreen(
                         seriesRules = seriesRules,
                         focusOf = ::focusOf,
                         onFocused = rowFocused,
-                        onPlay = { r -> recVm.play(r); if (!recExternal) onFullscreen() else wentExternal() },
+                        onPlay = { r -> recVm.play(r, onInternal = { onFullscreen() }, onExternal = { wentExternal() }) },
                         onStop = { r -> recVm.stop(r) },
                         onCancel = { r -> acted(r.id); recVm.cancel(r) },
                         onRetry = { r -> recVm.retry(r) },
@@ -529,10 +525,10 @@ fun DownloadsScreen(
                         onCancelTimer = { id, t -> acted(id); scope.launch { ReceiverLibrary.cancel(t) } },
                     )
                     if (shows(DlFilter.MOVIES)) downloadGroup(R.string.common_nav_movies, moviesShown, first = false, gate = listGate) { d ->
-                        DownloadItem(d, details[d.id], null, downloading, vm, onFullscreen, externalPlayerOn, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
+                        DownloadItem(d, details[d.id], null, downloading, vm, onFullscreen, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
                     }
                     if (shows(DlFilter.SERIES)) downloadGroup(R.string.common_nav_series, seriesShown, first = false, gate = listGate) { d ->
-                        DownloadItem(d, details[d.id], null, downloading, vm, onFullscreen, externalPlayerOn, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
+                        DownloadItem(d, details[d.id], null, downloading, vm, onFullscreen, focusOf(dk(d.id)), askDelete, downloadFocused, wentExternal, gone = d.filePath in missing)
                     }
                 }
             }
@@ -654,7 +650,7 @@ private fun DownloadItem(
         focus = focus,
         actions = actions,
         // OK plays a finished download; on any other row it steps to the row's first action.
-        onClick = if (d.status == DownloadStatus.COMPLETED && !gone && !server) ({ vm.play(d, onFullscreen, wentExternal) }) else null,
+        onClick = if (d.status == DownloadStatus.COMPLETED && !gone && !server) ({ vm.play(d, onInternal = { onFullscreen() }, onExternal = { wentExternal() }) }) else null,
         art = {
             if (!info?.artUrl.isNullOrBlank() || !d.posterUrl.isNullOrBlank()) {
                 AsyncImage(model = info?.artUrl ?: d.posterUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())

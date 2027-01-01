@@ -170,11 +170,6 @@ open class MainActivity : ComponentActivity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
-    override fun onDestroy() {
-        if (shellStarted) visibility.removeListener(onVisibility)
-        super.onDestroy()
-    }
-
     override fun onResume() {
         super.onResume()
         if (!shellStarted) return
@@ -251,7 +246,7 @@ open class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         tv.own.owntv.player.LiveDiagnosticsLog.event("activity closed · finishing=$isFinishing changing=$isChangingConfigurations")
         if (tv.own.owntv.core.player.ExternalPlayerLauncher.resultStarter === externalStarter) tv.own.owntv.core.player.ExternalPlayerLauncher.resultStarter = null
-        visibility.removeListener(onVisibility)
+        if (shellStarted) visibility.removeListener(onVisibility)
         tv.own.owntv.glcn.FrameWatch.detach(this)
         tv.own.owntv.ui.components.TrailerPool.free() // glcn: the trailer player was made on this activity
         super.onDestroy()
