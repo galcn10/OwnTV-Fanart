@@ -1,30 +1,4 @@
-run=53210409676 sha=cf0b46c82d234f2c10641c9ad07ef3609d5dd165
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt:1949:43 No value passed for parameter 'title'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt:754:25 Conflicting declarations:
-local val item: MovieEntity?
-local var item: MovieEntity?
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt:759:25 Conflicting declarations:
-local val item: MovieEntity?
-local var item: MovieEntity?
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt:1180:49 'else' entry must be the last one in a 'when' expression.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt:848:25 Conflicting declarations:
-local val item: SeriesEntity?
-local var item: SeriesEntity?
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt:853:25 Conflicting declarations:
-local val item: SeriesEntity?
-local var item: SeriesEntity?
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/series/SeriesScreen.kt:1224:49 'else' entry must be the last one in a 'when' expression.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/series/SeriesViewModel.kt:531:65 Unresolved reference 'seasonAfter'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt:358:25 No value passed for parameter 'index'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt:358:25 No value passed for parameter 'glcnVersion'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt:358:25 No value passed for parameter 'disabled'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt:358:25 No value passed for parameter 'onMore'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt:383:21 No value passed for parameter 'place'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt:383:21 No value passed for parameter 'orderActions'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt:390:37 Unresolved reference 'isDefault'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt:392:34 Unresolved reference 'counts'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt:393:37 Unresolved reference 'syncState'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt:395:36 Unresolved reference 'rowFocus'.
+run=53211539895 sha=a915015c5d2b15f6bfae760ffcb2c65b093cc0c1
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt:847:79 Unresolved reference 'RESET_ALL'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt:848:74 Unresolved reference 'RESET_ALL'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt:1847:16 Unresolved reference 'RESET_ALL'.
@@ -119,3 +93,29 @@ fun <T> Array<out T>.component1(): T
 fun ByteArray.component1(): Byte
 --
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:133:72 Operator call 'component2()' is ambiguous for destructuring of type '??? (Unknown type for value parameter <destruct>)'. Applicable candidates:
+fun <T> Array<out T>.component2(): T
+fun ByteArray.component2(): Byte
+--
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:133:109 Cannot infer type for type parameter 'K'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:133:109 Cannot infer type for type parameter 'V'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:133:122 Cannot infer type for type parameter 'V'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:137:25 Unresolved reference 'seasonStart'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:137:45 Unresolved reference 'seasonStart'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:137:58 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:137:58 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:137:64 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:142:12 Unresolved reference 'calendarDay' on receiver of type 'SportsViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:147:42 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:147:42 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:147:42 Candidate 'fun <T, R> T.let(block: (T) -> R): R' is inapplicable because of a receiver type mismatch. Actual receiver type is '??? (Ambiguity: singleOrNull, [kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/sequences/singleOrNull, kotlin/text/singleOrNull])'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:147:61 Inapplicable candidate(s): fun league(key: String): League?
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:168:32 Unresolved reference 'orEmpty' on receiver of type 'MatchGroup?'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:169:19 Property delegate must have a 'getValue(Nothing?, KProperty0<??? (Unknown type for type parameter T)>)' method. None of the following functions is applicable:
+fun <T> State<T>.getValue(thisObj: Any?, property: KProperty<*>): T
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:169:22 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:169:25 Unresolved reference 'reminderSet' on receiver of type 'SportsViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:169:37 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:186:5 Unresolved reference 'SportsTabFrame'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:188:22 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:188:65 Unresolved reference 'name'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsCalendarScreen.kt:190:9 @Composable invocations can only happen from the context of a @Composable function
