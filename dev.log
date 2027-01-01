@@ -1,49 +1,40 @@
-run=53205513931 sha=977a26656093c49197bcbb97fd0c0af971ba4a51
-> Task :app:processStandardReleaseMainManifest FAILED
-> Task :app:compileStandardReleaseNavigationResources
-> Task :app:generateStandardReleaseRFile
---
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/epg/EpgSourceRefresh.kt:22:96 Argument type mismatch: actual type is '(Int, Int) -> Unit', but 'Boolean' was expected.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/MotoGpSource.kt:256:1 Class 'CompositeSportsSource' is not abstract and does not implement abstract member:
-suspend fun leagues(sport: Sport): List<League>
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:551:14 Unresolved reference 'read'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:551:20 Unresolved reference 'read'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:161:50 Unresolved reference 'length'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:163:26 Cannot infer type for type parameter 'R'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:163:46 Unresolved reference 'optJSONObject'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:164:26 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:164:26 Cannot infer type for type parameter 'R'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:164:39 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:165:46 Unresolved reference 'optString'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:168:45 Unresolved reference 'optString'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:169:33 Unresolved reference 'not' for operator '!'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:190:20 No value passed for parameter 'cachedBody'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:190:20 No value passed for parameter 'onFresh'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:254:29 Unresolved reference 'apk'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:256:21 Unresolved reference 'apk'.
+run=53206071273 sha=6061fec0005c2dfd147d217509696d333b87efdd
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/LiveEngines.kt:140:5 Conflicting overloads:
+fun setSlideshowHandOff(check: () -> Boolean): Unit
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/LiveEngines.kt:155:5 Conflicting overloads:
+fun setSlideshowHandOff(check: () -> Boolean): Unit
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt:163:17 Overload resolution ambiguity between candidates:
+fun setSlideshowHandOff(check: () -> Boolean): Unit
+fun setSlideshowHandOff(check: () -> Boolean): Unit
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:2737:13 Conflicting declarations:
+local val engine: ExoSubtitleEngine
+local val engine: ExoSubtitleEngine
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:2742:13 Conflicting declarations:
+local val engine: ExoSubtitleEngine
+local val engine: ExoSubtitleEngine
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:3081:64 Too many arguments for 'fun MpvCore.stopWithStopClassification(): Unit'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:4495:74 Unresolved reference 'onlyMpvOpens'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:4557:48 Too many arguments for 'fun MpvCore.stopWithStopClassification(): Unit'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:5856:9 Unresolved reference 'pendingStopEndFiles'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:6214:34 Too many arguments for 'fun hardReset(): Unit'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt:7133:36 Unresolved reference 'pendingStopEndFiles'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/PlaybackSession.kt:302:38 Unresolved reference 'ART_TIMEOUT_MS'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/PlaybackSession.kt:302:68 Unresolved reference 'ART_TIMEOUT_MS'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/player-core/src/main/java/tv/own/owntv/player/PlaybackSession.kt:309:83 Unresolved reference 'ART_MAX_PX'.
 
-> Task :core-src:core:compileReleaseKotlin FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798840563446.json
-
+> Task :core-src:player-core:compileReleaseKotlin FAILED
+> Task :core-src:core:lintVitalAnalyzeRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798840877371.json
 --
 * What went wrong:
-Execution failed for task ':core-src:core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
+Execution failed for task ':core-src:player-core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: ARGUMENT_TYPE_MISMATCH
+   > Kotlin compiler: CONFLICTING_OVERLOADS
 --
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':core-src:core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':core-src:player-core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 --
-* What went wrong:
-Execution failed for task ':app:processStandardReleaseMainManifest' (registered by plugin 'com.android.internal.application').
-> com.android.manifmerger.ManifestMerger2$MergeFailureException: Error parsing /home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/AndroidManifest.xml
-
---
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:processStandardReleaseMainManifest' (registered by plugin 'com.android.internal.application').
-	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
-	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
---
-BUILD FAILED in 2m
-67 actionable tasks: 65 executed, 2 from cache
+BUILD FAILED in 4m 26s
+96 actionable tasks: 94 executed, 2 from cache
 Configuration cache entry stored.
