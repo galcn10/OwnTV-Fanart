@@ -3058,24 +3058,10 @@ Box(
                         tv.own.owntv.features.shell.components.CategoryBrowserOverlay(
                             railItems = browserRailItems,
                             railCounts = browserRailCounts,
-                            shownKey = peekKey,
-                            channels = peekChannels,
-                            channelsTitle = peekTitle,
-                            playingId = previewChannel?.id,
-                            entryChannelId = liveVm::peekEntryChannel,
-                            onPickCategory = liveVm::peekCategory,
-                            onFocusChannel = { liveVm.rememberPeekFocus(it.id) },
-                            onWatch = { liveVm.watchFromPeek(it); showChannelList = false },
-                            guide = tv.own.owntv.features.shell.components.ChannelListGuide(epgVm) { ch, p ->
-                                liveVm.hideCategoryBrowser(); showChannelList = false; playCatchup(ch, p)
-                            },
+                            // The list the player zaps in: a built-in rail or custom category when it came from one.
+                            currentKey = zapListKey ?: previewChannel?.categoryId?.let { tv.own.owntv.core.live.LiveKey.Folder(it) },
+                            onSelect = { key -> liveVm.loadChannelsForCategory(key) },
                             onDismiss = { liveVm.hideCategoryBrowser(); showChannelList = false },
-                            nowPlaying = overlayNowPlaying,
-                            nowProgrammes = overlayProgrammes,
-                            onMinute = liveVm::refreshNowPlaying,
-                            favoriteIds = overlayFavoriteIds,
-                            playlistMarks = overlayPlaylistMarks,
-                            showNumbers = directTuneEnabled,
                             modifier = Modifier.fillMaxSize(),
                         )
                     } else if (zapChannels.isNotEmpty()) {
