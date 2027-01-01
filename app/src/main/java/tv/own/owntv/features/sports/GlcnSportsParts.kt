@@ -122,3 +122,44 @@ internal fun LeagueLead(m: Match, size: Int, tint: Color = StageColors.Muted) {
 @Composable
 internal fun FollowRemindMenu(
     match: Match,
+
+
+/**
+ * glcn: each side's colour, for a bar beside it — the card itself stays plain, so the colour reads as that side's and
+ * is never dulled to carry text. The side's own colour when its feed gives one (its shirt's); the crest's strongest
+ * only stands in where there is none. Two sides in much the same colour (two reds) would read as one: the away side
+ * then shows its second colour. Players have no colours of their own: none for them, nor for a race.
+ */
+@Composable
+internal fun sideColors(m: Match): Pair<Color?, Color?> {
+    val light = tv.own.owntv.ui.theme.LocalStagePalette.current.isLight
+    val sides = if (m.sport.isRace) emptyList() else listOfNotNull(m.home?.team, m.away?.team).filter { !it.isAthlete }
+    val homeTone by tv.own.owntv.glcn.ArtTone.of(sides.getOrNull(0)?.logoUrl)
+    val awayTone by tv.own.owntv.glcn.ArtTone.of(sides.getOrNull(1)?.logoUrl)
+    val home = (sides.getOrNull(0)?.let { ownColor(it) } ?: homeTone?.vivid)?.let { barTone(it, light) }
+    val away = sides.getOrNull(1)?.let { a ->
+        listOfNotNull(ownColor(a), parseHex(a.altColor), awayTone?.vivid).map { barTone(it, light) }
+            .let { options -> options.firstOrNull { home == null || !alike(it, home) } ?: options.firstOrNull() }
+    }
+    return home to away
+}
+
+/** glcn: where [m] is played — its feed's own word, else the tournament's ground or the home side's arena (Venues). */
+@Composable
+internal fun venueText(m: Match): String? {
+    val read by tv.own.owntv.core.sports.Venues.version.collectAsStateWithLifecycle()
+    val place = if (read < 0) null else tv.own.owntv.core.sports.Venues.of(m)
+    // glcn: ESPN writes the country in English ("…, Córdoba, Spain"): said in the app's language.
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    return place?.let { localisedCountry(it, locale) }
+}
+
+/** glcn: the channel a match was already found on — read from what its page found, never searched for here. */
+@Composable
+internal fun cardChannel(vm: SportsViewModel, m: Match): String? {
+    val tick by vm.channelsTick.collectAsStateWithLifecycle()
+    val name by androidx.compose.runtime.produceState<String?>(null, m.key, tick) {
+        value = runCatching { vm.channelsFound(m).firstOrNull()?.channel?.name }.getOrNull()
+    }
+    return name
+}

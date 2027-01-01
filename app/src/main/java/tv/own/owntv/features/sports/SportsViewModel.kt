@@ -455,6 +455,25 @@ class SportsViewModel(
         ) { b, m0, m1, m2 -> LeagueView(league, b, listOf(m0, m1, m2)) }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /**
+     * glcn: the soonest match still to come among those followed, for the "For you" Home when [homeRow] is empty
+     * (it only shows what is live or about to start). Same delay and the same board.
+     */
+    val homeNext: StateFlow<Match?> = flow {
+        delay(HOME_ROW_DELAY_MS)
+        emitAll(
+            combine(repository.observe(Demand.HomeRow), config) { b, c ->
+                val now = System.currentTimeMillis()
+                val followed = c.leagues.toSet()
+                val coming = b.matches.filter { m -> m.state == MatchState.PRE && m.startMs > now && (c.follows(m) || m.feed in followed) }
+                val first = coming.minOfOrNull { it.startMs } ?: return@combine null
+                // A match of a followed team comes first when it is within a day of the soonest one; else the soonest.
+                coming.filter { c.follows(it) && it.startMs <= first + 24 * 60 * 60_000L }.minByOrNull { it.startMs }
+                    ?: coming.minByOrNull { it.startMs }
+            },
+        )
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     // --- The team page -------------------------------------------------------------------------------
 
     /**
