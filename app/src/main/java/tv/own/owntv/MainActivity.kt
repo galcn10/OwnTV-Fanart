@@ -39,6 +39,8 @@ import org.koin.android.ext.android.get
 import org.koin.android.ext.android.inject
 import org.koin.androidx.compose.koinViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
+import tv.own.owntv.core.goback.GoBackManager
+import tv.own.owntv.core.goback.StartGuard
 import tv.own.owntv.core.database.DatabaseUpgrade
 import tv.own.owntv.core.util.Perf
 import tv.own.owntv.core.launcher.LauncherDeepLink
@@ -99,6 +101,7 @@ open class MainActivity : ComponentActivity() {
      * process that is still alive waits again.
      */
     private var startupSettled by mutableStateOf(false)
+    private var shellStarted = false
 
     private val player: tv.own.owntv.player.OwnTVPlayer by inject()
     private val engines: tv.own.owntv.player.PlaybackEngines by inject()
@@ -155,6 +158,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        if (!shellStarted) return
         if (tv.own.owntv.features.home.CinemaTrailer.blocked || isFinishing) {
             tv.own.owntv.player.LiveDiagnosticsLog.event("app off screen · playing=${tv.own.owntv.features.home.CinemaTrailer.blocked} finishing=$isFinishing changing=$isChangingConfigurations")
         }
@@ -166,19 +170,26 @@ open class MainActivity : ComponentActivity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
+    override fun onDestroy() {
+        if (shellStarted) visibility.removeListener(onVisibility)
+        super.onDestroy()
+    }
 
     override fun onResume() {
         super.onResume()
+        if (!shellStarted) return
         handOff.onActivityResumed()
     }
 
     /** Every screen this activity opens (a trailer in YouTube, a system settings page) is a hand-off. */
     override fun startActivity(intent: Intent, options: Bundle?) {
+        if (StartGuard.tripped) return super.startActivity(intent, options)
         tv.own.owntv.features.pip.startAsHandOff(intent) { super.startActivity(it, options) }
     }
 
     override fun onStart() {
         super.onStart()
+        if (!shellStarted) return
         // glcn: lost in a merge in November — without it the stall watch never ran (no "main thread stalled" line
         // before a freeze), every memory line said "in background", and waking the box reopened an app already open.
         tv.own.owntv.glcn.AppForeground.visible = true
@@ -318,12 +329,17 @@ open class MainActivity : ComponentActivity() {
         }
         val dbError = probeDatabase()
         if (dbError != null) {
+            val canGoBack = get<GoBackManager>().offer == GoBackManager.Offer.POSSIBLE
             contentReady = true // the recovery screen IS the destination — don't hold the splash over it
             startupSettled = true
             setContent {
                 tv.own.owntv.features.recovery.DatabaseRecoveryScreen(
                     message = dbError,
                     onRetry = { recreate() },
+                    onGoBack = if (canGoBack) ({
+                        StartGuard.open(this@MainActivity)
+                        finish()
+                    }) else null,
                     onResetData = {
                         // Explicit, twice-confirmed user choice — the only thing that clears a
                         // database SQLite refuses to open. Never automatic: automatic deletion was a real bug once.
@@ -334,6 +350,12 @@ open class MainActivity : ComponentActivity() {
             }
             return
         }
+        tv.own.owntv.features.pip.PictureInPictureWindow.attach(this, get())
+        // The window only pauses the activity, so onStop's relock never runs while it is open: going into
+        // it is leaving the app, and a channel from a category the PIN opened stops there too.
+        addOnPictureInPictureModeChangedListener { if (it.isInPictureInPictureMode) shellViewModel.relockCategories() }
+        visibility.addListener(onVisibility)
+        shellStarted = true
         Perf.stamp("db-probed") // main thread was blocked here: everything above is pre-composition
         // glcn: menu sounds follow the setting; the opening chime plays once per cold start.
         lifecycleScope.launch {

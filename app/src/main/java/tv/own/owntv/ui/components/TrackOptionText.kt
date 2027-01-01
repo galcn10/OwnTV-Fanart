@@ -32,8 +32,14 @@ fun TrackOption.displayLabel(): String {
     // External subs already carry their source in the raw label's `OS_`/`LOCAL_` prefix (see
     // SubtitleTrackLabel), so appending a source word here would state it twice on every row.
     val name = raw ?: language ?: fallback
+    val named = if (!teletext) name else null
+    // The same language can come twice, once for the hard of hearing.
+    val teletextName = stringResource(R.string.player_teletext_track, name)
+    val full = if (named != null) named else if (!hearingImpaired) teletextName
+    else teletextName + stringResource(R.string.player_metadata_separator) + stringResource(R.string.player_subtitles_sdh)
     // glcn: a track this device cannot decode stays listed, marked, so its absence isn't a mystery.
-    return if (playable) name else stringResource(R.string.glcn_track_unplayable_label, name, stringResource(R.string.glcn_track_unplayable))
+    return if (playable) full else stringResource(R.string.glcn_track_unplayable_label, full, stringResource(R.string.glcn_track_unplayable))
 }
 
-private fun TrackOption.displayNumber(): Int = (typeIndex.takeIf { it >= 0 } ?: mpvId) + 1
+/** From 1. A teletext subtitle has no place among the other tracks, only mpv's own number. */
+private fun TrackOption.displayNumber(): Int = if (teletext) mpvId else (typeIndex.takeIf { it >= 0 } ?: mpvId) + 1

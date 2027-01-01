@@ -203,8 +203,7 @@ fun ChannelPlate(channel: ChannelEntity, modifier: Modifier = Modifier) {
         fill = StageColors.ControlFill,
     ) {
         Text(
-            // glcn: with Channel numbers off, a channel without a logo shows its initial instead.
-            channel.number?.takeIf { tv.own.owntv.glcn.LocalShowChannelNumbers.current }?.toString() ?: channel.name.take(1).uppercase(),
+            (if (LocalShowChannelNumbers.current) channel.number else null)?.toString() ?: channel.name.take(1).uppercase(),
             style = stageText(18, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }

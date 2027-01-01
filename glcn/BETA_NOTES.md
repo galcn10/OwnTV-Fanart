@@ -83,3 +83,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🚀 Lista de canales sobre el reproductor (◀): los logos de la vista previa ya no se leen a su tamaño original. Algunas listas traen logos de 2000–3000 px, y al mantener ▼ por un grupo grande la memoria subía de 450 MB a más de 1,1 GB en dos segundos; de ahí los tirones y los cortes. Con la memoria justa, las imágenes y la programación por adelantado esperan.
 
 - 🔍 Diagnóstico: el informe separa la fluidez de la lista sobre el reproductor («player·list») de la del vídeo solo.
+- 🔀 Everything new from the original author is in: v5.3.0 on the TV and core-1.0.74, with the fork's own work kept on top of it.

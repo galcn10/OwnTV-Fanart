@@ -3,6 +3,8 @@
 package tv.own.owntv.features.live
 
 import org.koin.core.component.inject
+import tv.own.owntv.core.content.allItemKeys
+import tv.own.owntv.core.content.listChannels
 import tv.own.owntv.core.epg.displayLogoUrl
 import android.content.Context
 import android.util.Log
@@ -92,6 +94,7 @@ import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.live.LiveTimeshift
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.isDeletedFrom
 import tv.own.owntv.core.live.LiveBuiltIns
 import tv.own.owntv.core.live.liveLandingKey
 import tv.own.owntv.core.live.shownLiveBuiltIns
@@ -464,13 +467,13 @@ class LiveViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /**
-     * The Stage playlist mark per source, coloured by the playlist's position in the
-     * profile's list — the order the playlist switcher uses. Empty with one playlist, like [providerNames].
+     * The Stage playlist mark per source; a playlist keeps its colour when the list is reordered.
+     * Empty with one playlist, like [providerNames].
      */
     val playlistMarks: StateFlow<Map<Long, tv.own.owntv.ui.stage.PlaylistMark>> = activeProfileSources(settings, sourceDao)
         .map { aps ->
             if (aps.liveSourceIds.size < 2) emptyMap()
-            else aps.sources.withIndex().associate { (i, s) -> s.id to tv.own.owntv.ui.stage.PlaylistMark.forSource(s.id, s.name, i) }
+            else tv.own.owntv.ui.stage.PlaylistMark.forSources(aps.sources)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
@@ -494,19 +497,6 @@ class LiveViewModel(
 
     private val _selected = MutableStateFlow<LiveKey>(LiveKey.All)
     val selectedKey: StateFlow<LiveKey> = _selected.asStateFlow()
-
-    // A playlist switch can leave a category of the previous playlist selected. The rail no longer lists
-    // it, so the heading fell back to the rail's first row while the titles kept coming from that old
-    // category. Back to All whenever the selected folder is not on one of the playlists now shown.
-    init {
-        viewModelScope.launch {
-            ctx.filter { it.profileId >= 0L }.map { it.sourceIds }.distinctUntilChanged().drop(1).collect { ids ->
-                val key = _selected.value as? LiveKey.Folder ?: return@collect
-                val sourceId = categoryDao.getById(key.id)?.sourceId
-                if (sourceId == null || sourceId !in ids) _selected.value = LiveKey.All
-            }
-        }
-    }
 
     private val _search = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _search.asStateFlow()
@@ -536,9 +526,9 @@ class LiveViewModel(
     val playingChannel: ChannelEntity? get() = miniPlaying ?: _previewChannel.value
 
     /** The shell's player mode: [mini] while the mini player is up, [open] while any player is. */
-    fun onPlayerMode(mini: Boolean, open: Boolean) {
-        miniOpen = mini
-        if (mini) return
+    fun onPlayerMode(behindList: Boolean, open: Boolean) {
+        miniOpen = behindList
+        if (behindList) return
         val playing = miniPlaying ?: return
         miniPlaying = null
         if (open && _previewChannel.value?.id != playing.id) _previewChannel.value = playing
@@ -566,6 +556,9 @@ class LiveViewModel(
 
     /** Catch-up and live-rewind archive URL construction — see [LiveArchiveUrls]. */
     private val archiveUrls = LiveArchiveUrls(sourceDao, xtreamClient, streamUrlResolver, settings)
+
+    /** Which player a catch-up programme goes to, and the hand-over to another app. */
+    private val catchupPlayback = tv.own.owntv.core.live.CatchupPlayback(settings, sourceDao, archiveUrls, externalPlayerLauncher)
 
     /** Bumped when a channel's EPG mapping changes so [nowNext] reloads for the same focused channel. */
     private val epgRefresh = MutableStateFlow(0)
@@ -704,7 +697,7 @@ class LiveViewModel(
             if (c.profileId < 0 || cust.customCategories.isEmpty()) flowOf(emptyList())
             else customCategoryDao.lockAwareCountsByContexts(
                 c.profileId, MediaType.LIVE,
-                cust.customCategories.map { it.id }, c.sourceIds.ifEmpty { listOf(-1L) }, cust.sealedCategoryIds,
+                cust.customCategories.map { it.id }, c.sourceIds.ifEmpty { listOf(-1L) }, cust.sealedCategoryIds, cust.linkedFolderIds,
             ).map { counts ->
                 cust.customCategories.map { cc ->
                     MoveTarget(
@@ -756,6 +749,12 @@ class LiveViewModel(
             val pid = currentProfileId() ?: return@launch
             favoriteGroups.delete(pid, name)
             if (_selected.value == LiveKey.Custom(tv.own.owntv.core.live.FavoriteGroups.keyOf(name))) _selected.value = LiveKey.Favorites
+    /** Shows all of a provider folder in custom category [customId], now and as the provider changes it. */
+    fun linkFolder(folder: LiveKey.Folder, customId: String) {
+        val key = folderKey(folder.id) ?: return
+        viewModelScope.launch {
+            val pid = currentProfileId() ?: return@launch
+            customize.setFolderLinked(pid, MediaType.LIVE, customId, key, linked = true)
         }
     }
 
@@ -849,8 +848,15 @@ class LiveViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
+    /** The hidden folders no custom category follows. A channel of a followed one is still the user's to play,
+     *  from that category or a search, so the player and its lists leave out only these. */
+    private val unreachableCategoryIds: Set<Long> get() = hiddenCategoryIds.value - custom.value.shownLinkedFolderIds
+
     /** The locked provider folders not open this session: their channels leave every count. */
     private val sealedCategoryIds: Flow<Set<Long>> = custom.map { it.sealedCategoryIds }.distinctUntilChanged()
+
+    /** The provider folders each custom category follows: a link added or opened changes its count. */
+    private val linkedFolderIds: Flow<Map<String, List<Long>>> = custom.map { it.linkedFolderIds }.distinctUntilChanged()
 
     /** Customizations + resolved hidden-category ids, bundled so the list pipeline takes one flow. */
     private data class CustState(val cust: SectionCustomizations, val hiddenCats: Set<Long>)
@@ -939,7 +945,7 @@ class LiveViewModel(
             // that the UI already collected must never be re-transformed (Paging forbids re-collection,
             // which is why hiding a channel used to crash). A customization change re-creates the pager.
             Pager(PagingConfig(pageSize = 80, prefetchDistance = 40, initialLoadSize = 120, maxSize = 400)) {
-                pagingSource(key, c, query, sort)
+                pagingSource(key, c, query, sort, cs.cust)
             }.flow.map { paging ->
                 val cust = cs.cust
                 val hiddenCats = cs.hiddenCats
@@ -1016,7 +1022,7 @@ class LiveViewModel(
             when (key) {
                 is LiveKey.Folder -> channelDao.snapshotByCategoryManual(key.id, pid, contextKey, false, Int.MAX_VALUE)
                     .mapTo(HashSet()) { CustomizeKeys.channel(it) }
-                else -> customCategoryDao.stableItemKeys(pid, contextKey).toSet()
+                else -> customCategoryDao.allItemKeys(pid, MediaType.LIVE, contextKey, custom.value.foldersOf(contextKey))
             }
         }
     }
@@ -1114,9 +1120,9 @@ class LiveViewModel(
      * category by the same query as the header's count, and every provider folder from one grouped
      * query. Only collected while the categories are on screen.
      */
-    val railCounts: StateFlow<Map<LiveKey, Int>> = combine(ctx, hiddenCategoryIds, railItems, sealedCategoryIds) { c, hidden, items, sealed ->
+    val railCounts: StateFlow<Map<LiveKey, Int>> = combine(ctx, hiddenCategoryIds, railItems, sealedCategoryIds, linkedFolderIds) { c, hidden, items, sealed, linked ->
             val single = items.filter { it.key !is LiveKey.Folder }.map { item ->
-                countFlow(item.key, c, hidden, sealed).map { mapOf(item.key to it) }
+                countFlow(item.key, c, hidden, sealed, linked).map { mapOf(item.key to it) }
             }
             // A sealed folder shows no count: how many channels it holds is the lock's business.
             val folders = channelDao.observeCountsByCategory(c.sourceIds.ifEmpty { listOf(-1L) })
@@ -1126,7 +1132,7 @@ class LiveViewModel(
         .flatMapLatest { it }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    val count: StateFlow<Int> = combine(_selected, ctx, hiddenCategoryIds, sealedCategoryIds) { key, c, hidden, sealed -> countFlow(key, c, hidden, sealed) }
+    val count: StateFlow<Int> = combine(_selected, ctx, hiddenCategoryIds, sealedCategoryIds, linkedFolderIds, ::countFlow)
         .flatMapLatest { it.throttleLatest() } // Cap live COUNT re-runs during bulk sync
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
@@ -1413,11 +1419,21 @@ class LiveViewModel(
             // A handover re-opens the channel at its live edge: the rewind is over.
             backToLiveEdge = { clearTimeshift() },
             downloadHolds = downloadWatchGuard::holdsOnlyStream,
+            recordingHolds = { channel ->
+                recordings.recordingBlocksPreview(
+                    channel.sourceId, sourceById[channel.sourceId],
+                    tv.own.owntv.player.LiveStreamQuirks.isSingleSession(channel.streamUrl),
+                )
+            },
         ),
     )
 
+    /** A rewind's piece of the archive is over: core opens the next one, or goes live close to now. */
+    private val rewindEnded: () -> Boolean = { timeshift.onArchiveEnded() }
+
     init {
         engines.liveTuner = live
+        player.onRewindEnded = rewindEnded
     }
 
     init {
@@ -1432,7 +1448,25 @@ class LiveViewModel(
 
     override fun onCleared() {
         if (player.onLiveTeletextPick != null) player.onLiveTeletextPick = null
+    private val unregisterPreview = recordings.registerPreview(live::yieldPreview)
+
+    override fun onCleared() {
+        unregisterPreview()
         if (engines.liveTuner === live) engines.liveTuner = null
+        if (player.onRewindEnded === rewindEnded) player.onRewindEnded = null
+    }
+
+    /**
+     * Retry on the player's error screen. A rewind opens the archive again from the instant it had reached,
+     * a live channel is tuned again as a whole (both engines and the give-up alarm), and anything else —
+     * a film, a catch-up programme — is the engine's own retry.
+     */
+    fun retryPlayback() {
+        when {
+            liveOnExo.value -> if (!live.retry()) previewEngine.retry()
+            player.currentMeta.value.rewindStartMs != null && timeshift.retry() -> Unit
+            !live.retry() -> player.retry()
+        }
     }
 
     // True while the in-pane preview is suppressed because the provider allows one stream at a time and
@@ -1445,7 +1479,7 @@ class LiveViewModel(
         // Recorded even when it cannot play (a hidden folder, a one-stream panel): a second OK on it
         // must still open full screen.
         _paneChannel.value = channel
-        if (channel.categoryId != null && channel.categoryId in hiddenCategoryIds.value) return
+        if (channel.categoryId != null && channel.categoryId in unreachableCategoryIds) return
         // Core keeps the preview off a promoted full-screen stream, re-mutes on a re-focus instead of
         // reloading, mints a Stalker link, and holds back on a one-session panel while mpv plays.
         live.preview(channel, muted = !livePreviewAudio.value)
@@ -1485,9 +1519,8 @@ class LiveViewModel(
      * has to be resolved to a link per play. All of that already lives here, and a second copy in the
      * grid would drift the first time one of them changed.
      */
-    fun tuneTile(engine: tv.own.owntv.player.LivePreviewEngine, channel: ChannelEntity, muted: Boolean) {
-        viewModelScope.launch { live.playTile(engine, channel, muted) }
-    }
+    suspend fun tuneTile(engine: tv.own.owntv.player.LivePreviewEngine, channel: ChannelEntity, muted: () -> Boolean) =
+        live.playTile(engine, channel, muted)
 
     // The ordered channel list the player zaps within (CH+/CH-, D-pad up/down) and shows in the
     // left-hand overlay. This is playback CONTEXT: the Favorites/History/All/folder/custom rail that
@@ -1569,6 +1602,11 @@ class LiveViewModel(
     val peekKey: StateFlow<LiveKey?> = peek.key
 
     init {
+        // Deleting the open custom category left it selected: the heading fell back to the first row over an
+        // empty list. Judged only when the categories change, so a restore after a profile switch stands.
+        viewModelScope.launch {
+            customOnceRead.filterNotNull().collect { if (_selected.value.isDeletedFrom(it)) _selected.value = LiveKey.All }
+        }
         viewModelScope.launch { sealedCategoryIds.collect { peek.dropCategories(it) } }
     }
 
@@ -1655,7 +1693,7 @@ class LiveViewModel(
         if (c.profileId < 0) return emptyList()
         val cs = custResolved.value ?: return emptyList()
         return withContext(Dispatchers.IO) {
-            customCategoryDao.snapshotChannels(c.profileId, key.id, c.sourceIds.ifEmpty { listOf(-1L) }, sortMode.value == SettingsRepository.SortMode.ALPHA, ZAP_LIST_LIMIT)
+            customCategoryDao.listChannels(c.profileId, key.id, c.sourceIds.ifEmpty { listOf(-1L) }, cs.cust.foldersOf(key.id), sortMode.value, ZAP_LIST_LIMIT)
         }
             .filter { isChannelVisible(it, cs.cust, cs.hiddenCats, key) }
             .map { ch -> cs.cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
@@ -1682,7 +1720,7 @@ class LiveViewModel(
             }
         }
         val cust = custom.value
-        val hiddenCats = hiddenCategoryIds.value
+        val hiddenCats = unreachableCategoryIds
         return raw
             .filter { CustomizeKeys.channel(it) !in cust.hiddenItems && (it.categoryId == null || it.categoryId !in hiddenCats) }
             .map { ch -> cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
@@ -1693,7 +1731,7 @@ class LiveViewModel(
     suspend fun historyChannels(limit: Int = HISTORY_LIST_LIMIT): List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt> {
         val pid = currentProfileId() ?: return emptyList()
         val cust = custom.value
-        val hiddenCats = hiddenCategoryIds.value
+        val hiddenCats = unreachableCategoryIds
         return channelDao.recentlyWatchedWithTimestamp(pid, limit).first()
             .filter { (ch) -> CustomizeKeys.channel(ch) !in cust.hiddenItems && (ch.categoryId == null || ch.categoryId !in hiddenCats) }
             .map { e -> cust.itemNames[CustomizeKeys.channel(e.channel)]?.let { e.copy(channel = e.channel.copy(name = it)) } ?: e }
@@ -1736,6 +1774,8 @@ class LiveViewModel(
      *  playing (no stop) — just clears the flag so [playPreview] works again. */
     fun onFullscreenExited() {
         flushPendingHistory()
+        cancelPendingZap()
+        endCatchup()
         live.detach() // the stream stays; its watchers and the give-up alarm stand down
         // Leaving full-screen ends the rewind: the archive stream is torn down with the player, and the
         // 1 Hz "behind live" ticker would otherwise keep running against nothing for the rest of the session.
@@ -1748,6 +1788,8 @@ class LiveViewModel(
     }
 
     fun clearLiveOnExo() {
+        cancelPendingZap()
+        endCatchup()
         // A live tune still in flight would otherwise start over whatever takes mpv now.
         live.cancelTune()
         live.releaseForArchive()
@@ -1779,6 +1821,7 @@ class LiveViewModel(
         val category = channel.categoryId?.let { categoryDao.getById(it) }
         if (category == null || CustomizeKeys.category(category) !in customizations.hiddenCategories) return true
         // Its folder is hidden, but a custom category the user kept it in still shows it (as the lists do).
+        if (category.id in customizations.shownLinkedFolderIds) return true
         return customCategoryDao.contextsOf(current.profileId, MediaType.LIVE, channel.id)
             .any { it !in customizations.hiddenCategories }
     }
@@ -1903,6 +1946,13 @@ class LiveViewModel(
 
     private var pendingZapTuneJob: Job? = null
 
+    /** A CH+/− step still waiting out its delay must not tune once the player closes or shows something
+     *  else: its channel would play with no player on screen, holding a connection. */
+    private fun cancelPendingZap() {
+        pendingZapTuneJob?.cancel()
+        pendingZapTuneJob = null
+    }
+
     /**
      * Direct-tune: resolve a provider channel number to a channel and tune it.
      *
@@ -1928,7 +1978,7 @@ class LiveViewModel(
             // DB queries on IO; playback on Main (ExoPlayer/mpv require main thread).
             val resolved = withContext(Dispatchers.IO) {
                 // Resolve hidden categories for sources not in the active set (source may have been removed).
-                val activeHiddenCats = hiddenCategoryIds.value.toMutableSet()
+                val activeHiddenCats = unreachableCategoryIds.toMutableSet()
                 if (currentChannel.sourceId !in snapshotSourceIds) {
                     val cats = categoryDao.observe(listOf(currentChannel.sourceId), MediaType.LIVE).first()
                     val cust = custom.value
@@ -2025,7 +2075,7 @@ class LiveViewModel(
      *  so [LiveZapList] can discard a stale or cancelled result. */
     private suspend fun buildZapList(channel: ChannelEntity): List<ChannelEntity> = withContext(Dispatchers.IO) {
         val cust = custom.value
-        val hiddenCats = hiddenCategoryIds.value
+        val hiddenCats = unreachableCategoryIds
         val half = ZAP_WINDOW_HALF
         val afterRaw: List<ChannelEntity>
         val beforeRaw: List<ChannelEntity>
@@ -2048,6 +2098,10 @@ class LiveViewModel(
      *  (mounting it spins up an engine even though the channel went to the external app). */
     val externalPlayerOn: StateFlow<Boolean> = settings.externalPlayerLive
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** Whether [channel] plays in OwnTV itself: a protected one always does, no other app gets its licence. */
+    suspend fun opensInApp(channel: ChannelEntity): Boolean =
+        channel.drmConfig != null || !settings.externalPlayerLive.first()
 
     /** Hand [channel] to an external app (VLC, MX Player). Used by the Live TV long-press menu, and by
      *  [playChannel] when Live TV's external-player default is on. Stalker channels store a portal
@@ -2089,14 +2143,20 @@ class LiveViewModel(
         startTune(channel)
     }
 
+    /** [ensurePlaying] for a channel picked outside the zap list (the last channel, History, a Multiview
+     *  tile, another version): CH+/− still has a list to step through afterwards. */
+    fun tunePicked(channel: ChannelEntity) {
+        zapList.keepOrArmFor(channel)
+        ensurePlaying(channel)
+    }
+
     /** [ensurePlaying] without forgetting the zap press: the tune a CH+/- step opens, timed from that press. */
     private fun startTune(channel: ChannelEntity) {
         failoverTried.clear()
         zapList.cancelPendingRebuild()
         // A deliberate pick supersedes a CH+/- step still waiting out its delay — otherwise the deferred
         // tune would land half a second later and drag the user off the channel they just chose.
-        pendingZapTuneJob?.cancel()
-        pendingZapTuneJob = null
+        cancelPendingZap()
         // Before the full-screen player is first drawn: a channel ExoPlayer is already previewing opens on
         // ExoPlayer's surface straight away, instead of on mpv's until the tune below gets there.
         live.expectPromotion(channel)
@@ -2132,7 +2192,7 @@ class LiveViewModel(
         // History is still recorded, so the channel shows up in History/Recently watched either way.
         // A protected channel stays in-app whatever this setting says: no standard intent extra
         // carries a licence URL, so the external player would open it and fail immediately.
-        if (externalPlayerOn.value && channel.drmConfig == null) { playExternal(channel); return }
+        if (!opensInApp(channel)) { playExternal(channel); return }
         tuned(channel)
         clearTimeshift() // normal live = not timeshifted
         _catchupActive.value = false // tuning live ends any archive playback the HUD was showing
@@ -2177,8 +2237,7 @@ class LiveViewModel(
         viewModelScope.launch {
             val channel = withContext(Dispatchers.IO) { channelDao.getById(previous.id) } ?: return@launch
             if (channel.sourceId !in ctx.value.sourceIds) return@launch
-            zapList.armFor(channel)
-            ensurePlaying(custom.value.itemNames[CustomizeKeys.channel(channel)]?.let { channel.copy(name = it) } ?: channel)
+            tunePicked(custom.value.itemNames[CustomizeKeys.channel(channel)]?.let { channel.copy(name = it) } ?: channel)
         }
     }
 
@@ -2193,7 +2252,7 @@ class LiveViewModel(
     /** Open a channel from a caller-owned rail (for example Home favorites), preserving that rail as the
      *  playback browse/zap context instead of replacing it with provider-category metadata. A channel in
      *  a locked category, or one that is gone, does not open: false. */
-    suspend fun ensurePlayingByIdAsync(channelId: Long, zapChannels: List<ChannelEntity> = emptyList(), fromHistory: Boolean = false): Boolean {
+    suspend fun ensurePlayingByIdAsync(channelId: Long, zapChannels: List<ChannelEntity> = emptyList(), key: LiveKey? = null, fromHistory: Boolean = false): Boolean {
         val channel = channelDao.getById(channelId)?.takeUnless { customize.sealsCategory(settings.activeProfileId.first(), it.categoryId) } ?: return false
         if (fromHistory) {
             watchFromHistory(channel)
@@ -2205,10 +2264,10 @@ class LiveViewModel(
             // A single Home "continue watching" tile has no browse rail of its own.
             zapList.armFor(channel)
         } else {
-            zapList.armFromBrowse(zapChannels, title = null, key = null, categoryId = null)
+            zapList.armFromBrowse(zapChannels, title = null, key = key, categoryId = null)
         }
         ensurePlaying(channel)
-        return true
+        return opensInApp(channel)
     }
 
     private var historyJob: Job? = null
@@ -2297,9 +2356,15 @@ class LiveViewModel(
     private val _catchupActive = MutableStateFlow(false)
     val catchupActive: StateFlow<Boolean> = _catchupActive.asStateFlow()
 
-    /** Which player takes a catch-up archive — read by the UI so "Watch from start" can route itself. */
-    val catchupPlayer: StateFlow<SettingsRepository.CatchupPlayer> = settings.catchupPlayer
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.CatchupPlayer.INTERNAL)
+    /** The archive programme is no longer what the player shows: its flag would otherwise offer the old
+     *  channel's Archive over the next film. */
+    private fun endCatchup() {
+        _catchupActive.value = false
+        playingCatchupProgramme = null
+    }
+
+    /** Which player takes [ch]'s archive ("Play catch-up in…"); ASK means the shell puts the question. */
+    suspend fun catchupPlayerFor(ch: ChannelEntity): SettingsRepository.CatchupPlayer = catchupPlayback.playerFor(ch)
 
     /**
      * No archive URL could be built for what the user just picked.
@@ -2307,7 +2372,7 @@ class LiveViewModel(
      * Every one of these paths used to `return@launch` in silence, so pressing "Watch from start" or
      * "Go back to…" on a provider that cannot serve the archive did *nothing at all* — no picture, no
      * message, nothing to tell the difference between a broken app and a provider without a recording.
-     * The Guide has said [EpgMatchSummary.CatchupUnavailable] all along; Live TV now says it too.
+     * The shell says it, on whatever screen the programme was picked.
      */
     // glcn: a channel the player has given up on is swapped for the same channel elsewhere in its playlist
     // (another group, another quality), best first, each tried once; a deliberate tune starts afresh.
@@ -2386,19 +2451,12 @@ class LiveViewModel(
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, ch.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, ch.categoryId)) return@launch
-            val url = archiveUrls.forProgramme(ch, programme) ?: run {
-                _catchupUnavailable.tryEmit(Unit)
-                return@launch
-            }
             Log.i(ENGINE_TAG, "catch-up external '${ch.name}' prog='${programme.title}'")
-            // The same identity the in-app catch-up opens with: playlist User-Agent, the channel's own
-            // headers and the playlist's Referer — a provider that checks them checks the archive too.
-            externalPlayerLauncher.launch(
-                url, ch.name, programme.title,
-                userAgent = sourceById[ch.sourceId]?.userAgent,
-                httpHeaders = headersFor(ch),
-            )
-            recordLiveHistory(ch, immediate = true)
+            when (catchupPlayback.openExternal(ch, programme)) {
+                tv.own.owntv.core.live.CatchupPlayback.External.OPENED -> recordLiveHistory(ch, immediate = true)
+                tv.own.owntv.core.live.CatchupPlayback.External.NO_ARCHIVE -> _catchupUnavailable.tryEmit(Unit)
+                tv.own.owntv.core.live.CatchupPlayback.External.NOT_OPENED -> Unit
+            }
         }
     }
 
@@ -2425,7 +2483,8 @@ class LiveViewModel(
     /** Replay a past programme from the channel's archive (seekable, like the Guide's "Watch from start"). */
     fun playCatchupProgramme(ch: ChannelEntity, programme: tv.own.owntv.core.database.entity.EpgProgrammeEntity) {
         // The controller's one tune job: a live tune still resolving is cancelled rather than starting
-        // over the programme a moment later.
+        // over the programme a moment later — and so is a CH+/− step still waiting.
+        cancelPendingZap()
         live.launch {
             val pid = currentProfileId() ?: return@launch
             if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, ch.categoryId, profileDao, categoryDao) || customize.sealsCategory(pid, ch.categoryId)) return@launch
@@ -2438,6 +2497,7 @@ class LiveViewModel(
             // .m3u8 vs an extension-less panel endpoint), so log it redacted — it's the first thing
             // needed when the HUD's engine toggle can't get a catch-up programme playing.
             Log.i(ENGINE_TAG, "catch-up '${ch.name}' prog='${programme.title}' -> ${tv.own.owntv.core.network.HttpClient.redactUrl(url)}")
+            zapList.keepOrArmFor(ch)         // "Go live" lands on a channel CH+/− can step from
             tuned(ch)
             clearTimeshift()                 // a fixed programme replaces any live rewind in progress
             _catchupActive.value = true      // HUD: VOD engine toggle, not the live compatibility toggle
@@ -2592,7 +2652,7 @@ class LiveViewModel(
      *  it live would. Without that the channel-list overlay and zapping stay dead for the session. */
     fun playCatchupAt(ch: ChannelEntity, offsetSec: Int) {
         if (!ch.catchup) return
-        if (ch.categoryId != null && ch.categoryId in hiddenCategoryIds.value) return
+        if (ch.categoryId != null && ch.categoryId in unreachableCategoryIds) return
         zapList.armFor(ch)
         tuned(ch)
         _catchupActive.value = false
@@ -2642,6 +2702,9 @@ class LiveViewModel(
             if (liveOnExo.value) previewEngine.goLiveEdge()
         }
     }
+
+    /** The player's "behind live" state and its button; one object, so the HUD keeps its measured state. */
+    val hudGoLive = tv.own.owntv.player.HudGoLive(live.behindLiveMs, leaveRewind = ::goToLive, jump = live::goToLive)
 
     /**
      * Turn one point in [ch]'s archive into a playing stream — the "URL out" half of [LiveTimeshift],
@@ -2706,6 +2769,7 @@ class LiveViewModel(
 
     fun stopPreview() {
         runCatching { habitTracker.stopped() }
+        cancelPendingZap()
         live.stop() // both engines, every watcher and the give-up alarm, and the reconnect link
         _previewChannel.value = null
         _paneChannel.value = null
@@ -2895,7 +2959,7 @@ class LiveViewModel(
         return if (preferred >= 0) profileDao.resolveExistingProfileId(preferred) else null
     }
 
-    private fun pagingSource(key: LiveKey, c: Ctx, query: String, sort: SettingsRepository.SortMode): PagingSource<Int, ChannelEntity> =
+    private fun pagingSource(key: LiveKey, c: Ctx, query: String, sort: SettingsRepository.SortMode, cust: SectionCustomizations = custom.value): PagingSource<Int, ChannelEntity> =
         livePagingSource(
             key = key,
             profileId = c.profileId,
@@ -2906,6 +2970,7 @@ class LiveViewModel(
             customCategoryDao = customCategoryDao,
             contextKey = { folderContextKeys.value[it] },
             hasManualOrder = { it in orderedContexts.value },
+            linkedFolders = cust::foldersOf,
         )
 
     fun enterMoveMode(channel: ChannelEntity, key: LiveKey) {
@@ -2920,7 +2985,7 @@ class LiveViewModel(
             val alpha = sortMode.value == SettingsRepository.SortMode.ALPHA
             val items = when (key) {
                 is LiveKey.Folder -> channelDao.snapshotByCategoryManual(key.id, pid, contextKey, alpha, 5000)
-                is LiveKey.Custom -> customCategoryDao.snapshotChannels(pid, key.id, ctx.value.sourceIds.ifEmpty { listOf(-1L) }, alpha, 5000)
+                is LiveKey.Custom -> customCategoryDao.listChannels(pid, key.id, ctx.value.sourceIds.ifEmpty { listOf(-1L) }, custom.value.foldersOf(key.id), sortMode.value, 5000)
                 LiveKey.Favorites -> channelDao.snapshotFavoritesManual(pid, contextKey, ctx.value.sourceIds.ifEmpty { listOf(-1L) }, 5000)
                 // Catch-up joins History/All as a computed view: it has no stored order to move within.
                 LiveKey.History, LiveKey.All, LiveKey.Catchup, LiveKey.Continue -> return@launch
@@ -2960,6 +3025,9 @@ class LiveViewModel(
         _moveState.value = null
     }
 
+    /** Whether [channel] can be taken out of [key] by itself: not when the category follows its whole folder. */
+    fun canRemoveFromCategory(channel: ChannelEntity, key: LiveKey.Custom): Boolean = !custom.value.follows(key, channel.categoryId)
+
     /** Take [channel] out of the custom category [key] only. If it had been moved out of its provider
      *  folder into here, it goes back there — the same as deleting the whole category does. */
     fun removeFromCustomCategory(channel: ChannelEntity, key: LiveKey.Custom) {
@@ -2988,8 +3056,8 @@ class LiveViewModel(
         }
     }
 
-    private fun countFlow(key: LiveKey, c: Ctx, hiddenCats: Set<Long>, sealedCats: Set<Long>): Flow<Int> =
-        liveCountFlow(key, c.profileId, c.sourceIds, hiddenCats, channelDao, customCategoryDao, sealedCats)
+    private fun countFlow(key: LiveKey, c: Ctx, hiddenCats: Set<Long>, sealedCats: Set<Long>, linked: Map<String, List<Long>>): Flow<Int> =
+        liveCountFlow(key, c.profileId, c.sourceIds, hiddenCats, channelDao, customCategoryDao, { linked[it].orEmpty() }, sealedCats)
 
     internal companion object {
         /** How long the start-up waits for the newly active profile's playlists before picking its last channel. */

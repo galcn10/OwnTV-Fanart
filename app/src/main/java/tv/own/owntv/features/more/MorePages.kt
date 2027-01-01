@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -68,6 +69,7 @@ import tv.own.owntv.BuildConfig
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.goback.GoBackManager
 import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.features.downloads.recordingWhen
 import tv.own.owntv.features.home.ChannelPlate
@@ -79,6 +81,7 @@ import tv.own.owntv.features.shell.components.GLCN_REPO
 import tv.own.owntv.features.shell.components.TELEGRAM_LINK
 import tv.own.owntv.features.shell.components.GLCN_TELEGRAM_LINK
 import tv.own.owntv.features.shell.components.playbackDisplayName
+import tv.own.owntv.features.update.GoBackDialog
 import tv.own.owntv.features.update.UpdateDialog
 import tv.own.owntv.player.PlaybackErrorLog
 import tv.own.owntv.player.displayText
@@ -828,6 +831,10 @@ private fun AboutBlockLabel(text: String) {
 @Composable
 internal fun AboutPage(vm: MoreCountsViewModel, entry: FocusRequester, onOpenLanguage: () -> Unit) {
     val context = LocalContext.current
+    val goBack: GoBackManager = koinInject()
+    val offer = remember(goBack) { goBack.offer }
+    var showGoBack by remember { mutableStateOf(false) }
+    val goBackFocus = remember { FocusRequester() }
     val manager: UpdateManager = koinInject()
     val updateState by manager.state.collectAsStateWithLifecycle()
     val checkedAt by vm.lastUpdateCheckAt.collectAsStateWithLifecycle()
@@ -835,8 +842,18 @@ internal fun AboutPage(vm: MoreCountsViewModel, entry: FocusRequester, onOpenLan
     var showToken by remember { mutableStateOf(false) }
     var showStar by remember { mutableStateOf(false) }
     val updateFocus = remember { FocusRequester() }
-    var updateWasOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(showUpdate) { if (showUpdate) updateWasOpen = true else if (updateWasOpen) { updateWasOpen = false; withFrameNanos { }; runCatching { updateFocus.requestFocus() } } }
+    var returnFocus by remember { mutableStateOf<FocusRequester?>(null) }
+    LaunchedEffect(showUpdate, showGoBack) {
+        when {
+            showUpdate -> returnFocus = updateFocus
+            showGoBack -> returnFocus = goBackFocus
+            else -> returnFocus?.let {
+                returnFocus = null
+                withFrameNanos { }
+                runCatching { it.requestFocus() }
+            }
+        }
+    }
     val sep = stringResource(R.string.content_epg_bits_separator)
     val accent = stageAccent.accent
 
@@ -965,6 +982,7 @@ internal fun AboutPage(vm: MoreCountsViewModel, entry: FocusRequester, onOpenLan
         Text(stringResource(R.string.audio_service_credits), style = stageText(14, 500), color = StageColors.Dim, modifier = Modifier.padding(top = 4.mpx))
         Text(stringResource(R.string.settings_contributions), style = stageText(14, 500), color = StageColors.Dim, modifier = Modifier.padding(top = 4.mpx).widthIn(max = 1100.mpx))
     }
+    if (showGoBack) GoBackDialog(goBack, offer) { showGoBack = false }
     if (showUpdate) {
         UpdateDialog(onDismiss = { showUpdate = false }, checkOnOpen = true)
     }

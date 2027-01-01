@@ -40,6 +40,9 @@ fun HomeRow.displayTitle(): String = stringResource(
         HomeRow.STARTING_SOON -> R.string.glcn_starting_soon
         HomeRow.TRENDING_MOVIES -> R.string.glcn_home_row_trending_movies
         HomeRow.TRENDING_SERIES -> R.string.glcn_home_row_trending_series
+        HomeRow.TMDB_POPULAR -> R.string.home_row_popular
+        HomeRow.TMDB_TOP_RATED -> R.string.home_row_top_rated
+        HomeRow.TMDB_NEW -> R.string.home_row_new
     },
 )
 
@@ -65,6 +68,9 @@ fun HomeRow.settingsDescription(): String = stringResource(
         HomeRow.STARTING_SOON -> R.string.glcn_starting_soon_description
         HomeRow.TRENDING_MOVIES -> R.string.glcn_home_row_trending_movies_desc
         HomeRow.TRENDING_SERIES -> R.string.glcn_home_row_trending_series_desc
+        HomeRow.TMDB_POPULAR -> R.string.home_row_popular_description
+        HomeRow.TMDB_TOP_RATED -> R.string.home_row_top_rated_description
+        HomeRow.TMDB_NEW -> R.string.home_row_new_description
     },
 )
 

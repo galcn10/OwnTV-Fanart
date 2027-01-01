@@ -59,7 +59,7 @@ sealed interface ChannelSearch {
     /** The match is being fetched afresh to judge Find channels' window. */
     data object Checking : ChannelSearch
     data class Closed(val window: WatchWindow) : ChannelSearch
-    data object NotSearched : ChannelSearch
+    data class NotSearched(val remembered: ChannelEntity? = null) : ChannelSearch
     data object Searching : ChannelSearch
     data class Found(val options: List<WatchOption>) : ChannelSearch
 }
@@ -216,7 +216,11 @@ class SportsViewModel(
     private val findAsked = MutableStateFlow(false)
 
     /** Find channels: search this match's channels (only this match, only now). */
-    fun findChannels() { findAsked.value = true }
+    fun findChannels() {
+        // A fresh search starts at the first result, even after playing the remembered channel.
+        playback.lastPlayedChannelId = null
+        findAsked.value = true
+    }
 
     /**
      * glcn: the open match's channel search, run on its own and only reported to the page. It reads the guide and the
@@ -230,26 +234,29 @@ class SportsViewModel(
     private fun searchOf(m: Match) = run {
         // Find channels' window is judged on the match fetched now, not the stored copy: a match can run
         // long, and a kick-off can move. Re-judged each minute while the page is open.
-        val window = flow {
+        val ticks = flow<Match?> {
             emit(null)
             val fresh = repository.refetch(m) ?: m
             while (true) {
-                val b = repository.board.value
-                val now = System.currentTimeMillis()
-                emit(WatchWindow.of(b.match(m.key) ?: fresh, b.endedAt[m.key], now))
+                emit(fresh)
                 delay(60_000L)
             }
+        }
+        val window = combine(ticks, config) { fresh, c ->
+            val b = repository.board.value
+            c to fresh?.let {
+                WatchWindow.of(b.match(m.key) ?: it, b.endedAt[m.key], System.currentTimeMillis(), c.findChannelsMinutes)
+            }
         }.distinctUntilChanged()
-        combine(config, hasPlaylist, findAsked, window) { c, has, asked, w -> listOf(c, has, asked, w) }.transformLatest { (cv, hv, _, w) ->
-            val c = cv as SportsConfig
-            val has = hv as Boolean
-            if (!has) return@transformLatest emit(ChannelSearch.NotSearched)
+        val search = combine(window, hasPlaylist, findAsked) { state, has, asked -> Triple(state, has, asked) }.transformLatest { (state, has, asked) ->
+            val (c, w) = state
+            if (!has) return@transformLatest emit(ChannelSearch.NotSearched())
             if (w == null) return@transformLatest emit(ChannelSearch.Checking)
-            if (w != WatchWindow.Open) return@transformLatest emit(ChannelSearch.Closed(w as WatchWindow))
+            if (w != WatchWindow.Open) return@transformLatest emit(ChannelSearch.Closed(w))
             val found = watchReader.found(m) { SportsMemory.rememberedFor(c, it) }
             when {
                 found != null -> emit(ChannelSearch.Found(found))
-                // glcn: no button first — once the window is open the match's channels are searched by themselves.
+                !asked -> emit(ChannelSearch.NotSearched(remembered(m, c)))
                 else -> {
                     emit(ChannelSearch.Searching)
                     emit(ChannelSearch.Found(watchReader.watchFor(listOf(m)) { SportsMemory.rememberedFor(c, it) }[m.key].orEmpty()))
@@ -317,6 +324,50 @@ class SportsViewModel(
     }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null) // glcn: IO — see matchPage
 
     fun openLeague(key: String?) { openLeague.value = key }
+    /**
+     * One league: its table or rankings and live matches from the board (`Demand.LeaguePage`), and its
+     * fixtures and results from the calendar's months, last month to next.
+     */
+    val leagueView: StateFlow<LeagueView?> = leagueAsk.flatMapLatest { key ->
+        val league = key?.let(SportsCatalog::league) ?: return@flatMapLatest flowOf(null)
+        val now = YearMonth.now()
+        val keys = setOf(key)
+        combine(
+            repository.observe(Demand.LeaguePage(key)),
+            calendar.month(keys, now.minusMonths(1)),
+            calendar.month(keys, now),
+            calendar.month(keys, now.plusMonths(1)),
+        ) { b, m0, m1, m2 -> LeagueView(league, b, listOf(m0, m1, m2)) }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    // --- The team page -------------------------------------------------------------------------------
+
+    /**
+     * [ref]'s page: its schedule (null while it loads; ESPN's, kept for the day) and the board, whose
+     * table gives its place (`Demand.TeamPage` asks for it, and keeps its league's live matches fresh).
+     */
+    fun teamPage(ref: TeamRef): Flow<TeamPageState> = combine(
+        repository.observe(Demand.TeamPage(ref.league.key)),
+        flow {
+            emit(null)
+            emit(teams.schedule(ref.league, ref.team.id, repository.board.value))
+        },
+    ) { b, s -> TeamPageState(s, b) }.flowOn(Dispatchers.Default)
+
+    /**
+     * A followed team's page from Settings: the league it was followed from; for a team saved without one,
+     * the followed league whose table on the board lists it, else the sport's first followed league, else
+     * its first league.
+     */
+    suspend fun teamRefFor(team: FollowedTeam): TeamRef? {
+        val c = config.first()
+        val board = repository.board.value
+        val leagues = c.followedLeagues().mapNotNull(SportsCatalog::league).filter { it.sport == team.sport }
+        val league = team.league?.let(SportsCatalog::league)
+            ?: leagues.firstOrNull { l -> board.standings[l.key]?.groups?.any { g -> g.rows.any { it.team.id == team.id } } == true }
+            ?: leagues.firstOrNull() ?: c.leaguesOf(team.sport).firstOrNull() ?: return null
+        return teamRefOf(league, Team(team.id, team.name, abbreviation = team.abbreviation))
+    }
 
     fun open(match: Match?) {
         pageFilter.value = null
@@ -427,6 +478,11 @@ class SportsViewModel(
         runCatching { watchReader.watchFor(matches.filter { !it.sport.isRace }.take(PREFETCH_MAX)) { SportsMemory.rememberedFor(c, it) } }
         channelsTick.value = channelsTick.value + 1
     }
+    /** The channel used last for this competition, unless the profile's own strict filter leaves it out. */
+    private suspend fun remembered(match: Match, c: SportsConfig): ChannelEntity? =
+        watchReader.remembered(match, WatchFilter.from(c, Locale.getDefault().language, liveSources.value)) {
+            SportsMemory.rememberedFor(c, it)
+        }
 
     /** [match]'s channels if Find channels already ran for it (the hub's Remind me needs one); never searches. */
     suspend fun channelsFound(match: Match): List<WatchOption> {

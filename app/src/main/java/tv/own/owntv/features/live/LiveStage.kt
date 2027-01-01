@@ -70,6 +70,8 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
+import tv.own.owntv.core.i18n.HorizontalDirection
+import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.live.ProviderName
 import tv.own.owntv.core.live.ProviderTags
@@ -470,8 +472,11 @@ internal fun LiveStagePane(
                     horizontalArrangement = Arrangement.spacedBy(14.mpx),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    channel.number?.takeIf { tv.own.owntv.glcn.LocalShowChannelNumbers.current }?.let { Text(it.toString(), style = stageText(30, 800), color = stageAccent.ink, maxLines = 1) }
-                    Text(channelName.orEmpty(), style = stageText(24, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    LivePlate(channel.displayLogoUrl, 64.mpx, 46.mpx)
+                    Column {
+                        channel.number?.takeIf { showNumber }?.let { Text(it.toString(), style = stageText(15, 600), color = Color(0xFFCFD8D4), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        Text(channelName.orEmpty(), style = stageText(22, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
             if (singleSessionBlocked && !playing) {
@@ -738,9 +743,24 @@ internal data class LiveCategoryEntry(
 @Composable
 internal fun liveCategoryEntries(railItems: List<LiveRailItem>, railCounts: Map<tv.own.owntv.core.live.LiveKey, Int>): Pair<List<LiveCategoryEntry>, String> {
     val recentLabel = stringResource(R.string.content_category_recently_watched)
-    val entries = railItems.map { item ->
-        val label = if (item.key == tv.own.owntv.core.live.LiveKey.History) recentLabel else item.displayLabel()
-        val parsed = if (!item.nested && (item.key is tv.own.owntv.core.live.LiveKey.Folder || item.key is tv.own.owntv.core.live.LiveKey.Custom)) ProviderTags.parse(label) else null
+    val labels = railItems.map { item -> if (item.key == tv.own.owntv.core.live.LiveKey.History) recentLabel else item.displayLabel() }
+    // Parsing runs regexes over every category, and the screens calling this recompose on every D-pad
+    // step: build the list again only when the categories, their labels or their counts change.
+    val (labelled, groupCountry) = remember(railItems, labels, railCounts) { buildLiveCategoryEntries(railItems, labels, railCounts) }
+    val heading = (if (groupCountry != null) stringResource(R.string.content_live_groups_country, groupCountry) else stringResource(R.string.content_live_groups))
+        .uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0])
+    return labelled to heading
+}
+
+/** The entries of [liveCategoryEntries], and the one country all the groups share (null when they differ). */
+internal fun buildLiveCategoryEntries(
+    railItems: List<LiveRailItem>,
+    labels: List<String>,
+    railCounts: Map<tv.own.owntv.core.live.LiveKey, Int>,
+): Pair<List<LiveCategoryEntry>, String?> {
+    val entries = railItems.mapIndexed { i, item ->
+        val label = labels[i]
+        val parsed = if (item.key is tv.own.owntv.core.live.LiveKey.Folder || item.key is tv.own.owntv.core.live.LiveKey.Custom) ProviderTags.parse(label) else null
         LiveCategoryEntry(
             item = item,
             label = parsed?.name ?: label,
@@ -762,9 +782,7 @@ internal fun liveCategoryEntries(railItems: List<LiveRailItem>, railCounts: Map<
     val labelled = entries.map { e -> e.name?.let { e.copy(label = ProviderTags.groupLabel(it, groupCountry)) } ?: e }
         // glcn: groups named with an address or a handle ("@LaQuay https://github.com/LaQuay/…") show just the name.
         .map { e -> e.copy(label = cleanGroupLabel(e.label)) }
-    val heading = (if (groupCountry != null) stringResource(R.string.content_live_groups_country, groupCountry) else stringResource(R.string.content_live_groups))
-        .uppercase(androidx.compose.ui.text.intl.Locale.current.platformLocale)
-    return labelled to heading
+    return labelled to groupCountry
 }
 
 /**
@@ -980,8 +998,11 @@ internal fun LiveCategories(
             runCatching { searchFocus.requestFocus() }
         }
     }
+    // Where the fixed entries end and the provider groups begin (the "GROUPS · DE" heading).
+    val firstGroup = entries.indexOfFirst { it.item.key is tv.own.owntv.core.live.LiveKey.Folder || it.item.key is tv.own.owntv.core.live.LiveKey.Custom }
+    val catLayoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
     val rightKey = Modifier.onPreviewKeyEvent { e ->
-        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) { onNavigateRight(); true } else false
+        if (e.type == KeyEventType.KeyDown && e.key.horizontalDirection(catLayoutDirection) == HorizontalDirection.END) { onNavigateRight(); true } else false
     }
     val a = stageAccent
     if (pickerOpen) {
@@ -1061,9 +1082,9 @@ internal fun LiveCategories(
                     onEditingChange = onSearchEditingChange,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = if (sheet) 8.mpx else 0.mpx, end = if (sheet) 8.mpx else 0.mpx, bottom = if (sheet) 14.mpx else 16.mpx)
-                        .focusRequester(searchFocus)
-                        .then(if (query.isEmpty()) rightKey else Modifier),
+                        .padding(start = if (sheet) 8.mpx else 0.mpx, end = if (sheet) 8.mpx else 0.mpx, bottom = if (sheet) 14.mpx else 16.mpx),
+                    fieldModifier = Modifier.focusRequester(searchFocus),
+                    onEnd = onNavigateRight,
                     height = if (sheet) 54.mpx else 48.mpx,
                     radius = if (sheet) 16.mpx else 15.mpx,
                     horizontalPadding = if (sheet) 16.mpx else 18.mpx,

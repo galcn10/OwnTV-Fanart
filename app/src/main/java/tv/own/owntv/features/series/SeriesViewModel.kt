@@ -13,6 +13,7 @@ import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
@@ -39,6 +40,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
+import tv.own.owntv.core.content.allItemKeys
+import tv.own.owntv.core.content.findSeries
+import tv.own.owntv.core.content.listSeries
+import tv.own.owntv.core.content.pageSeries
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.content.seriesCountFlow
@@ -90,6 +95,7 @@ import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.PlaylistItem
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.isDeletedFrom
 import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
 
@@ -179,13 +185,16 @@ class SeriesViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, SectionCustomizations())
     private val sealedCategoryIds: Flow<Set<Long>> = custom.map { it.sealedCategoryIds }.distinctUntilChanged()
 
+    /** The provider folders each custom category follows: a link added or opened changes its count. */
+    private val linkedFolderIds: Flow<Map<String, List<Long>>> = custom.map { it.linkedFolderIds }.distinctUntilChanged()
+
     /** The user's custom combined categories with live member counts — the "Move to…" dialog's list. */
     val moveTargets: StateFlow<List<MoveTarget>> = combine(ctx, custom) { c, cust -> c to cust }
         .flatMapLatest { (c, cust) ->
             if (c.profileId < 0 || cust.customCategories.isEmpty()) flowOf(emptyList())
             else customCategoryDao.lockAwareCountsByContexts(
                 c.profileId, MediaType.SERIES,
-                cust.customCategories.map { it.id }, c.sourceIds.ifEmpty { listOf(-1L) }, cust.sealedCategoryIds,
+                cust.customCategories.map { it.id }, c.sourceIds.ifEmpty { listOf(-1L) }, cust.sealedCategoryIds, cust.linkedFolderIds,
             ).map { counts ->
                 cust.customCategories.map { cc ->
                     MoveTarget(
@@ -200,6 +209,15 @@ class SeriesViewModel(
 
     /** The stable key of a provider folder ([null] when the folder vanished) — the Move dialog's origin. */
     fun folderKey(id: Long): String? = folderContextKeys.value[id]
+
+    /** Shows all of a provider folder in custom category [customId], now and as the provider changes it. */
+    fun linkFolder(folder: LiveKey.Folder, customId: String) {
+        val key = folderKey(folder.id) ?: return
+        viewModelScope.launch {
+            val pid = currentProfileId() ?: return@launch
+            customize.setFolderLinked(pid, MediaType.SERIES, customId, key, linked = true)
+        }
+    }
 
     /** Creates a custom category — the Move dialog's "＋ New category…" flow. */
     fun createCustomCategory(name: String) {
@@ -283,10 +301,16 @@ class SeriesViewModel(
     // it, so the heading fell back to the rail's first row while the titles kept coming from that old
     // category. Back to All whenever the selected folder is not on one of the playlists now shown.
     init {
+        // Deleting the open custom category left it selected: the heading fell back to the first row over an
+        // empty list. Judged only when the categories change, so a restore after a profile switch stands.
+        viewModelScope.launch {
+            customOnceRead.filterNotNull().collect { if (_selected.value.isDeletedFrom(it)) _selected.value = LiveKey.All }
+        }
         viewModelScope.launch {
             ctx.filter { it.profileId >= 0L }.map { it.sourceIds }.distinctUntilChanged().drop(1).collect { ids ->
                 // The hero shows the focused title until another takes focus: not one the rail no longer has.
                 if (_selectedSeries.value?.sourceId?.let { it !in ids } == true) _selectedSeries.value = null
+                if (_openedSeries.value?.sourceId?.let { it !in ids } == true) closeSeries()
                 val key = _selected.value as? LiveKey.Folder ?: return@collect
                 val sourceId = categoryDao.getById(key.id)?.sourceId
                 if (sourceId == null || sourceId !in ids) _selected.value = LiveKey.All
@@ -409,6 +433,7 @@ class SeriesViewModel(
     private data class PlayingEpisodeRef(val episode: EpisodeEntity, val profileId: Long, val contentKey: String?)
 
     private var playingEpisodeRef: PlayingEpisodeRef? = null
+    private val resumeSaver = tv.own.owntv.core.player.ResumePositionSaver(progressDao)
 
     /** The episode in the player, for the remote's Download shortcut. */
     fun playingEpisode(): EpisodeEntity? = playingEpisodeRef?.episode
@@ -432,11 +457,6 @@ class SeriesViewModel(
                 if (wasPlaying && !playing) saveEpisodeProgressNow()
                 wasPlaying = playing
             }
-        }
-        // Auto-play continuation across seasons: the player advances within a season itself, then signals
-        // here when a season's last episode finishes so we can start the next season's first episode.
-        viewModelScope.launch {
-            player.queueEnded.collect { continueToNextSeason() }
         }
         // Resolve the poster fallback for what is on screen (mirrors MovieViewModel). Debounced so a
         // fast scroll issues one query when it settles, and re-run on the refresh tick so a
@@ -462,7 +482,7 @@ class SeriesViewModel(
                     }
                 }
         }
-        // In-season advance (auto-next / HUD prev-next) happens inside the player — re-point the
+        // Moving through the show (auto-next / HUD prev-next) happens inside the player — re-point the
         // subtitle context at the NEW episode, else a subtitle search or replay
         // restore mid-episode-2 would still target episode 1. Index into the queue this VM submitted.
         viewModelScope.launch {
@@ -480,7 +500,10 @@ class SeriesViewModel(
                     ep, q.profileId, tv.own.owntv.core.player.enginePinKey(q.show.sourceId, "EPISODE", ep.remoteId),
                 )
                 _cinemaQueue.value = q.episodes to index
+                // The show's page lands on the episode last played; another show may be open by now.
+                if (_openedSeries.value?.id == q.show.id) _lastPlayedEpisodeId.value = ep.id
                 subtitleController.setEpisode(q.profileId, q.show, ep, q.parentTmdbId)
+                recordHistory(q.profileId, ep)
             }
         }
     }
@@ -551,9 +574,15 @@ class SeriesViewModel(
                     val now = PlaybackProgressEntity(profileId = pid, mediaType = MediaType.EPISODE, itemId = ep.id, positionMs = pos, durationMs = dur)
                     progressDao.save(now)
                     if (isEpisodeCompleted(now) && (before == null || !isEpisodeCompleted(before))) traktEpisode(pid, ep)
+                val moved = runCatching {
+                    resumeSaver.save(
+                        PlaybackProgressEntity(profileId = pid, mediaType = MediaType.EPISODE, itemId = ep.id, positionMs = pos, durationMs = dur),
+                    )
                 }.onFailure { t ->
                     Log.w(TAG, "saveEpisodeProgressNow progress save failed episodeId=${ep.id} profile=$pid", t)
-                }
+                }.getOrDefault(true)
+                if (!moved) return@launch // paused where it was last saved
+                Log.d(TAG, "saveEpisodeProgressNow episodeId=${ep.id} profile=$pid positionMs=$pos durationMs=$dur")
                 launcherIntegrationRepository.publishEpisodeProgress(pid, ep.id, pos, dur)
             }
         }
@@ -630,14 +659,14 @@ class SeriesViewModel(
             // Hidden items/categories are filtered on each fresh PagingData inside the pager chain —
             // a customization change re-creates the pager (same pattern as Live TV).
             Pager(PagingConfig(pageSize = 60, prefetchDistance = 30, initialLoadSize = 90, maxSize = 300)) {
-                pagingSource(args.key, args.ctx, args.query, args.sort)
+                pagingSource(args.key, args.ctx, args.query, args.sort, cs.cust)
             }.flow.map { paging ->
                 val cust = cs.cust
                 val movedFrom = cust.movedFromOrigin
                 if (cust.hiddenItems.isEmpty() && cust.itemNames.isEmpty() && cs.hiddenCats.isEmpty() && movedFrom.isEmpty() && cust.sealedCategories.isEmpty()) paging
                 else paging.filter { s ->
                     CustomizeKeys.series(s) !in cust.hiddenItems && !cust.seals(args.key) && !cust.sealsItemIn(s.categoryId) &&
-                        (s.categoryId == null || s.categoryId !in cs.hiddenCats) &&
+                        (s.categoryId == null || s.categoryId !in cs.hiddenCats || cust.follows(args.key, s.categoryId)) &&
                         // Moved-out items leave ONLY their origin folder (they stay in All/search).
                         (movedFrom[CustomizeKeys.series(s)]?.let { origin ->
                             args.key !is LiveKey.Folder || origin != folderContextKeys.value[args.key.id]
@@ -679,13 +708,13 @@ class SeriesViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val count: StateFlow<Int> = combine(_selected, ctx, hiddenCategoryIds, sealedCategoryIds) { key, c, hidden, sealed -> countFlow(key, c, hidden, sealed) }
+    val count: StateFlow<Int> = combine(_selected, ctx, hiddenCategoryIds, sealedCategoryIds, linkedFolderIds, ::countFlow)
         .flatMapLatest { it.throttleLatest() } // Cap live COUNT re-runs during bulk sync
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     /** The count beside every category (Stage sheet / column): one grouped query for the folders. */
-    val railCounts: StateFlow<Map<LiveKey, Int>> = combine(ctx, hiddenCategoryIds, railItems, sealedCategoryIds) { c, hidden, items, sealed ->
-            val single = items.filter { it.key !is LiveKey.Folder }.map { item -> countFlow(item.key, c, hidden, sealed).map { mapOf(item.key to it) } }
+    val railCounts: StateFlow<Map<LiveKey, Int>> = combine(ctx, hiddenCategoryIds, railItems, sealedCategoryIds, linkedFolderIds) { c, hidden, items, sealed, linked ->
+            val single = items.filter { it.key !is LiveKey.Folder }.map { item -> countFlow(item.key, c, hidden, sealed, linked).map { mapOf(item.key to it) } }
             val folders = seriesDao.observeCountsByCategory(c.sourceIds.ifEmpty { listOf(-1L) })
                 .map { rows -> rows.associate { LiveKey.Folder(it.categoryId) as LiveKey to it.itemCount } }
             combine(single + folders) { parts -> parts.fold(emptyMap<LiveKey, Int>()) { acc, m -> acc + m } }.throttleLatest()
@@ -697,7 +726,7 @@ class SeriesViewModel(
     val playlistMarks: StateFlow<Map<Long, tv.own.owntv.ui.stage.PlaylistMark>> = activeProfileSources(settings, sourceDao)
         .map { aps ->
             if (aps.seriesSourceIds.size < 2) emptyMap()
-            else aps.sources.withIndex().associate { (i, s) -> s.id to tv.own.owntv.ui.stage.PlaylistMark.forSource(s.id, s.name, i) }
+            else tv.own.owntv.ui.stage.PlaylistMark.forSources(aps.sources)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
@@ -1163,15 +1192,26 @@ class SeriesViewModel(
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
+    private var episodesJob: kotlinx.coroutines.Job? = null
+
+    /** A load still under way belongs to the show before: it must not report its end on another one. */
+    private fun dropEpisodeLoad() {
+        episodesJob?.cancel()
+        _episodesLoading.value = false
+        _episodesFailure.value = null
+    }
+
     fun openSeries(s: SeriesEntity) {
+        dropEpisodeLoad()
         _openedSeries.value = s
         _selectedSeason.value = 1 // reset season when opening a different show
         _lastPlayedEpisodeId.value = null
         Log.d(TAG, "openSeries seriesId=${s.id} profile=${ctx.value.profileId}")
-        viewModelScope.launch {
+        episodesJob = viewModelScope.launch {
             _episodesLoading.value = true
-            _episodesFailure.value = null
-            _episodesFailure.value = (seriesRepository.loadEpisodes(s) as? EpisodeLoad.Failed)?.reason
+            val load = seriesRepository.loadEpisodes(s)
+            ensureActive()
+            _episodesFailure.value = (load as? EpisodeLoad.Failed)?.reason
             // Jump to where you left off: seed the last-watched episode (and its season) from saved progress
             // BEFORE clearing loading, so the screen's focus effect lands on it instead of episode 1.
             val eps = seriesDao.episodesBySeries(s.id).first()
@@ -1218,6 +1258,7 @@ class SeriesViewModel(
     }
 
     fun closeSeries() {
+        dropEpisodeLoad()
         _openedSeries.value = null
     }
 
@@ -1323,14 +1364,30 @@ class SeriesViewModel(
 
     fun playEpisode(episode: EpisodeEntity, startPositionMs: Long = 0) {
         val show = _openedSeries.value ?: return
-        val seasonEpisodes = episodes.value
-            .filter { it.seasonNumber == episode.seasonNumber }
-            .sortedBy { it.episodeNumber }
-        playEpisodeQueue(show, seasonEpisodes, episode, startPositionMs)
+        // The whole show, not the season: the player then goes on into the next season by itself, whatever
+        // the provider's addresses look like and whichever show is open on screen by then.
+        val queue = episodes.value.sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
+        playEpisodeQueue(show, queue, episode, startPositionMs)
+    }
+
+    private suspend fun recordHistory(pid: Long, episode: EpisodeEntity) {
+        if (!settings.savesHistory(pid, MediaType.EPISODE)) return
+        runCatching {
+            historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.SERIES, itemId = episode.seriesId))
+        }.onFailure { t ->
+            Log.w(TAG, "playEpisodeQueue series history record failed seriesId=${episode.seriesId} profile=$pid", t)
+        }
+        // The episode last: "Continue" opens the newest entry, and a show alone names nothing to play.
+        runCatching {
+            historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.EPISODE, itemId = episode.id))
+        }.onFailure { t ->
+            Log.w(TAG, "playEpisodeQueue episode history record failed episodeId=${episode.id} profile=$pid", t)
+        }
     }
 
     fun playEpisodeQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long = 0) {
         val jellyfin = tv.own.owntv.core.jellyfin.isJellyfinCatalogItem(episode.streamUrl)
+        if (_openedSeries.value?.id != show.id) dropEpisodeLoad()
         _openedSeries.value = show
         _playingSeries.value = show
         _lastPlayedEpisodeId.value = episode.id
@@ -1381,6 +1438,8 @@ class SeriesViewModel(
                 )
             }
             val showKey = tv.own.owntv.core.player.enginePinKey(show.sourceId, "SERIES", show.remoteId)
+            // Before the player has it: a Next pressed at once must not be read against the queue before.
+            playingQueue = pid?.let { PlayingQueue(show, queue, it, null) }
             player.playEpisodes(
                 items = queue.map { ep ->
                     PlaylistItem(
@@ -1420,28 +1479,22 @@ class SeriesViewModel(
                 userAgent = sourceUa,
                 vodEngineOverride = tv.own.owntv.core.settings.SourceOverrides.vodEngineOf(source),
             )
+            // Before any lookup: the episode's downloaded subtitles are restored as soon as it has loaded.
+            if (pid != null) subtitleController.setEpisode(pid, show, episode, null)
+            // Before the lookup: the next episode may already be playing when it returns.
+            if (pid != null) recordHistory(pid, episode)
             // The show's TMDB details, looked up after playback has started: its title art for the
             // player bar (keyed on the show, so it stays for the whole queue), and its TMDB id, which
             // gives the OpenSubtitles search its strongest episode match.
             val showDetails = runCatching { metadata.resolveSeries(show) }.getOrNull()
             player.setTitleLogo(showKey, tv.own.owntv.core.metadata.MetadataImages.logo(showDetails?.logoPath))
-            if (pid != null) {
+            // Unless something else was started while the details were looked up; the player may also have
+            // moved on to another episode of this queue.
+            playingQueue?.takeIf { it.episodes === queue }?.let { q ->
                 val parentTmdbId = showDetails?.tmdbId?.toLong()
-                subtitleController.setEpisode(pid, show, episode, parentTmdbId)
-                // Remember the queue so player-driven advances re-point the context.
-                playingQueue = PlayingQueue(show, queue, pid, parentTmdbId)
-            }
-            if (pid != null && settings.savesHistory(pid, MediaType.EPISODE)) {
-                runCatching {
-                    historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.EPISODE, itemId = episode.id))
-                }.onFailure { t ->
-                    Log.w(TAG, "playEpisodeQueue episode history record failed episodeId=${episode.id} profile=$pid", t)
-                }
-                runCatching {
-                    historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.SERIES, itemId = episode.seriesId))
-                }.onFailure { t ->
-                    Log.w(TAG, "playEpisodeQueue series history record failed seriesId=${episode.seriesId} profile=$pid", t)
-                }
+                playingQueue = q.copy(parentTmdbId = parentTmdbId)
+                subtitleController.current.value?.takeIf { it.isEpisode && it.title == show.name }
+                    ?.let { subtitleController.addTmdbId(it, parentTmdbId) }
             }
         }
     }
@@ -1568,7 +1621,7 @@ class SeriesViewModel(
             when (key) {
                 is LiveKey.Folder -> seriesDao.snapshotByCategoryManual(key.id, pid, contextKey, false, Int.MAX_VALUE)
                     .mapTo(HashSet()) { CustomizeKeys.series(it) }
-                else -> customCategoryDao.stableItemKeys(pid, contextKey).toSet()
+                else -> customCategoryDao.allItemKeys(pid, MediaType.SERIES, contextKey, custom.value.foldersOf(contextKey))
             }
         }
     }
@@ -1628,7 +1681,7 @@ class SeriesViewModel(
             val alpha = sortMode.value == SettingsRepository.SortMode.ALPHA
             val items = when (key) {
                 is LiveKey.Folder -> seriesDao.snapshotByCategoryManual(key.id, pid, contextKey, alpha, 5000)
-                is LiveKey.Custom -> customCategoryDao.snapshotSeries(pid, key.id, ctx.value.sourceIds.ifEmpty { listOf(-1L) }, alpha, 5000)
+                is LiveKey.Custom -> customCategoryDao.listSeries(pid, key.id, ctx.value.sourceIds.ifEmpty { listOf(-1L) }, custom.value.foldersOf(key.id), sortMode.value, 5000)
                 LiveKey.Favorites -> seriesDao.snapshotFavoritesManual(pid, contextKey, ctx.value.sourceIds.ifEmpty { listOf(-1L) }, 5000)
                 LiveKey.History, LiveKey.All, LiveKey.Continue -> return@launch
             }
@@ -1688,7 +1741,7 @@ class SeriesViewModel(
         }
     }
 
-    private fun pagingSource(key: LiveKey, c: Ctx, query: String, sort: SettingsRepository.SortMode): PagingSource<Int, SeriesEntity> {
+    private fun pagingSource(key: LiveKey, c: Ctx, query: String, sort: SettingsRepository.SortMode, cust: SectionCustomizations = custom.value): PagingSource<Int, SeriesEntity> {
         val ids = c.sourceIds.ifEmpty { listOf(-1L) }
         val playlist = sort == SettingsRepository.SortMode.PLAYLIST
         val rating = sort == SettingsRepository.SortMode.RATING
@@ -1706,6 +1759,7 @@ class SeriesViewModel(
             LiveKey.History -> seriesDao.pagingHistory(c.profileId, ids)
             LiveKey.Continue -> seriesDao.pagingContinue(c.profileId, ids)
             is LiveKey.Custom -> customCategoryDao.pagingSeries(c.profileId, key.id, ids, alpha = !playlist)
+            is LiveKey.Custom -> customCategoryDao.pageSeries(c.profileId, key.id, ids, cust.foldersOf(key.id), sort)
             is LiveKey.Folder -> {
                 val ctxKey = folderContextKeys.value[key.id] ?: ""
                 when {
@@ -1725,14 +1779,15 @@ class SeriesViewModel(
             LiveKey.History -> seriesDao.searchHistory(nameKeyOf(query), c.profileId, ids)
             LiveKey.Continue -> seriesDao.searchContinue(nameKeyOf(query), c.profileId, ids)
             is LiveKey.Custom -> customCategoryDao.searchSeries(nameKeyOf(query), c.profileId, key.id, ids)
+            is LiveKey.Custom -> customCategoryDao.findSeries(query, c.profileId, key.id, ids, cust.foldersOf(key.id))
             is LiveKey.Folder ->
                 if (dateAdded) seriesDao.searchInCategoryDateAdded(nameKeyOf(query), key.id)
                 else seriesDao.searchInCategory(nameKeyOf(query), key.id)
         }
     }
 
-    private fun countFlow(key: LiveKey, c: Ctx, hiddenCats: Set<Long>, sealedCats: Set<Long>): Flow<Int> =
-        seriesCountFlow(key, c.profileId, c.sourceIds, hiddenCats, seriesDao, customCategoryDao, sealedCats)
+    private fun countFlow(key: LiveKey, c: Ctx, hiddenCats: Set<Long>, sealedCats: Set<Long>, linked: Map<String, List<Long>>): Flow<Int> =
+        seriesCountFlow(key, c.profileId, c.sourceIds, hiddenCats, seriesDao, customCategoryDao, { linked[it].orEmpty() }, sealedCats)
 
     // "Remember last category — Series" (Settings → Browsing & lists, on by default), each profile its own.
     // Only a category the user picks is saved; the restore runs at start and again after each profile or
