@@ -355,31 +355,6 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                             index == 0 -> firstRowFocus
                             else -> null
                         }
-                        SourceRow(
-                            source = source,
-                            autoRefresh = playlistAutoRefresh[source.id] ?: PlaylistRefresh.OFF,
-                            isDefault = isDefault,
-                            expiry = sourceExpiry[source.id],
-                            counts = counts,
-                            syncState = syncState,
-                            isDeleting = source.id in deletingIds,
-                            rowFocus = rowFocus,
-                            actionsFocus = actionsFocus,
-                            keepPanel = source.id == contextId,
-                            place = playlistPlaceLine(group.indexOf(source), group.size),
-                            orderActions = epgSourceOrderActions(group.size) { up ->
-                                contextId = source.id; contextIndex = index; vm.movePlaylist(source, up)
-                            },
-                            onFocused = { contextId = source.id; contextIndex = index },
-                            onEdit = { contextId = source.id; contextIndex = index; editingSource = source },
-                            onTest = { contextId = source.id; contextIndex = index; vm.testSource(source) },
-                            onResync = { contextId = source.id; contextIndex = index; resyncChoice = source },
-                            onCleanNames = { contextId = source.id; contextIndex = index; nameCleanup = source },
-                            onSignOut = { vm.signOutJellyfin(source.id) },
-                            onCancelSync = { contextId = source.id; contextIndex = index; vm.cancelResync(source) },
-                            onDelete = { contextId = source.id; contextIndex = index; confirmDelete = source },
-                        )
-                    }
                     SourceRow(
                         source = source,
                         index = index,
@@ -395,6 +370,10 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                         rowFocus = rowFocus,
                         actionsFocus = actionsFocus,
                         keepPanel = source.id == contextId,
+                        place = playlistPlaceLine(group.indexOf(source), group.size),
+                        orderActions = epgSourceOrderActions(group.size) { up ->
+                            contextId = source.id; contextIndex = index; vm.movePlaylist(source, up)
+                        },
                         onFocused = { contextId = source.id; contextIndex = index },
                         onEdit = { contextId = source.id; contextIndex = index; editingSource = source },
                         onTest = { contextId = source.id; contextIndex = index; vm.testSource(source) },
@@ -404,6 +383,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                         onCancelSync = { contextId = source.id; contextIndex = index; vm.cancelResync(source) },
                         onDelete = { contextId = source.id; contextIndex = index; confirmDelete = source },
                     )
+                    }
                 }
                 // WebDAV servers: the same list as Downloads › Download servers, edited in the same form.
                 if (webdav.isNotEmpty() && sources.none { it.type == SourceType.JELLYFIN }) tv.own.owntv.ui.stage.StageGroupLabel(homeLabel)

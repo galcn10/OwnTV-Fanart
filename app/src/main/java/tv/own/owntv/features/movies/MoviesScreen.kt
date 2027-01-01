@@ -751,7 +751,6 @@ fun MoviesScreen(
                 // Scroll the target into view, then set it as the selected movie so selFocus binds to it
                 // (gridFocusTarget keys on selectedMovie.id), and request focus after one frame.
                 scope.launch {
-                    val item = movies.itemSnapshotList.items.getOrNull(idx)
                     shelfAt = -1
                     scrollToIndex(idx)
                     withFrameNanos { }
@@ -1177,8 +1176,6 @@ fun MoviesScreen(
                                                 // Step by row number: a held key outran the paged list and stopped (playbook 2).
                                                 Key.DirectionDown -> (stepper.target ?: index).let { from -> from + 1 < movies.itemCount && run { stepper.stepTo(from + 1); true } }
                                                 Key.DirectionUp -> (stepper.target ?: index).let { from -> if (from > 0) { stepper.stepTo(from - 1); true } else toStrip() }
-                                                else -> false
-                                                Key.DirectionUp -> (stepper.target ?: index).let { from -> from > 0 && run { stepper.stepTo(from - 1); true } }
                                                 else -> e.key.horizontalDirection(layoutDirection) == HorizontalDirection.START && !locked && run { runCatching { railFocus.requestFocus() }; true }
                                             }
                                         },

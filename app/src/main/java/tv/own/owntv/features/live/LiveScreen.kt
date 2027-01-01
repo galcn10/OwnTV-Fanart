@@ -1947,6 +1947,7 @@ private fun PlayerOptionsSheet(
                     }
                     Spacer(Modifier.height(16.mpx))
                     tv.own.owntv.ui.stage.StageMenuHeader(
+                        title = listOfNotNull(channel.number?.takeIf { tv.own.owntv.glcn.LocalShowChannelNumbers.current }?.toString(), ProviderTags.parse(channel.name).name).joinToString(" · "),
                         subtitle = subtitle,
                         leading = { LivePlate(channel.displayLogoUrl, 70.mpx, 50.mpx) },
                     )
