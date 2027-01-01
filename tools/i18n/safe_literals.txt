@@ -890,7 +890,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	⁦+
 1	technical	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	⁩
 4	empty	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	OK
 1	protocol	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	ass
 1	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	cinemaShift
 1	performance	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	epg-preload
@@ -909,8 +908,7 @@
 1	file-path	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	webdav_subtitles
 1	protocol	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	webvtt
 1	log	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	zapArt: ch=$id start=$start cached=${cached != null} shown=${shown != null} fetched=${fetched != null}
-2	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	·
-1	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	⏯
+1	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/shell/ReminderHost.kt	·
 8	technical	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	\0
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	OwnTVHome

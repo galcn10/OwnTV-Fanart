@@ -3042,47 +3042,7 @@ Box(
                         onDismiss = { showSubFolderPicker = false },
                     )
                 }
-                // Programme reminders: when one comes up, ask to switch, switch, or only say so (the
-                // Programme reminders setting) — over whatever is on screen, the player included.
-                val reminderManager = koinInject<tv.own.owntv.core.reminder.ReminderManager>()
-                val reminderMode by settingsRepo.reminderMode.collectAsStateWithLifecycle(tv.own.owntv.core.settings.SettingsRepository.ReminderMode.ASK)
-                val dueReminder = rememberDueReminder(activeProfileId).takeUnless { tv.own.owntv.glcn.filmHoldsReminders(playerMode != PlayerMode.NONE, zapSource, liveOnExo || player.isLiveContent) }
-                val watchReminder: (tv.own.owntv.core.database.entity.ReminderEntity) -> Unit = { r ->
-                    scope.launch {
-                        reminderManager.dismiss(r.id)
-                        if (liveVm.ensurePlayingByIdAsync(r.channelId)) openFullscreen(MainSection.LIVE_TV)
-                    }
-                }
-                val reminderText = dueReminder?.let { listOf(it.title, tv.own.owntv.features.epg.reminderEyebrow(it)).joinToString(" · ") }
-                // glcn: already watching that channel (in any quality) — nothing to announce.
-                val alreadyWatching = dueReminder != null && playerMode != PlayerMode.NONE && zapSource == MainSection.LIVE_TV &&
-                    tv.own.owntv.glcn.isReminderChannel(dueReminder, previewChannel)
-                LaunchedEffect(dueReminder?.id, reminderMode, alreadyWatching) {
-                    val r = dueReminder ?: return@LaunchedEffect
-                    if (alreadyWatching) { reminderManager.dismiss(r.id); return@LaunchedEffect }
-                    when (reminderMode) {
-                        tv.own.owntv.core.settings.SettingsRepository.ReminderMode.SWITCH -> watchReminder(r)
-                        tv.own.owntv.core.settings.SettingsRepository.ReminderMode.NOTIFY -> {
-                            reminderText?.let(localSubToast::show)
-                            reminderManager.dismiss(r.id)
-                        }
-                        tv.own.owntv.core.settings.SettingsRepository.ReminderMode.ASK -> Unit
-                    }
-                }
-                val showCard = dueReminder != null && !alreadyWatching &&
-                    reminderMode == tv.own.owntv.core.settings.SettingsRepository.ReminderMode.ASK
-                DisposableEffect(showCard, dueReminder?.id) {
-                    reminderAccept = if (showCard && dueReminder != null) ({ watchReminder(dueReminder) }) else null
-                    onDispose { reminderAccept = null }
-                }
-                if (showCard && dueReminder != null) {
-                    tv.own.owntv.glcn.ReminderCard(
-                        reminder = dueReminder,
-                        eyebrow = tv.own.owntv.features.epg.reminderEyebrow(dueReminder),
-                        keyHint = if (playerMode == PlayerMode.FULLSCREEN) "OK" else "\u23EF",
-                        onDismiss = { scope.launch { reminderManager.dismiss(dueReminder.id) } },
-                    )
-                }
+                // glcn: the reminder card is the author's ReminderHost now (it reaches every screen and waits on a PIN).
                 // Back on a channel whose saved copy was kept: continue from there, or stay live.
                 val timeshiftResumeAt by liveVm.timeshiftResumeAt.collectAsStateWithLifecycle()
                 if (isFull && timeshiftResumeAt != null) {
