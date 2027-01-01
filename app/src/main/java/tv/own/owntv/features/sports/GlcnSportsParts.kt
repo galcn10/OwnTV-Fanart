@@ -179,7 +179,6 @@ internal fun FollowRemindMenu(
         }
     }
 }
-    if (t.shortName.length <= 4 && t.shortName == t.shortName.uppercase() && t.name.length > t.shortName.length) t.name else t.shortName
 
 /**
  * glcn: each side's colour, for a bar beside it — the card itself stays plain, so the colour reads as that side's and
