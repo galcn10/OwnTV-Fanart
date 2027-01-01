@@ -1,17 +1,49 @@
-run=53205232927 sha=be9dfa647f424cc3d101a06fa11e9b30fb77bdb5
-> Task :core-src:core:verifyI18nLiterals FAILED
-i18n literal inventory failed:
+run=53205513931 sha=977a26656093c49197bcbb97fd0c0af971ba4a51
+> Task :app:processStandardReleaseMainManifest FAILED
+> Task :app:compileStandardReleaseNavigationResources
+> Task :app:generateStandardReleaseRFile
+--
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/epg/EpgSourceRefresh.kt:22:96 Argument type mismatch: actual type is '(Int, Int) -> Unit', but 'Boolean' was expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/MotoGpSource.kt:256:1 Class 'CompositeSportsSource' is not abstract and does not implement abstract member:
+suspend fun leagues(sport: Sport): List<League>
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:551:14 Unresolved reference 'read'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/sports/SportsRepository.kt:551:20 Unresolved reference 'read'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:161:50 Unresolved reference 'length'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:163:26 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:163:46 Unresolved reference 'optJSONObject'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:164:26 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:164:26 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:164:39 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:165:46 Unresolved reference 'optString'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:168:45 Unresolved reference 'optString'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:169:33 Unresolved reference 'not' for operator '!'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:190:20 No value passed for parameter 'cachedBody'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:190:20 No value passed for parameter 'onFresh'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:254:29 Unresolved reference 'apk'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/core-src/core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt:256:21 Unresolved reference 'apk'.
+
+> Task :core-src:core:compileReleaseKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798840563446.json
 
 --
 * What went wrong:
-Execution failed for task ':core-src:core:verifyI18nLiterals' (registered in build file 'core-src/core/build.gradle.kts').
-> Hardcoded text check failed — see the report above.
-
+Execution failed for task ':core-src:core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: ARGUMENT_TYPE_MISMATCH
 --
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':core-src:core:verifyI18nLiterals' (registered in build file 'core-src/core/build.gradle.kts').
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':core-src:core:compileReleaseKotlin' (registered by plugin 'com.android.internal.library').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 --
-BUILD FAILED in 56s
-34 actionable tasks: 34 executed
+* What went wrong:
+Execution failed for task ':app:processStandardReleaseMainManifest' (registered by plugin 'com.android.internal.application').
+> com.android.manifmerger.ManifestMerger2$MergeFailureException: Error parsing /home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/AndroidManifest.xml
+
+--
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:processStandardReleaseMainManifest' (registered by plugin 'com.android.internal.application').
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+--
+BUILD FAILED in 2m
+67 actionable tasks: 65 executed, 2 from cache
 Configuration cache entry stored.
