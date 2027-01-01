@@ -1,4 +1,4 @@
-run=53216619449 sha=26319da074d75d31a7583013551d61b1fd8e7277
+run=53217398547 sha=92005ecec8dc486c7ac6195531bd079dad6a7fdb
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:149:19 Property delegate must have a 'getValue(Nothing?, KProperty0<??? (Unknown type for type parameter T)>)' method. None of the following functions is applicable:
 fun <T> State<T>.getValue(thisObj: Any?, property: KProperty<*>): T
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:149:22 Cannot infer type for type parameter 'T'. Specify it explicitly.
@@ -15,10 +15,6 @@ fun ByteArray.component2(): Byte
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:375:73 Unresolved reference 'sideColors'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:381:114 Unresolved reference 'copy' on receiver of type 'Any'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:381:150 Unresolved reference 'copy' on receiver of type 'Any'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:407:57 Cannot infer type for type parameter 'R'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:408:42 Unresolved reference 'LeagueMark'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:605:99 Unresolved reference 'LeagueLead'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:613:66 Unresolved reference 'LeagueMark'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:764:46 Unresolved reference 'venueText'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:766:48 Unresolved reference 'cardChannel'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:767:5 Cannot infer type for type parameter 'T'. Specify it explicitly.
@@ -38,84 +34,53 @@ fun ByteArray.component2(): Byte
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:776:61 Unresolved reference 'sideColors'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:782:82 Unresolved reference 'copy' on receiver of type 'Any'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:782:146 Unresolved reference 'copy' on receiver of type 'Any'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:785:61 Unresolved reference 'LeagueMark'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:788:46 Unresolved reference 'LeagueMark'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:806:42 Unresolved reference 'venueText'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:806:56 Cannot infer type for type parameter 'T'. Specify it explicitly.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:806:56 Cannot infer type for type parameter 'R'. Specify it explicitly.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeLumen.kt:806:60 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:311:78 Unresolved reference 'LeagueLead'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:392:70 Unresolved reference 'LeagueMark'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:422:36 Cannot infer type for type parameter 'R'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:424:38 Unresolved reference 'FollowRemindMenu'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:424:38 No value passed for parameter '<no name provided>'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:425:24 No parameter with name 'config' found.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:425:38 No parameter with name 'channels' found.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:425:63 No parameter with name 'now' found.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:426:13 No parameter with name 'onFollow' found.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:426:46 Unresolved reference 'it'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:496:49 Unresolved reference 'LeagueMark'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3072:81 No value passed for parameter 'loadNow'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt:3124:87 No value passed for parameter 'loadNow'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt:481:64 No value passed for parameter 'onOpenTeam'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:64:14 Property delegate must have a 'getValue(Nothing?, KProperty0<??? (Unknown type for type parameter T)>)' method. None of the following functions is applicable:
-fun <T> State<T>.getValue(thisObj: Any?, property: KProperty<*>): T
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:64:17 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:64:20 Unresolved reference 'leaguePage' on receiver of type 'SportsViewModel'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:64:31 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:66:45 Unresolved reference 'leagueKey'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:71:48 Argument type mismatch: actual type is 'Sequence<uninferred T (of fun <T> Sequence<T>.ifEmpty)>', but 'List<Match>' was expected.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:71:54 Unresolved reference 'season'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:71:61 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:71:77 Function invocation 'matches(...)' expected.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:71:77 No value passed for parameter 'regex'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:74:25 Unresolved reference 'config'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:74:44 Unresolved reference 'it'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:79:44 Unresolved reference 'leagueKey'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:85:46 Unresolved reference 'config'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:85:60 Unresolved reference 'leagueKey'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:87:39 Unresolved reference 'leagueKey'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:107:41 Unresolved reference 'config'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:112:58 Function invocation 'matches(...)' expected.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:112:58 No value passed for parameter 'regex'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:114:45 Unresolved reference 'season'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:114:52 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:114:68 Function invocation 'matches(...)' expected.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:114:68 No value passed for parameter 'regex'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:114:78 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:114:85 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:114:90 Unresolved reference 'state'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:115:44 Unresolved reference 'season'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:115:51 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:115:67 Function invocation 'matches(...)' expected.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:115:67 No value passed for parameter 'regex'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:115:77 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:115:84 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:115:89 Unresolved reference 'state'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:115:116 Unresolved reference 'reversed'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:119:33 Unresolved reference 'ranking'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:119:66 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:119:66 Candidate 'fun <T> T.takeIf(predicate: (T) -> Boolean): T?' is inapplicable because of a receiver type mismatch. Actual receiver type is '??? (Ambiguity: singleOrNull, [kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/collections/singleOrNull, kotlin/sequences/singleOrNull, kotlin/text/singleOrNull])'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:119:73 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:119:78 Unresolved reference 'kind'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:120:68 Unresolved reference 'table'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:123:29 Unresolved reference 'title' on receiver of type 'Any'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:123:36 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:123:36 Cannot infer type for type parameter 'R'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:123:42 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:124:35 Unresolved reference 'rows' on receiver of type 'Any'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:124:52 Unresolved reference 'team' on receiver of type 'Int'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:124:85 Argument type mismatch: actual type is 'Int', but 'RankingRow' was expected.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:126:56 Unresolved reference 'ranking'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:126:81 Unresolved reference 'table'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:128:49 Unresolved reference 'ranking'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:132:28 No value passed for parameter 'sport'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:133:27 Unresolved reference 'table'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:133:52 Cannot infer type for value parameter 'g'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:134:36 Unresolved reference 'table'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:134:74 Unresolved reference 'name'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:135:33 Unresolved reference 'rows'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:135:46 No value passed for parameter 'sport'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:135:60 Argument type mismatch: actual type is 'Int', but 'StandingsRow' was expected.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:135:77 Unresolved reference 'team' on receiver of type 'Int'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:136:32 Unresolved reference 'ZoneLegend'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:136:45 Unresolved reference 'rows'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:143:27 Argument type mismatch: actual type is 'Any', but 'Int' was expected.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:143:47 Candidate 'val KeyEvent.key: Key' is inapplicable because of a receiver type mismatch. Actual receiver type is 'Int'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:143:76 Argument type mismatch: actual type is 'Int', but 'Match' was expected.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsLeagueScreen.kt:143:85 Unresolved reference 'config'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:426:53 No parameter with name 'onRemind' found.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/home/HomeTrials.kt:426:102 No parameter with name 'onDismiss' found.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:101:23 Unresolved reference 'leagueMark'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:101:23 Operator call 'component1()' is ambiguous for destructuring of type '??? (Unresolved name: leagueMark)'. Applicable candidates:
+fun <T> Array<out T>.component1(): T
+fun ByteArray.component1(): Byte
+--
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:101:23 Operator call 'component2()' is ambiguous for destructuring of type '??? (Unresolved name: leagueMark)'. Applicable candidates:
+fun <T> Array<out T>.component2(): T
+fun ByteArray.component2(): Byte
+--
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:112:9 Unresolved reference 'leagueMark'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:116:38 Unresolved reference 'sportGlyph'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:123:10 Function 'FollowRemindMenu' must have a body.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:125:1 Syntax error: Parameter name expected.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:125:1 Syntax error: Expecting comma or ')'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:125:1 Syntax error: Expecting ')'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt:545:17 'when' expression must be exhaustive. Add the 'PIT_STOP', 'RACE_CONTROL' branches or an 'else' branch.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt:84:5 'when' expression must be exhaustive. Add the 'HANDBALL', 'CYCLING', 'SNOOKER' branches or an 'else' branch.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt:108:9 'when' expression must be exhaustive. Add the 'PRACTICE', 'WARM_UP' branches or an 'else' branch.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt:121:49 'when' expression must be exhaustive. Add the 'HANDBALL', 'CYCLING', 'SNOOKER' branches or an 'else' branch.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/player/PlayerHud.kt:1603:9 Unresolved reference 'OwnTVSpinner'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/player/PlayerHudControls.kt:229:72 Argument type mismatch: actual type is 'Any?', but 'Float' was expected.
+
+> Task :app:compileStandardReleaseKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798846703931.json
+
+--
+* What went wrong:
+Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: DELEGATE_SPECIAL_FUNCTION_NONE_APPLICABLE
+--
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+--
+BUILD FAILED in 4m 50s
+112 actionable tasks: 110 executed, 2 from cache
+Configuration cache entry stored.
