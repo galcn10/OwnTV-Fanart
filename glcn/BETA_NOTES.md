@@ -86,3 +86,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🔀 Everything new from the original author is in: v5.3.0 on the TV and core-1.0.74, with the fork's own work kept on top of it.
 - 🏟️ The ground is back behind a match's header and its card, and the tennis court when there is no photo.
 - 🏷️ The tabs of a match (Timeline, Stats, Line-ups, Table, Form, Broadcasts) wrap onto a second line instead of the last one being cut off.
+- 🔑 Beta updates work again: the app was asking the original project for them and reporting your access token as refused.
