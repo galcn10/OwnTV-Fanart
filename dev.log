@@ -1,53 +1,12 @@
-run=53218931995 sha=44bc445a62f61d9e21a5311b31fac34ac724cb87
+run=53219565085 sha=36fa5de05371577e8026efcfa93d8a8310be7b94
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:97:27 Redeclaration:
 interface HubChip : Any
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:5 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:8 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:9 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:10 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:11 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:20 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:21 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:28 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:31 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:33 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:36 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:37 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:38 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:48 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:51 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:52 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:53 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:62 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:63 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:72 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:73 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:75 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:78 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:79 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:80 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:84 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:85 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:92 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:94 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:95 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:96 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:105 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:106 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:112 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:114 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:115 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:116 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:121 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:126 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:127 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:182:128 Syntax error: Expecting a top level declaration.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:345:14 Property delegate must have a 'getValue(Nothing?, KProperty0<??? (Unknown type for type parameter T)>)' method. None of the following functions is applicable:
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:344:14 Property delegate must have a 'getValue(Nothing?, KProperty0<??? (Unknown type for type parameter T)>)' method. None of the following functions is applicable:
 fun <T> State<T>.getValue(thisObj: Any?, property: KProperty<*>): T
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:345:17 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:345:20 Unresolved reference 'channelsTick' on receiver of type 'SportsViewModel'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:345:33 Cannot infer type for type parameter 'T'. Specify it explicitly.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:365:38 Unresolved reference 'sportGlyph'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:344:17 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:344:20 Unresolved reference 'channelsTick' on receiver of type 'SportsViewModel'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:344:33 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/GlcnSportsParts.kt:364:38 Unresolved reference 'sportGlyph'.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt:545:17 'when' expression must be exhaustive. Add the 'PIT_STOP', 'RACE_CONTROL' branches or an 'else' branch.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt:84:5 'when' expression must be exhaustive. Add the 'HANDBALL', 'CYCLING', 'SNOOKER' branches or an 'else' branch.
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt:108:9 'when' expression must be exhaustive. Add the 'PRACTICE', 'WARM_UP' branches or an 'else' branch.
@@ -58,7 +17,7 @@ e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/o
 e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/player/PlayerHudControls.kt:229:72 Argument type mismatch: actual type is 'Any?', but 'Float' was expected.
 
 > Task :app:compileStandardReleaseKotlin FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798847535707.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798847909366.json
 
 --
 * What went wrong:
@@ -70,6 +29,6 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:com
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 --
-BUILD FAILED in 4m 22s
+BUILD FAILED in 5m 15s
 112 actionable tasks: 110 executed, 2 from cache
 Configuration cache entry stored.
