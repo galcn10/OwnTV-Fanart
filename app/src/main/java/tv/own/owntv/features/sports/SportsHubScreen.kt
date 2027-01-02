@@ -83,6 +83,8 @@ import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
+import tv.own.owntv.glcn.VenueBackdrop
+import tv.own.owntv.glcn.CourtBackdrop
 
 /** Sports whose score is a line (sets, innings), not one number a side. */
 private val LINE_SCORE_SPORTS = setOf(Sport.TENNIS, Sport.CRICKET, Sport.GOLF, Sport.RACING)
@@ -546,8 +548,8 @@ internal fun MatchCard(
         val photo = tv.own.owntv.glcn.venuePhoto(m)
         val court = if (photo == null) tv.own.owntv.glcn.courtOf(m) else null
         Box(Modifier.fillMaxSize()) {
-        if (photo != null) tv.own.owntv.glcn.VenueBackdrop(photo, r, creditSize = 11f)
-        else if (court != null) tv.own.owntv.glcn.CourtBackdrop(court, r)
+        if (photo != null) VenueBackdrop(photo, r, creditSize = 11f)
+        else if (court != null) CourtBackdrop(court, r)
         Column(Modifier.fillMaxSize().padding(horizontal = 20.mpx, vertical = 16.mpx)) {
             // League line · minute (red while live) or kick-off.
             Row(verticalAlignment = Alignment.CenterVertically) {

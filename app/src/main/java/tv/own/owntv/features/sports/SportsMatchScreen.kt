@@ -77,6 +77,8 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 import java.util.Locale
+import tv.own.owntv.glcn.VenueBackdrop
+import tv.own.owntv.glcn.CourtBackdrop
 
 internal enum class MatchFocus { WATCH, FIND, TIMELINE }
 
@@ -468,8 +470,8 @@ private fun ScoreHeader(
         val photo = tv.own.owntv.glcn.venuePhoto(m)
         val court = if (photo == null) tv.own.owntv.glcn.courtOf(m) else null
         Box(Modifier.fillMaxWidth()) {
-        if (photo != null) tv.own.owntv.glcn.VenueBackdrop(photo, r, wash = 0.08f)
-        else if (court != null) tv.own.owntv.glcn.CourtBackdrop(court, r)
+        if (photo != null) VenueBackdrop(photo, r, wash = 0.08f)
+        else if (court != null) CourtBackdrop(court, r)
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 33.mpx, vertical = 27.mpx)
                 .padding(bottom = if (photo != null || court != null) 12.mpx else 0.mpx),
