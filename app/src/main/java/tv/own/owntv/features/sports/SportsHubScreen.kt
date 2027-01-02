@@ -542,6 +542,12 @@ internal fun MatchCard(
             .background(StageColors.Ink.copy(alpha = 0.045f), RoundedCornerShape(r))
             .drawBehind { drawInnerRing(Color.White.copy(alpha = 0.05f), 1.mpx.toPx(), r.toPx()) },
     ) { _ ->
+        // glcn: the ground behind the card, when owntv-sports-data has a photo of it.
+        val photo = tv.own.owntv.glcn.venuePhoto(m)
+        val court = if (photo == null) tv.own.owntv.glcn.courtOf(m) else null
+        Box(Modifier.fillMaxSize()) {
+        if (photo != null) tv.own.owntv.glcn.VenueBackdrop(photo, r, creditSize = 11f)
+        else if (court != null) tv.own.owntv.glcn.CourtBackdrop(court, r)
         Column(Modifier.fillMaxSize().padding(horizontal = 20.mpx, vertical = 16.mpx)) {
             // League line · minute (red while live) or kick-off.
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -563,6 +569,7 @@ internal fun MatchCard(
             Spacer(Modifier.weight(1f))
             val followed = m.competitors.any { c -> config.teams.any { it.sport == m.sport && it.id == c.team.id } }
             CardFooter(m.venue, reminded, followed)
+        }
         }
     }
 }

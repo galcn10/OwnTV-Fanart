@@ -221,10 +221,12 @@ fun SportsMatchScreen(
                     )
                 }
                 item {
-                    Row(
+                    // glcn: six Spanish labels plus Follow do not fit on one line, and the last was being cut
+                    // off. They wrap instead, so every tab stays readable and nothing needs scrolling to reach.
+                    androidx.compose.foundation.layout.FlowRow(
                         Modifier.fillMaxWidth().padding(top = 21.mpx).focusRestorer().focusGroup(),
                         horizontalArrangement = Arrangement.spacedBy(8.mpx),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalArrangement = Arrangement.spacedBy(8.mpx),
                     ) {
                         val tabs = MatchTab.entries.filter {
                             (it != MatchTab.TABLE || state.standings?.groups?.any { g -> g.rows.isNotEmpty() } == true) &&
@@ -240,7 +242,6 @@ fun SportsMatchScreen(
                                 } else Modifier,
                             )
                         }
-                        Spacer(Modifier.weight(1f))
                         val following = vm.follows(state.config, m.feed)
                         SportsChip(
                             stringResource(if (following) R.string.sports_following else R.string.sports_follow),
@@ -463,7 +464,16 @@ private fun ScoreHeader(
             .background(StageColors.Ink.copy(alpha = 0.04f), RoundedCornerShape(r))
             .drawBehind { drawInnerRing(Color.White.copy(alpha = 0.06f), 1.mpx.toPx(), r.toPx()) },
     ) { _ ->
-        Column(Modifier.fillMaxWidth().padding(horizontal = 33.mpx, vertical = 27.mpx)) {
+        // glcn: the stadium, arena or circuit behind the header, when owntv-sports-data has a photo of it.
+        val photo = tv.own.owntv.glcn.venuePhoto(m)
+        val court = if (photo == null) tv.own.owntv.glcn.courtOf(m) else null
+        Box(Modifier.fillMaxWidth()) {
+        if (photo != null) tv.own.owntv.glcn.VenueBackdrop(photo, r, wash = 0.08f)
+        else if (court != null) tv.own.owntv.glcn.CourtBackdrop(court, r)
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 33.mpx, vertical = 27.mpx)
+                .padding(bottom = if (photo != null || court != null) 12.mpx else 0.mpx),
+        ) {
             val home = m.home
             val away = m.away
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -506,6 +516,7 @@ private fun ScoreHeader(
                     Text(line(away?.team?.id), style = stageText(18, 400), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
                 }
             }
+        }
         }
     }
 }

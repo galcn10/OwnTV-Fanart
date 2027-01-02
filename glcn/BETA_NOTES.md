@@ -84,3 +84,5 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 
 - 🔍 Diagnóstico: el informe separa la fluidez de la lista sobre el reproductor («player·list») de la del vídeo solo.
 - 🔀 Everything new from the original author is in: v5.3.0 on the TV and core-1.0.74, with the fork's own work kept on top of it.
+- 🏟️ The ground is back behind a match's header and its card, and the tennis court when there is no photo.
+- 🏷️ The tabs of a match (Timeline, Stats, Line-ups, Table, Form, Broadcasts) wrap onto a second line instead of the last one being cut off.
