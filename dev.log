@@ -1,10 +1,11 @@
-run=53220422193 sha=8f99834b276784d873142fc17ab514e1e5f981c9
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt:101:26 Unresolved reference 'sports_tab_all'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt:118:30 Unresolved reference 'sports_tab_all'.
-e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/player/PlayerHudControls.kt:229:72 Argument type mismatch: actual type is 'Any?', but 'Float' was expected.
+run=53275781515 sha=bbf89e19690d07c123f04dc1738c3dd06bd17a81
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt:549:46 Unresolved reference 'VenueBackdrop'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt:550:51 Unresolved reference 'CourtBackdrop'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt:471:46 Unresolved reference 'VenueBackdrop'.
+e: file:///home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsMatchScreen.kt:472:51 Unresolved reference 'CourtBackdrop'.
 
 > Task :app:compileStandardReleaseKotlin FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798848365466.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798880606861.json
 
 --
 * What went wrong:
@@ -12,18 +13,18 @@ Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plu
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
    > Kotlin compiler: UNRESOLVED_REFERENCE
 --
-         Unresolved reference 'sports_tab_all'.
-         Location: /home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt:101
+         Unresolved reference 'VenueBackdrop'.
+         Location: /home/runner/work/OwnTV-Fanart/OwnTV-Fanart/app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt:549
 
 --
 org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileStandardReleaseKotlin' (registered by plugin 'com.android.internal.application').
 	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 --
-Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'sports_tab_all'.
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Unresolved reference 'VenueBackdrop'.
 	at org.jetbrains.kotlin.gradle.plugin.diagnostics.DefaultCompilerDiagnosticsProblemsReporter.reportCompilerMessage(CompilerDiagnosticsProblemsReporter.kt:63)
 	at org.jetbrains.kotlin.compilerRunner.btapi.ProblemsApiCompilerMessageRenderer.replayTo(ProblemsApiCompilerMessageRenderer.kt:88)
 --
-BUILD FAILED in 4m 31s
+BUILD FAILED in 6m 39s
 112 actionable tasks: 110 executed, 2 from cache
 Configuration cache entry stored.
