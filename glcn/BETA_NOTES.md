@@ -88,3 +88,7 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🏷️ The tabs of a match (Timeline, Stats, Line-ups, Table, Form, Broadcasts) wrap onto a second line instead of the last one being cut off.
 - 🔑 Beta updates work again: the app was asking the original project for them and reporting your access token as refused.
 - ⚽ Sports is back to our own screens: league and tournament logos, the line-ups on the pitch, the tennis draw and the channels showing each match.
+- 📂 The category list in the player shows each category's channels again, and ◀ switches playlists.
+- 📺 A series goes on to the next season by itself again.
+- 🎙️ Voice search understands "pon La 1" again, and the remote's microphone button starts listening.
+- ⏰ Programme reminders are a small card again: they take no focus and wait while a film is on.

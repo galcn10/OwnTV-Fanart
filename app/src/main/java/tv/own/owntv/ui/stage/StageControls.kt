@@ -109,11 +109,19 @@ fun StageSearchField(
     val imeMetrics = LocalTvImeMetrics.current
     val focus = stageAccent.focus
     // A field that hands over to another search would lose what was said.
-    val voice = if (onActivate == null) rememberVoiceInput(onQueryChange) else null
+    val voice = if (onActivate == null) rememberVoiceInput { spoken ->
+        // glcn: "pon La 1" / "busca Severance" — the command words are not part of the search.
+        onQueryChange(tv.own.owntv.core.voice.VoiceCommandParser.parse(spoken)?.query ?: spoken)
+    } else null
     var roomForMic by remember { mutableStateOf(true) }
     val mic = voice?.takeIf { roomForMic }
     val micFocus = remember { FocusRequester() }
     var micPressed by remember { mutableStateOf(false) }
+    // glcn: the remote's microphone button asked for it (see VoiceTrigger).
+    val asked = tv.own.owntv.features.search.VoiceTrigger.pending.intValue
+    LaunchedEffect(asked, voice != null) {
+        if (voice != null && tv.own.owntv.features.search.VoiceTrigger.consume()) voice.press()
+    }
     // The last way of listening failed: the microphone goes, and its focus returns to the field.
     LaunchedEffect(voice == null) { if (voice == null && micPressed) { micPressed = false; runCatching { pillFocus.requestFocus() } } }
     val layoutDirection = LocalLayoutDirection.current

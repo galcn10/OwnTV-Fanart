@@ -458,6 +458,11 @@ class SeriesViewModel(
                 wasPlaying = playing
             }
         }
+        // Auto-play continuation across seasons: the player advances within a season itself, then signals
+        // here when a season's last episode finishes so we can start the next season's first episode.
+        viewModelScope.launch {
+            player.queueEnded.collect { continueToNextSeason() }
+        }
         // Resolve the poster fallback for what is on screen (mirrors MovieViewModel). Debounced so a
         // fast scroll issues one query when it settles, and re-run on the refresh tick so a
         // "Refetch TMDB details" re-reads the entry it dropped.

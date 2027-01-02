@@ -3059,7 +3059,10 @@ Box(
                             // The list the player zaps in: a built-in rail or custom category when it came from one.
                             currentKey = zapListKey ?: previewChannel?.categoryId?.let { tv.own.owntv.core.live.LiveKey.Folder(it) },
                             onSelect = { key -> liveVm.loadChannelsForCategory(key) },
-                            onDismiss = { liveVm.hideCategoryBrowser(); showChannelList = false },
+                            peekChannels = { liveVm.peekCategoryChannels(it) },
+                            loadNow = { liveVm.nowMany(it) },
+                            onTune = { liveVm.ensurePlaying(it); liveVm.hideCategoryBrowser(); showChannelList = false },
+                            onDismiss = { liveVm.hideCategoryBrowser() },
                             modifier = Modifier.fillMaxSize(),
                         )
                     } else if (zapChannels.isNotEmpty()) {
@@ -3118,6 +3121,9 @@ Box(
                             railCounts = browserRailCounts,
                             currentKey = zapListKey ?: previewChannel?.categoryId?.let { tv.own.owntv.core.live.LiveKey.Folder(it) },
                             onSelect = { key -> liveVm.loadChannelsForCategory(key) },
+                            peekChannels = { liveVm.peekCategoryChannels(it) },
+                            loadNow = { liveVm.nowMany(it) },
+                            onTune = { liveVm.ensurePlaying(it); liveVm.hideCategoryBrowser(); showQuickGuide = false },
                             onDismiss = { liveVm.hideCategoryBrowser() },
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -3321,6 +3327,10 @@ Box(
             }
         },
         say = localSubToast::show,
+        held = tv.own.owntv.glcn.filmHoldsReminders(playerMode != PlayerMode.NONE, zapSource, liveOnExo || player.isLiveContent),
+        alreadyOn = { r -> playerMode != PlayerMode.NONE && zapSource == MainSection.LIVE_TV && tv.own.owntv.glcn.isReminderChannel(r, previewChannel) },
+        fullScreen = playerMode == PlayerMode.FULLSCREEN,
+        onAccept = { reminderAccept = it },
         // The screen behind kept its focus in most cases; when its control went away meanwhile, enter it again.
         onPromptClosed = {
             if (!shellHasFocus[0] && playerMode != PlayerMode.FULLSCREEN) runCatching { shellContentFocus.requestFocus() }
