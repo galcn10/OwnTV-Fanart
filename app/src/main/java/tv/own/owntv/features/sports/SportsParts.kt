@@ -97,8 +97,10 @@ internal fun sportLabel(sport: Sport): String = stringResource(
         Sport.AUSSIE_RULES -> R.string.sports_sport_aussie_rules
         Sport.VOLLEYBALL -> R.string.sports_sport_volleyball
         Sport.LACROSSE -> R.string.sports_sport_lacrosse
-        // glcn: the fork's core carries sports this screen does not name yet.
-        else -> R.string.sports_tab_all
+        // glcn: sports the fork's core carries.
+        Sport.HANDBALL -> R.string.sports_sport_handball
+        Sport.CYCLING -> R.string.sports_sport_cycling
+        Sport.SNOOKER -> R.string.sports_sport_snooker
     },
 )
 
@@ -115,7 +117,9 @@ internal fun sessionLabel(m: Match): String? = RaceSession.of(m.subtitle)?.let {
             RaceSession.SPRINT -> R.string.sports_session_sprint
             RaceSession.QUALIFYING -> R.string.sports_session_qualifying
             RaceSession.RACE -> R.string.sports_session_race
-            else -> R.string.sports_tab_all
+            // glcn: sessions the fork's core carries.
+            RaceSession.PRACTICE -> R.string.glcn_race_practice
+            RaceSession.WARM_UP -> R.string.glcn_race_warm_up
         },
     )
 }

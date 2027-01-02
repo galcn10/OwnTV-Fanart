@@ -226,7 +226,8 @@ internal fun LiveStateBadge(offsetSec: Int?) {
     ) {
         OwnTVIcon(
             OwnTVIcon.LIVE_DOT,
-            tint = (if (behind) Color.White else edgeInk).copy(alpha = if (behind) 1f else pulse),
+            // glcn: behind live it is a plain statement; at the edge the dot's own layer carries the pulse.
+            tint = if (behind) Color.White else edgeInk,
             filled = true,
             modifier = Modifier.size(10.dp).graphicsLayer { alpha = pulse?.value ?: 1f },
         )
