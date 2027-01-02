@@ -1,5 +1,7 @@
 package tv.own.owntv.features.sports
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +29,6 @@ import tv.own.owntv.core.sports.SportsCatalog
 import tv.own.owntv.core.sports.model.League
 import tv.own.owntv.core.sports.model.Match
 import tv.own.owntv.core.sports.model.MatchState
-import tv.own.owntv.core.sports.model.RaceSession
 import tv.own.owntv.core.sports.model.Score
 import tv.own.owntv.core.sports.model.Sport
 import tv.own.owntv.core.sports.model.Team
@@ -58,7 +59,21 @@ internal fun Crest(team: Team?, size: Int) {
                 style = stageText(size * 0.3f, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         } else {
-            AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding((size * 0.1f).mpx))
+            // A player's photo fills the circle (initials underneath stay if it never loads); a crest sits inside it.
+            if (team.isAthlete) {
+                // The initials hold the place until the photo has loaded; behind a photo with a clear background they would show through.
+                var loaded by androidx.compose.runtime.remember(url) { androidx.compose.runtime.mutableStateOf(false) }
+                if (!loaded) Text(
+                    team.abbreviation.ifBlank { null } ?: initials(team.shortName),
+                    style = stageText(size * 0.3f, 800), color = StageColors.Text, maxLines = 1,
+                )
+                AsyncImage(
+                    model = url, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,
+                    onSuccess = { loaded = true }, modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding((size * 0.1f).mpx))
+            }
         }
     }
 }
@@ -73,7 +88,8 @@ private fun initials(name: String): String {
 @Composable
 internal fun LiveMark(text: String, textSize: Float = 16.5f) {
     Row(horizontalArrangement = Arrangement.spacedBy(7.mpx), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(10.mpx).drawBehind { drawBoxShadow(SportsLive.copy(alpha = 0.25f), 4.mpx.toPx(), size.minDimension / 2f); drawCircle(SportsLive) })
+        val live = tv.own.owntv.ui.theme.stageLive
+        Box(Modifier.size(10.mpx).drawBehind { drawBoxShadow(live.copy(alpha = 0.25f), 4.mpx.toPx(), size.minDimension / 2f); drawCircle(live) })
         Text(text, style = stageText(textSize, 800, 0.06.em), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -84,6 +100,7 @@ internal fun sportLabel(sport: Sport): String = stringResource(
     when (sport) {
         Sport.SOCCER -> R.string.sports_sport_soccer
         Sport.BASKETBALL -> R.string.sports_sport_basketball
+        Sport.HANDBALL -> R.string.sports_sport_handball
         Sport.TENNIS -> R.string.sports_sport_tennis
         Sport.CRICKET -> R.string.sports_sport_cricket
         Sport.RACING -> R.string.sports_sport_motorsport
@@ -97,40 +114,43 @@ internal fun sportLabel(sport: Sport): String = stringResource(
         Sport.AUSSIE_RULES -> R.string.sports_sport_aussie_rules
         Sport.VOLLEYBALL -> R.string.sports_sport_volleyball
         Sport.LACROSSE -> R.string.sports_sport_lacrosse
-        // glcn: sports the fork's core carries.
-        Sport.HANDBALL -> R.string.sports_sport_handball
         Sport.CYCLING -> R.string.sports_sport_cycling
         Sport.SNOOKER -> R.string.sports_sport_snooker
     },
 )
 
-/** A racing session's name ("Practice 1", "Qualifying"), from ESPN's code on the match; null when it has none. */
-@Composable
-@ReadOnlyComposable
-internal fun sessionLabel(m: Match): String? = RaceSession.of(m.subtitle)?.let { s ->
-    stringResource(
-        when (s) {
-            RaceSession.PRACTICE_1 -> R.string.sports_session_practice_1
-            RaceSession.PRACTICE_2 -> R.string.sports_session_practice_2
-            RaceSession.PRACTICE_3 -> R.string.sports_session_practice_3
-            RaceSession.SPRINT_QUALIFYING -> R.string.sports_session_sprint_qualifying
-            RaceSession.SPRINT -> R.string.sports_session_sprint
-            RaceSession.QUALIFYING -> R.string.sports_session_qualifying
-            RaceSession.RACE -> R.string.sports_session_race
-            // glcn: sessions the fork's core carries.
-            RaceSession.PRACTICE -> R.string.glcn_race_practice
-            RaceSession.WARM_UP -> R.string.glcn_race_warm_up
-        },
-    )
+/**
+ * glcn: the sport's line drawing, from the same Material Symbols set as the category icons - one weight, one
+ * colour, so a row of sports reads as one set. Every sport has its own; the
+ * emoji below are kept for notifications and other places that can only carry text.
+ */
+internal fun sportGlyph(sport: Sport): String = when (sport) {
+    Sport.SOCCER -> "soccer"
+    Sport.BASKETBALL -> "basketball"
+    Sport.HANDBALL -> "handball"
+    Sport.TENNIS -> "tennis"
+    Sport.RACING -> "motor"
+    Sport.HOCKEY -> "hockey"
+    Sport.FOOTBALL -> "football"
+    Sport.MMA -> "combat"
+    Sport.GOLF -> "golf"
+    Sport.CRICKET -> "cricket"
+    Sport.BASEBALL -> "baseball"
+    Sport.RUGBY, Sport.RUGBY_LEAGUE, Sport.AUSSIE_RULES -> "rugby"
+    Sport.VOLLEYBALL -> "volleyball"
+    Sport.LACROSSE -> "lacrosse"
+    Sport.CYCLING -> "cycling"
+    Sport.SNOOKER -> "snooker"
 }
 
 /** The chip emoji per sport. */
 internal fun sportEmoji(sport: Sport): String = when (sport) {
     Sport.SOCCER -> "⚽"
     Sport.BASKETBALL -> "🏀"
+    Sport.HANDBALL -> "🤾"
     Sport.TENNIS -> "🎾"
     Sport.CRICKET -> "🏏"
-    Sport.RACING -> "🏎"
+    Sport.RACING -> "🏁"
     Sport.HOCKEY -> "🏒"
     Sport.FOOTBALL -> "🏈"
     Sport.MMA -> "🥊"
@@ -139,7 +159,8 @@ internal fun sportEmoji(sport: Sport): String = when (sport) {
     Sport.RUGBY, Sport.RUGBY_LEAGUE, Sport.AUSSIE_RULES -> "🏉"
     Sport.VOLLEYBALL -> "🏐"
     Sport.LACROSSE -> "🥍"
-    else -> "🏅"
+    Sport.CYCLING -> "🚴"
+    Sport.SNOOKER -> "🎱"
 }
 
 @Composable
@@ -169,7 +190,10 @@ internal fun guideSportLabel(sport: GuideSport): String = stringResource(
 )
 
 /** The competition's brand name from the catalogue ("Bundesliga"), else ESPN's ("German Bundesliga"). */
-internal fun leagueName(m: Match): String = SportsCatalog.league(League.keyOf(m.sport, m.leagueSlug))?.name ?: m.leagueName
+internal fun leagueName(m: Match): String =
+    // glcn: in tennis the competition is the tournament; the brand ("ATP") would hide which one it is.
+    if (m.sport == Sport.TENNIS && m.leagueName.isNotBlank()) m.leagueName
+    else SportsCatalog.league(League.keyOf(m.sport, m.leagueSlug))?.name ?: m.leagueName
 
 /** A side's score as shown: tennis as its set games ("6 3"), everything else as ESPN's text. */
 internal fun scoreText(sport: Sport, score: Score?): String = when {
@@ -206,3 +230,33 @@ internal fun isToday(ms: Long): Boolean = Instant.ofEpochMilli(ms).atZone(ZoneId
 
 /** Postponed or cancelled: the match will not be played as listed. */
 internal val Match.off: Boolean get() = state == MatchState.POSTPONED || state == MatchState.CANCELLED
+
+/** glcn: the competition's name with its sport's ball or bike before it, so a card says the sport at a glance. */
+@Composable
+internal fun leagueWithBall(m: Match): String = if (leagueMark(m) != null) leagueName(m) else "${sportEmoji(m.sport)} ${leagueName(m)}"
+
+/** glcn: the ball or bike of a guide sport, for the lines of "Sport on your channels now". */
+internal fun guideSportEmoji(sport: GuideSport): String = when (sport) {
+    GuideSport.FOOTBALL -> "⚽"
+    GuideSport.HANDBALL -> "🤾"
+    GuideSport.BASKETBALL -> "🏀"
+    GuideSport.TENNIS -> "🎾"
+    GuideSport.ICE_HOCKEY -> "🏒"
+    GuideSport.MOTORSPORT -> "🏁"
+    GuideSport.DARTS -> "🎯"
+    GuideSport.SNOOKER -> "🎱"
+    GuideSport.CYCLING -> "🚴"
+    GuideSport.CRICKET -> "🏏"
+    GuideSport.COMBAT -> "🥊"
+    GuideSport.AMERICAN_FOOTBALL -> "🏈"
+    GuideSport.BASEBALL -> "⚾"
+    GuideSport.GOLF -> "⛳"
+    GuideSport.RUGBY -> "🏉"
+    GuideSport.VOLLEYBALL -> "🏐"
+    GuideSport.ATHLETICS -> "🏃"
+    GuideSport.WINTER -> "⛷"
+    GuideSport.OTHER -> "🏅"
+}
+
+/** glcn: the competition's name with its sport's ball, where no logo is shown (Home's cards). */
+internal fun leagueWithEmoji(m: Match): String = "${sportEmoji(m.sport)} ${leagueName(m)}"

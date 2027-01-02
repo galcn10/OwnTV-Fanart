@@ -87,3 +87,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 🏟️ The ground is back behind a match's header and its card, and the tennis court when there is no photo.
 - 🏷️ The tabs of a match (Timeline, Stats, Line-ups, Table, Form, Broadcasts) wrap onto a second line instead of the last one being cut off.
 - 🔑 Beta updates work again: the app was asking the original project for them and reporting your access token as refused.
+- ⚽ Sports is back to our own screens: league and tournament logos, the line-ups on the pitch, the tennis draw and the channels showing each match.

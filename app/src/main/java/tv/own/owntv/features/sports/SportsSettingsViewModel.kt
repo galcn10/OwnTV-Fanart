@@ -1,10 +1,9 @@
 package tv.own.owntv.features.sports
 
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -16,19 +15,15 @@ import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.sports.FollowedTeam
-import tv.own.owntv.core.sports.LeagueCheck
-import tv.own.owntv.core.sports.LeagueSearch
 import tv.own.owntv.core.sports.RebuildState
-import tv.own.owntv.core.sports.SportsGate
-import tv.own.owntv.core.sports.SportsLeagueFinder
-import tv.own.owntv.core.sports.model.League
 import tv.own.owntv.core.sports.SportsActivityTracker
+import tv.own.owntv.core.sports.SportsCatalog
 import tv.own.owntv.core.sports.SportsConfig
 import tv.own.owntv.core.sports.SportsMemory
 import tv.own.owntv.core.sports.SportsRepository
 import tv.own.owntv.core.sports.SportsSource
 import tv.own.owntv.core.sports.SportsSuggestion
-import tv.own.owntv.core.sports.SportsTeamSearch
+import tv.own.owntv.core.sports.model.Team
 import java.util.Locale
 
 /**
@@ -40,10 +35,8 @@ class SportsSettingsViewModel(
     private val settings: SettingsRepository,
     private val source: SportsSource,
     private val repository: SportsRepository,
-    private val calendar: tv.own.owntv.core.sports.SportsCalendar,
     activity: SportsActivityTracker,
     sourceDao: SourceDao,
-    private val gate: SportsGate,
 ) : ViewModel() {
 
     val config: StateFlow<SportsConfig> = settings.activeSportsConfig
@@ -62,11 +55,7 @@ class SportsSettingsViewModel(
     val rebuilding: StateFlow<Boolean> = activity.rebuild.map { it is RebuildState.Running }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-    /** Refresh sports data now: the board built again, and the saved current and future calendar months marked out of date. */
-    fun rebuild() {
-        repository.rebuild()
-        calendar.markStale()
-    }
+    fun rebuild() = repository.rebuild()
 
     /** The app's language, which ranks first until the user picks commentary languages. */
     val appLanguage: String get() = Locale.getDefault().language
@@ -80,7 +69,13 @@ class SportsSettingsViewModel(
         settings.setNavMenuHidden(if (on) hidden - MainSection.SPORTS.name else hidden + MainSection.SPORTS.name)
     }
 
-    fun leagueSearch() = LeagueSearchPage(source, gate, settings, viewModelScope)
+    /** glcn: follow what is usually followed in [country] (adds only), then fetch the board again. */
+    fun applyPreset(country: String) = viewModelScope.launch {
+        val preset = tv.own.owntv.core.sports.SportsPresets.leaguesFor(country)
+        if (preset.isEmpty()) return@launch
+        settings.updateSportsConfig(settings.activeProfileIdNow()) { c -> c.copy(leagues = c.leagues + preset.filter { it !in c.leagues }) }
+        repository.rebuild()
+    }
 
     fun toggleLeague(key: String) = update { c ->
         val now = c.leagues
@@ -97,49 +92,55 @@ class SportsSettingsViewModel(
     fun setLeagueOrder(keys: List<String>) = update { c -> c.copy(leagues = keys + (c.leagues - keys.toSet())) }
 
     fun toggleTeam(team: FollowedTeam) = update { c ->
-        if (c.teams.any { it.key == team.key }) c.copy(teams = c.teams.filterNot { it.key == team.key }) else c.copy(teams = c.teams + team)
+        if (c.teams.any { it.key == team.key }) c.copy(teams = c.teams.filterNot { it.key == team.key })
+        else {
+            // A team from a league not followed yet brings its league along, or the hub would have nothing of it.
+            val league = teamLeague[team.key]
+            val leagues = if (league != null && !c.allSports && league !in c.leagues) c.leagues + league else c.leagues
+            c.copy(teams = c.teams + team, leagues = leagues)
+        }
     }
 
     fun suggestions(c: SportsConfig): List<SportsSuggestion> = SportsMemory.suggestions(c, c.followedLeagues())
 
-    /** The My teams search; its team lists are fetched once per page visit. */
-    private val teamSearch = SportsTeamSearch(source)
+    /** Teams per catalogue league, kept once fetched; a league that failed is asked again on the next search. */
+    private val leagueTeams = HashMap<String, List<Pair<FollowedTeam, String>>>()
+    /** Where each team found by the search plays: following it also follows that league, or the hub would never show it. */
+    private val teamLeague = HashMap<String, String>()
 
-    suspend fun searchTeams(query: String): List<FollowedTeam> = teamSearch.search(config.value, query)
-}
-
-/**
- * What the "Add league" page has asked for since it was opened. Not nested in the view model: the shrinker then
- * drops a field Compose reads from it, and the page crashes in a release build.
- */
-class LeagueSearchPage(
-    source: SportsSource,
-    gate: SportsGate,
-    private val settings: SettingsRepository,
-    private val scope: CoroutineScope,
-) {
-    private val finder = SportsLeagueFinder(source, gate)
-    // A pending check has a key but no result yet.
-    val checks = mutableStateMapOf<String, LeagueCheck?>()
-
-    suspend fun search(term: String): LeagueSearch {
-        delay(400)
-        return finder.search(term)
+    private suspend fun indexOf(keys: Collection<String>): List<Pair<FollowedTeam, String>> {
+        // glcn: tennis and motor racing count too — their "teams" are the ranking's players, drivers and riders.
+        val sports = tv.own.owntv.core.sports.model.Sport.values().filter {
+            it != tv.own.owntv.core.sports.model.Sport.CYCLING &&
+                it != tv.own.owntv.core.sports.model.Sport.MMA && it != tv.own.owntv.core.sports.model.Sport.CRICKET
+        }.toSet()
+        val leagues = keys.mapNotNull { SportsCatalog.league(it) }.filter { it.sport in sports }
+        coroutineScope {
+            leagues.filter { it.key !in leagueTeams }.map { league ->
+                async {
+                    val teams = runCatching { source.teams(league) }.getOrNull()
+                    if (!teams.isNullOrEmpty()) {
+                        leagueTeams[league.key] = teams.map { t ->
+                            teamLeague.putIfAbsent("${league.sport.path}/${t.id}", league.key)
+                            FollowedTeam(league.sport, t.id, t.name, t.abbreviation) to
+                                listOf(t.name, t.shortName, t.location.orEmpty(), t.abbreviation).joinToString(" ")
+                        }
+                    }
+                }
+            }.forEach { it.await() }
+        }
+        return leagues.flatMap { leagueTeams[it.key].orEmpty() }.distinctBy { it.first.key }
     }
 
-    fun add(league: League) {
-        val key = league.key
-        if (key in checks && checks[key] == null) return
-        checks[key] = null
-        scope.launch {
-            val profile = settings.activeProfileIdNow()
-            when (val result = finder.check(league)) {
-                LeagueCheck.OK -> {
-                    settings.updateSportsConfig(profile) { it.withLeague(league) }
-                    checks.remove(key)
-                }
-                else -> checks[key] = result
-            }
-        }
+    private fun fold(s: String): String =
+        java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+
+    suspend fun searchTeams(query: String): List<FollowedTeam> {
+        if (query.trim().length < 2) return emptyList()
+        val q = fold(query.trim())
+        fun hits(index: List<Pair<FollowedTeam, String>>) = index.filter { (_, text) -> fold(text).contains(q) }.map { it.first }.take(30)
+        val own = hits(indexOf(config.value.followedLeagues()))
+        // glcn: then the whole catalogue as well — "alca" finding Alcorcón must not hide Alcaraz.
+        return (own + hits(indexOf(SportsCatalog.leagues.map { it.key }))).distinctBy { it.key }.take(30)
     }
 }
