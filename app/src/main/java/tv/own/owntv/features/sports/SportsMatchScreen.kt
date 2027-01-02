@@ -553,6 +553,8 @@ private fun TimelineRow(e: MatchEvent, m: Match) {
         MatchEvent.Kind.KICKOFF -> stringResource(R.string.sports_event_kickoff)
         MatchEvent.Kind.HALF_TIME -> stringResource(R.string.sports_event_half_time)
         MatchEvent.Kind.FULL_TIME -> stringResource(R.string.sports_event_full_time)
+        // glcn: race events the core knows and this list does not name.
+        else -> e.text.orEmpty()
     }
     val assist = if (e.kind == MatchEvent.Kind.GOAL) e.players.getOrNull(1)?.let { stringResource(R.string.sports_event_assist, it) } else null
     Row(

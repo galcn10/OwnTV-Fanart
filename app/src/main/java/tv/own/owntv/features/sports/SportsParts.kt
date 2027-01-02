@@ -97,6 +97,8 @@ internal fun sportLabel(sport: Sport): String = stringResource(
         Sport.AUSSIE_RULES -> R.string.sports_sport_aussie_rules
         Sport.VOLLEYBALL -> R.string.sports_sport_volleyball
         Sport.LACROSSE -> R.string.sports_sport_lacrosse
+        // glcn: the fork's core carries sports this screen does not name yet.
+        else -> R.string.sports_tab_all
     },
 )
 
@@ -113,6 +115,7 @@ internal fun sessionLabel(m: Match): String? = RaceSession.of(m.subtitle)?.let {
             RaceSession.SPRINT -> R.string.sports_session_sprint
             RaceSession.QUALIFYING -> R.string.sports_session_qualifying
             RaceSession.RACE -> R.string.sports_session_race
+            else -> R.string.sports_tab_all
         },
     )
 }
@@ -132,6 +135,7 @@ internal fun sportEmoji(sport: Sport): String = when (sport) {
     Sport.RUGBY, Sport.RUGBY_LEAGUE, Sport.AUSSIE_RULES -> "🏉"
     Sport.VOLLEYBALL -> "🏐"
     Sport.LACROSSE -> "🥍"
+    else -> "🏅"
 }
 
 @Composable

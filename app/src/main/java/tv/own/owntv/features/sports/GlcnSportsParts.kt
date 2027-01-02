@@ -93,11 +93,7 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
-/** One chip of the hub's first row: the followed teams, or one sport (none chosen = everything). */
-internal sealed interface HubChip {
-    data object MyTeams : HubChip
-    data class One(val sport: Sport) : HubChip
-}
+
 
 /** Sports whose score is a line (sets, innings), not one number a side. */
 private val LINE_SCORE_SPORTS = setOf(Sport.TENNIS, Sport.CRICKET, Sport.GOLF, Sport.RACING, Sport.CYCLING)
@@ -366,3 +362,28 @@ internal fun LeagueLead(m: Match, size: Int, tint: Color = StageColors.Muted) {
     )
 }
 
+
+
+/**
+ * glcn: the sport's line drawing, from the same Material Symbols set as the category icons - one weight, one
+ * colour, so a row of sports reads as one set. Every sport has its own; the
+ * emoji below are kept for notifications and other places that can only carry text.
+ */
+internal fun sportGlyph(sport: Sport): String = when (sport) {
+    Sport.SOCCER -> "soccer"
+    Sport.BASKETBALL -> "basketball"
+    Sport.HANDBALL -> "handball"
+    Sport.TENNIS -> "tennis"
+    Sport.RACING -> "motor"
+    Sport.HOCKEY -> "hockey"
+    Sport.FOOTBALL -> "football"
+    Sport.MMA -> "combat"
+    Sport.GOLF -> "golf"
+    Sport.CRICKET -> "cricket"
+    Sport.BASEBALL -> "baseball"
+    Sport.RUGBY, Sport.RUGBY_LEAGUE, Sport.AUSSIE_RULES -> "rugby"
+    Sport.VOLLEYBALL -> "volleyball"
+    Sport.LACROSSE -> "lacrosse"
+    Sport.CYCLING -> "cycling"
+    Sport.SNOOKER -> "snooker"
+}

@@ -459,6 +459,9 @@ class SportsViewModel(
      * glcn: the soonest match still to come among those followed, for the "For you" Home when [homeRow] is empty
      * (it only shows what is live or about to start). Same delay and the same board.
      */
+    /** glcn: bumped when the guide has been read for the cards, so they re-read what was found. */
+    val channelsTick = MutableStateFlow(0)
+
     val homeNext: StateFlow<Match?> = flow {
         delay(HOME_ROW_DELAY_MS)
         emitAll(
