@@ -35,6 +35,8 @@ fun SportsScreen(
 ) {
     var match by remember { mutableStateOf<Match?>(null) }
     var filters by remember { mutableStateOf(false) }
+    // glcn: the month's agenda, over the hub; a match opened from it comes back to it.
+    var agenda by remember { mutableStateOf(false) }
     // The league page, over the hub or a match (Back returns to whichever it came from).
     var league by remember { mutableStateOf<String?>(null) }
     val openLeague: (String?) -> Unit = { k -> league = k; vm.openLeague(k) }
@@ -69,6 +71,15 @@ fun SportsScreen(
             contentStart = contentStart,
             modifier = pageModifier,
         )
+    } else if (current == null && agenda) {
+        SportsCalendarScreen(
+            vm = vm,
+            onOpenMatch = open,
+            onBack = { agenda = false },
+            contentStart = contentStart,
+            restoreKey = lastKey,
+            modifier = pageModifier,
+        )
     } else if (current == null) {
         SportsHubScreen(
             vm = vm,
@@ -79,6 +90,7 @@ fun SportsScreen(
             contentStart = contentStart,
             modifier = modifier,
             restoreKey = lastKey,
+            onOpenAgenda = { lastKey = null; agenda = true },
         )
     } else {
         SportsMatchScreen(

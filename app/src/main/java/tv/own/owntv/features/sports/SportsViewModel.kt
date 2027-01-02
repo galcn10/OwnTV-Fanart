@@ -381,6 +381,22 @@ class SportsViewModel(
     fun follows(config: SportsConfig, feed: String): Boolean = feed in config.followedLeagues()
 
     /** Follow or unfollow a team (Hold OK on a card). */
+    // glcn: the agenda (a month of matches).
+    val calendarDay = MutableStateFlow(java.time.LocalDate.now())
+    private val monthAsk = MutableStateFlow<Triple<Set<String>, java.time.YearMonth, java.time.LocalDate?>?>(null)
+
+    /** The agenda shows [month] of [leagues]; [focus] is fetched first where the feed is per day (cricket). */
+    fun showMonth(leagues: Set<String>, month: java.time.YearMonth, focus: java.time.LocalDate?) {
+        monthAsk.value = Triple(leagues, month, focus)
+    }
+
+    /** The shown month, while the agenda is on screen. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val calendarMonth: StateFlow<tv.own.owntv.core.sports.CalendarMonth?> = monthAsk.flatMapLatest { a ->
+        if (a == null) kotlinx.coroutines.flow.flowOf(null)
+        else combine(calendar.month(a.first, a.second, a.third), repository.observe(Demand.Calendar)) { m, _ -> m }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     fun toggleTeam(team: FollowedTeam) = viewModelScope.launch {
         val pid = settings.activeProfileIdNow()
         settings.updateSportsConfig(pid) { c ->

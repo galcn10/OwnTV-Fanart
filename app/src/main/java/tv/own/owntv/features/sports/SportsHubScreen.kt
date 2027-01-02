@@ -122,6 +122,7 @@ fun SportsHubScreen(
     modifier: Modifier = Modifier,
     /** Back from a match: the card it was opened from takes focus again. */
     restoreKey: String? = null,
+    onOpenAgenda: () -> Unit = {},
 ) {
     val state by vm.hub.collectAsStateWithLifecycle()
     val cardFocus = remember { HashMap<String, FocusRequester>() }
@@ -214,6 +215,7 @@ fun SportsHubScreen(
                 ) {
                     item { SportsChip(stringResource(R.string.content_epg_all), chips.isEmpty(), Modifier.focusRequester(chipFocus)) { chips = emptySet(); leagues = emptySet() } }
                     item { SportsChip(stringResource(R.string.sports_my_teams), HubChip.MyTeams in chips, icon = OwnTVIcon.STAR) { toggle(HubChip.MyTeams) } }
+                    item { SportsChip(stringResource(R.string.sports_tab_calendar), false, icon = OwnTVIcon.LIST) { onOpenAgenda() } }
                     items(shownSports, key = { it.name }) { s ->
                         SportsChip(sportLabel(s), HubChip.One(s) in chips, glyph = sportGlyph(s)) { toggle(HubChip.One(s)) }
                     }

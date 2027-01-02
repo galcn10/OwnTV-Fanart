@@ -92,3 +92,4 @@ Versión de pruebas de OwnTV Fanart. Se instala al lado de la normal.
 - 📺 A series goes on to the next season by itself again.
 - 🎙️ Voice search understands "pon La 1" again, and the remote's microphone button starts listening.
 - ⏰ Programme reminders are a small card again: they take no focus and wait while a film is on.
+- 🗓️ Sports has an Agenda: what is on through the month, readable in the light theme too.
